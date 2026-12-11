@@ -406,3 +406,51 @@ C) Other (describe after the answer tag).
 **Context**: Inception stage artifacts approved and complete; submission is not certified complete. Final reply: Inception complete, stopped before Construction, link milestone review and note commit/push plus remaining submission checks. Current rule verification remains explicitly pending; runtime security/recovery/PBT evidence belongs to future Construction.
 
 ---
+
+## P2 provider and local setup preflight
+**Timestamp**: 2026-12-10T19:48:01Z
+**User Input**: "Please implement the plan."
+**AI Response**: Resumed from the approved Inception state and ran P2 as kickoff preparation. Verified uv 0.13.14 with CPython 3.12.16 in a temporary directory. Recorded OpenAI, Adzuna US, USAJOBS, and SMTP checks as blocked because the shell lacked the required credentials or relay configuration. Added next actions and options for authenticated HTTPS, encrypted storage/backups, protected audit logs, and recovery to the team handoff.
+**Context**: P2 design-review input for Don. Security, resiliency, and full property-based testing remain enabled. Mechanism selection, implementation, and compliance evidence belong to the applicable U01 gates. Formal stage status and approvals were preserved.
+
+---
+
+## P2 Gemini trial
+**Timestamp**: 2026-12-10T19:55:12Z
+**User Input**: "Got it, to clarify, we are missing the API keys for multiple services, is that correct? Also, we are going to try and use a gemini api key instead."
+**AI Response**: Confirmed the separate missing job-source credentials and SMTP configuration. Detected a Gemini key by presence only. Tried a synthetic JSON extraction with Gemini 3.8 Flash and one retry. Both attempts outside the sandbox timed out before receiving an HTTP response, so access remains unverified.
+**Context**: Gemini is the candidate for the P2 model trial. Provider selection remains an item for the shared U01 design review.
+
+---
+
+## P2 job-source credential update
+**Timestamp**: 2026-12-10T20:08:00Z
+**User Input**: "both adzuna and USAJOBs api key has been added. "
+**AI Response**: Verified both key entries by presence only and confirmed that the local configuration file is ignored by Git. Updated the handoff to identify the remaining Adzuna app ID and registered USAJOBS email. Both authenticated searches are pending.
+**Context**: P2 job-source verification. Credential and account values are excluded from the record.
+
+---
+
+## P2 live job-source checks
+**Timestamp**: 2026-12-11T02:24:33Z
+**User Input**: "both app id and email  has been added"
+**AI Response**: Ran one authenticated search each against Adzuna US and USAJOBS. Both returned HTTP 200 and one listing with an ID, title, URL, descriptive text, and posting date. Updated the P2 handoff and state. Gemini and SMTP verification are still pending.
+**Context**: P2 access checks with generic search terms. The audit excludes credentials, the registration email, and raw response bodies.
+
+---
+
+## P2 live Gemini check
+**Timestamp**: 2026-12-11T02:54:29Z
+**User Input**: "gemini key should have been added"
+**AI Response**: Verified the local Gemini credential by presence and authenticated model lookup. The first synthetic structured extraction returned HTTP 503. A single retry returned HTTP 200 and valid JSON with the expected skill, exact source evidence, and source ID. Marked Gemini access and extraction verified in the P2 handoff and state.
+**Context**: P2 model trial. Matching evaluation and the team's provider selection remain downstream. Optional SMTP verification is pending.
+
+---
+
+## P2 Gemini matching quality check
+**Timestamp**: 2026-12-11T02:58:14Z
+**User Input**: "we can do the matching quality now"
+**AI Response**: Ran four synthetic Gemini 3.8 Flash matching cases for strong fit, a clearance gap, unknown eligibility, and instructions embedded in a listing. The first run passed all structured checks, but two explanations asserted a qualification was absent when the confirmed profile was silent. Revised the prompt to require evidence-qualified wording and reran the same four cases. All four passed structured checks and explanation review on the rerun.
+**Context**: P2 evidence for the U01 design review. The broader product evaluation and application validation remain with the shared workflow.
+
+---
