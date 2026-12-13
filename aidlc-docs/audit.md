@@ -454,3 +454,8 @@ C) Other (describe after the answer tag).
 **Context**: P2 evidence for the U01 design review. The broader product evaluation and application validation remain with the shared workflow.
 
 ---
+
+## U01 functional design review draft
+**Timestamp**: 2026-12-13T19:00:15.828130+00:00
+**User Input**: "u01 을 해줘야지. 얘네는 지금 이거만 기다려 "
+**AI Response**: Prepared the four functional design documents using the approved requirements, module contracts and two issue 9 responses. The tie-break and two UI choices are draft proposals. Team approval and subsequent Construction stages remain pending.

@@ -4,7 +4,7 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: INCEPTION COMPLETE - all stage artifacts approved; milestone document review completed; stopped before Construction. Submission readiness checks remain.
+- Current stage: U01 Functional Design review draft prepared locally; team decisions and approval pending.
 - Installed version: verification pending; assignment requires v1.0.1.
 
 ## Workspace State
@@ -26,7 +26,7 @@
 - [x] Application Design: five required documents and extension matrix approved in chat.
 - [x] Units Generation: U01/five modules and dependency/story/extension maps approved in chat.
 - [x] Milestone document review: completed; stopped before Construction. Release provenance/commit/push/accessibility/Canvas checks remain external handoff items.
-- [ ] Construction: deferred to final-project work.
+- [ ] Construction in progress: review U01 Functional Design; later stages and code plan pending.
 - [ ] Operations: not required by assignment.
 
 ## Extension Configuration
@@ -40,9 +40,7 @@
 All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction explicitly supplied in chat. Requirements-level coverage recorded in requirements-extension-compliance.md. No runtime compliance claimed. All Inception stage approvals recorded; future Construction retains its separate design/code/test gates.
 
 ## Next Step
-No further Inception design work pending. Review inception/plans/milestone-review.md for remaining submission checks: rule-release provenance, historical audit limitation, commit/push, signed-out access and Canvas URL submission. Construction has not started and requires a new request.
-
-P2 kickoff preparation is in progress. Dennis verified the local Python 3.12/uv toolchain, authenticated searches for Adzuna US and USAJOBS, and a synthetic Gemini structured extraction. Optional SMTP verification remains pending. See the [P2 results and local setup options](inception/plans/prototype-team-handoff.md#p2-preflight-results) for Don’s U01 design review.
+Review construction/job-application-agent/functional-design/business-logic-model.md and the three companion documents. Confirm issue 9 decisions and request changes or approve the design before moving to NFR Requirements.
 
 ## Input Document Templates
 - inputs/vision.md: whole-team review recorded on 2026-11-24. Approval reference in audit.md: Requirements Analysis - vision team review recorded, 2026-11-24T21:18:06Z. Confirmed name AI Job Application Agent, OpenAI gpt-6.1-terra, Adzuna, USAJOBS, pasted LinkedIn jobs, four-hour refresh, and user-reviewed bullet arrangement. README was not edited.
