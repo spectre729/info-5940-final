@@ -1,6 +1,6 @@
 # U01 rules and acceptance examples
 
-Functional Design review draft. Use the team's P4 checklist for the full acceptance run.
+Functional Design baseline, December 13. Use the team's P4 checklist for the full acceptance run.
 
 | Rule | Example and expected result |
 |---|---|

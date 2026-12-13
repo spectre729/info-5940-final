@@ -1,6 +1,6 @@
 # U01 functional design review
 
-Review the journey below first. This draft covers the one local application, US-01 through US-18. The three presentation and ranking choices below are proposed defaults for review against [issue 9](https://github.com/spectre729/info-5940-final/issues/9). Team approval is pending.
+U01 covers US-01 through US-18. Don closed the functional review on December 13. The selected interactions are listed below; the [review plan](../../plans/job-application-agent-functional-design-plan.md) preserves alternatives and feedback.
 
 | Action | App behavior | Observable outcome |
 |---|---|---|
@@ -15,10 +15,10 @@ Review the journey below first. This draft covers the one local application, US-
 
 Manual, scheduled and startup triggers use the same active-run check. Return the active scan receipt to concurrent callers. Otherwise persist a pending run with the current profile version, move it to running, and record outcomes by source. Keep usable batches when another source fails. Report complete, partial or failed results according to actual outcomes. On restart mark unfinished runs interrupted, show saved results and issue at most one due catch-up. Release the active-run lock on every terminal path.
 
-## Proposed choices requiring team review
+## Reviewed functional decisions
 
 1. Show two source excerpts side by side. Compatible descriptions may coexist with their sources. Require the student to resolve contradictory facts before use. Retain original bullet wording for job-specific selection.
-2. Proposed MVP tie-break: within equal freshness and fit priority, sort verified posting times newest first, unknown dates last, then stable listing ID. Dennis proposed prioritizing a verified closing deadline instead. Preserve a source deadline when supplied. Never infer one from a posting date. Keep the tie-break isolated so either decision changes only this rule and its expected ordering.
+2. MVP tie-break: within equal freshness and fit priority, sort verified posting times newest first, unknown dates last, then stable listing ID. Dennis proposed prioritizing a verified closing deadline instead. Preserve a source deadline when supplied. Never infer one from a posting date. Use a distinct tie-break test for known dates, missing dates and equal timestamps.
 3. Keep usable jobs visible, show a concise partial-results notice and reveal per-source details on demand. Preserve stale labels and the last successful results.
 
 ## Handoff to code planning
