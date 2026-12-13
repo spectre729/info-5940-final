@@ -833,3 +833,33 @@ any Git submission.
 **Timestamp**: 2026-12-13T19:00:15.828130+00:00
 **User Input**: "u01 을 해줘야지. 얘네는 지금 이거만 기다려 "
 **AI Response**: Prepared the four functional design documents using the approved requirements, module contracts and two issue 9 responses. The tie-break and two UI choices are draft proposals. Team approval and subsequent Construction stages remain pending.
+
+---
+
+## U01 NFR preparation
+**Timestamp**: 2026-12-13T23:39:02Z
+**User Input**: "got it. Why don't we work on the NFR component now"
+**AI Response**: Confirmed Functional Design approval is still pending. Added proposed NFR acceptance checks and a synthetic encrypted-restore drill to the prototype handoff. Identified items for the shared reviews, including provider selection, property-based testing, and cross-scan email repeats.
+**Context**: Parallel preparation for Don’s team review. No formal NFR stage started or approved and no runtime checks were executed.
+
+---
+
+## U01 local infrastructure preparation
+**Timestamp**: 2026-12-13T23:42:03Z
+**User Input**: "got it, I'll ask Don to review. In the meantime, can we work on the infrastructure design"
+**AI Response**: Confirmed that shared design approvals are pending. Mapped candidate laptop runtime, network, storage, backup, and audit boundaries in the prototype handoff. Checked the local shell for demo tooling and identified clean-laptop verification tasks.
+**Context**: Parallel input for Don’s infrastructure review. The formal Infrastructure Design stage and technical selections remain pending.
+
+---
+
+## NFR-02 retry proposal and recovery clarification
+**Timestamp**: 2026-12-13T23:52:07Z
+**User Input**:
+> For NFR-02, let's increase to a maximum of 2 retries with a linear backoff between retries.&#x20;
+>
+> I also had a question about the 24 hour window for data loss. Does this suggest that we only track the jobs we found in the last 24 hours? If a source posts a job posting that this tool already shared 25 hours ago, does this tool repost it?
+
+**AI Response**: Recorded two transient retries with linear backoff as Dennis’s proposed NFR-02 revision for team review. Clarified that the 24-hour target applies to recovery, that repeat observations reuse the existing listing, and that later email digests still need a rule for previously emailed listings without a user decision.
+**Context**: Inputs for the shared U01 design reviews. Approved requirements and stage status remain unchanged.
+
+---
