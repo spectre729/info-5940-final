@@ -11,7 +11,7 @@ The prototype lets students and recent graduates confirm claims from multiple re
 | P1. Resume AI-DLC | Don Seo (ds2549) | Ready | Verify AI-DLC v1.0.1, check any milestone feedback, and open the shared U01 Functional Design session. Bring feedback that affects approved scope into the workflow. |
 | P2. Check provider access and local setup | Dennis Chen (dc777) | In progress — optional SMTP verification pending | Local toolchain, both live job sources, and Gemini structured extraction verified. See the [P2 results and setup options](#p2-preflight-results). |
 | P3. Prepare fixtures and evaluation | Alyssa Cohen (ac2726) | Ready | Share synthetic resumes, listings, and expected results with Dennis and Yiyang. Include a corrected claim, a repeat listing, fresh and unknown timestamps, ambiguous eligibility, and a provider failure. |
-| P4. Prepare acceptance and demo | Yiyang Cheng (yc3259) | Ready | Share a story-based acceptance checklist before code-plan approval. Draft the demo from profile correction through an evidence-backed shortlist and bullet review. Use Alyssa’s fixtures when available. |
+| P4. Prepare acceptance and demo | Yiyang Cheng (yc3259) | Done locally — four P4 documents approved by Yiyang and validated; ready for Don’s cross-part review | Review the [acceptance checklist](p4-acceptance-checklist.md) before code-plan approval. See the [demo script](p4-demo-script.md), [presentation outline](p4-presentation-outline.md) and [consistency review](p4-consistency-review.md). Use Alyssa’s fixtures when available. |
 
 ## Build order and handoffs
 
