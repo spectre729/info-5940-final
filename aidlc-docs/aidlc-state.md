@@ -4,8 +4,8 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Functional Design review draft prepared locally; team decisions and approval pending.
-- Installed version: verification pending; assignment requires v1.0.1.
+- Current stage: U01 Functional Design closed; NFR Requirements assessment in progress.
+- Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State
 - Existing application code: No.
@@ -26,7 +26,8 @@
 - [x] Application Design: five required documents and extension matrix approved in chat.
 - [x] Units Generation: U01/five modules and dependency/story/extension maps approved in chat.
 - [x] Milestone document review: completed; stopped before Construction. Release provenance/commit/push/accessibility/Canvas checks remain external handoff items.
-- [ ] Construction in progress: review U01 Functional Design; later stages and code plan pending.
+- [x] U01 Functional Design reviewed and closed.
+- [ ] U01 NFR Requirements assessment in progress; remaining design and code-plan gates pending.
 - [ ] Operations: not required by assignment.
 
 ## Extension Configuration
@@ -40,7 +41,7 @@
 All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction explicitly supplied in chat. Requirements-level coverage recorded in requirements-extension-compliance.md. No runtime compliance claimed. All Inception stage approvals recorded; future Construction retains its separate design/code/test gates.
 
 ## Next Step
-Review construction/job-application-agent/functional-design/business-logic-model.md and the three companion documents. Confirm issue 9 decisions and request changes or approve the design before moving to NFR Requirements.
+Review [the U01 NFR requirements plan](construction/plans/job-application-agent-nfr-requirements-plan.md). Confirm the workload, performance target and property-testing framework. Dennis prepares local storage and recovery options in parallel.
 
 ## Input Document Templates
 - inputs/vision.md: whole-team review recorded on 2026-11-24. Approval reference in audit.md: Requirements Analysis - vision team review recorded, 2026-11-24T21:18:06Z. Confirmed name AI Job Application Agent, OpenAI gpt-6.1-terra, Adzuna, USAJOBS, pasted LinkedIn jobs, four-hour refresh, and user-reviewed bullet arrangement. README was not edited.

@@ -1,6 +1,6 @@
 # U01 screens and interactions
 
-Functional Design review draft. The screen names describe behavior; route names below are specified only where already approved.
+Functional Design baseline, December 13. The screen names describe behavior; route names below are specified only where already approved.
 
 | Screen | Data and controls | Error, empty and stale behavior |
 |---|---|---|

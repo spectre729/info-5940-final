@@ -863,3 +863,8 @@ any Git submission.
 **Context**: Inputs for the shared U01 design reviews. Approved requirements and stage status remain unchanged.
 
 ---
+## U01 Functional Design closeout and NFR Requirements kickoff
+**Timestamp**: 2026-12-13T23:00:55.604680+00:00
+**User Input**: "응 그렇게 해줘"
+**Context**: Don authorized the proposed closeout and NFR kickoff after describing review by exception and preferring the newer verified posting. Issue 9 and the functional plan preserve the two individual responses and deadline alternative.
+**AI Response**: Recorded A/A/B, synchronized the four design documents and shared state, opened the NFR assessment, and documented the parallel local storage and restore preparation. NFR targets proposed for team selection remain unanswered. Code-plan approval remains pending.

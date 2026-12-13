@@ -1,6 +1,6 @@
 # U01 entities and relationships
 
-Functional Design review draft. IDs below are opaque and scoped to the authenticated local user.
+Functional Design baseline, December 13. IDs below are opaque and scoped to the authenticated local user.
 
 | Entity | Key relationships and invariants |
 |---|---|
