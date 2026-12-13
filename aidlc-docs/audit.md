@@ -454,3 +454,377 @@ C) Other (describe after the answer tag).
 **Context**: P2 evidence for the U01 design review. The broader product evaluation and application validation remain with the shared workflow.
 
 ---
+
+## P4 acceptance and recording preparation (local branch)
+**Timestamp**: 2026-12-13T02:50:55Z
+**User Input** (verbatim):
+
+```text
+I am Yiyang Cheng (yc3259), responsible for Part 2 —\
+Product Definition, Stories, and Presentation.\
+\
+Strictly follow the existing AI-DLC v1.0.1 workflow and\
+AGENTS.md instructions.\
+\
+Read all relevant repository documentation, especially\
+prototype-team-handoff.md, aidlc-state.md, audit.md,\
+requirements, and the 18 approved user stories.\
+\
+My immediate assignment is P4 — Prepare Acceptance and Demo.\
+\
+Prepare the following deliverables:\
+\
+1\. A comprehensive Acceptance Checklist covering all 18\
+&#x20;  user stories and their acceptance criteria.\
+2\. A 5–7 minute Product Demo Script.\
+3\. A 5–7 minute Presentation Outline.\
+4\. A documentation consistency review.\
+\
+Respect the existing shared AI-DLC workflow managed by\
+Don Seo. Do not independently advance Construction,\
+restart Inception, or fabricate approvals or test results.\
+\
+Work only on my dedicated local branch.\
+\
+Do not push, create a PR, merge, or modify anything\
+on remote GitHub without my explicit authorization.\
+\
+All deliverables must be written in English.\
+\
+Begin by inspecting the repository and presenting\
+your execution plan before making changes.
+```
+
+**AI Response**: Inspected the existing workflow and presented the local P4 execution plan before editing. Prepared an acceptance checklist, product demo script, presentation outline and documentation consistency review under inception/plans. The recording materials are rehearsal drafts and every product criterion awaits execution. Linked the drafts from the P4 kickoff row.
+**Context**: Yiyang Cheng (yc3259), Part 2, local branch yiyang-cheng. P4 is preparation for Don’s shared U01 review. Security, resiliency and full property-based testing remain enabled. No stage transition, team approval or runtime result was recorded by this work.
+
+---
+
+## P4 session recovery and product decision questions
+**Timestamp**: 2026-12-13T03:09:25Z
+**User Input** (verbatim):
+
+```text
+AI-DLC Session Recovery\
+&#x20;         ↓\
+Review Existing P4 Drafts\
+&#x20;         ↓\
+Agent Identifies Product Decisions\
+&#x20;         ↓\
+Yiyang Answers Questions\
+&#x20;         ↓\
+Acceptance Checklist Review\
+&#x20;         ↓\
+&#x20;     Your Approval\
+&#x20;         ↓\
+Demo Script Review\
+&#x20;         ↓\
+&#x20;     Your Approval\
+&#x20;         ↓\
+Presentation Outline Review\
+&#x20;         ↓\
+&#x20;     Your Approval\
+&#x20;         ↓\
+Documentation Consistency Review\
+&#x20;         ↓\
+&#x20;     Your Approval\
+&#x20;         ↓\
+Final Validation\
+&#x20;         ↓\
+Commit & Pull Request\
+&#x20;         ↓\
+Cross-Part Team Review
+```
+
+**AI Response**: Recovered the local branch at bec2010, checked the state, audit, handoff, approved stories and four P4 drafts, and prepared three questions for Yiyang in inception/plans/p4-product-review-questions.md. Requested answers on the candidate journey, actual model call and uncertainty to feature. The acceptance checklist is the first individual review after those answers.
+**Context**: Local P4 preparation. Awaiting Yiyang’s answers. All four document approvals and product execution evidence are pending. Don retains the shared U01 workflow.
+
+---
+
+## P4 compliance assessment and authorized recovery
+
+**Timestamp**: 2026-12-13T03:14:02Z
+**User Input** (current authorization, verbatim):
+
+```text
+I have reviewed your compliance assessment and agree\
+with your proposed recovery approach.\
+\
+I authorize the following local changes only:\
+\
+1\. Append a current-dated audit entry documenting the\
+&#x20;  compliance assessment, identified limitations, and\
+&#x20;  my authorization to restore interactive guidance.\
+\
+2\. Update the existing p4-product-review-questions.md\
+&#x20;  to include your recommendations, reasoning, relevant\
+&#x20;  trade-offs, and the explicit plan-approval checkpoint.\
+\
+Preserve all existing P4 drafts and historical records.\
+\
+Do not reconstruct or fabricate historical approvals,\
+answers, interactions, or timestamps.\
+\
+Do not independently modify the shared formal AI-DLC\
+stage status or advance Construction.\
+\
+After completing these recovery actions, guide me\
+through the existing product decision questions using\
+the applicable AI-DLC question format.\
+\
+Wait for my answers before proceeding.\
+\
+After I answer the questions, present the proposed\
+P4 execution and review plan for my explicit approval.\
+\
+Do not execute the plan until I approve it.\
+\
+Continue with one deliverable at a time, with a\
+separate human review and approval checkpoint for\
+each document.\
+\
+Do not commit, push, merge, or create a pull request\
+until I explicitly authorize those actions.\
+\
+All project documentation must remain in English.
+```
+
+**Assessment**: The read-only assessment found that the agent presented a plan and prepared four local drafts before inviting Yiyang to weigh the product decisions. Session continuity was partial: the state was read alongside other files, and the initial adapted continuity prompt and its timestamp were missing from the record. The earlier tool history does not establish that every applicable instruction was reviewed before drafting. The two earlier P4 audit entries establish the actions they describe but do not establish full interaction-level compliance or Yiyang’s approval. The assessment found no formal team stage gate crossed. It also verified that the tracked core rules and 31 detail files matched the upstream v1.0.1 tag, with the working-copy contents matching after line-ending normalization.
+
+**AI Response**: Updated the existing P4 product review questions with recommendations, reasons and trade-offs. Requested Yiyang’s answers in the three existing fields. After clarifying the answers, present the proposed P4 execution and review plan and wait for explicit approval. Then review the checklist, demo script, presentation outline and consistency review individually, waiting for Yiyang’s approval at each checkpoint.
+
+**Context**: This entry records the current recovery authorization on the local yiyang-cheng branch. The timestamp applies to this entry. All three answers, the plan approval and the four document approvals are pending. Don Seo coordinates the shared formal workflow.
+
+---
+
+## P4 decision validation and proposed plan approval prompt
+
+**Timestamp**: 2026-12-13T03:18:18Z
+**User Input** (verbatim):
+
+```text
+Done.\
+\
+I have completed all three product decision questions\
+in p4-product-review-questions.md.\
+\
+My selected answers are:\
+\
+Q1: B\
+Q2: B\
+Q3: A\
+\
+Please read and validate my answers according to the\
+applicable AI-DLC question-handling rules.\
+\
+For the presentation, I would also like to preserve\
+the documented Gemini evaluation example involving\
+unsupported qualification claims and the subsequent\
+prompt improvement, provided it is accurately\
+distinguished from integrated application testing.\
+\
+Please present your proposed P4 execution and review\
+plan, including:\
+\
+\- How my decisions affect the existing drafts.\
+\- Which changes you recommend for each deliverable.\
+\- How you will preserve requirement traceability.\
+\- How you will validate each deliverable.\
+\- Which dependencies remain unresolved.\
+\- Where my individual approval checkpoints will occur.\
+\
+Preserve the existing approved product scope and all\
+49 acceptance criteria.\
+\
+Do not begin executing the proposed plan or modifying\
+the four deliverables until I explicitly approve it.\
+\
+Continue following the applicable AI-DLC workflow\
+and audit requirements.\
+\
+Do not commit, push, merge, or create a pull request.\
+\
+Stop after presenting the proposed plan and wait\
+for my explicit approval.
+```
+
+**AI Response**: The three saved answer fields were empty on inspection. Yiyang explicitly supplied B, B and A in this message. Each letter is valid for its question. The recent graduate, actual in-app fit explanation and listing silent on work authorization form a consistent scenario. Record those answers with their chat provenance. Retain Dennis’s four-case Gemini prompt revision as P2 preflight evidence. Present a local P4 plan covering the checklist, demo script, presentation outline, consistency review and final document validation. Stop for Yiyang’s explicit decision before editing a deliverable.
+**Approval prompt**: Does Yiyang approve the proposed P4 plan and authorize work on the acceptance checklist as the first review item? A) Approve the plan and begin checklist review. B) Request changes to the plan. C) Other (describe the desired next step).
+**Context**: Plan approval and all four document approvals are pending. The shared U01 stage and readiness for integrated testing remain as recorded by the team.
+
+---
+
+## P4 plan presentation follow-up
+**Timestamp**: 2026-12-13T15:03:50Z
+**User Input**: "please continue"
+**AI Response**: Verified the four draft files and shared state against their pre-plan hashes. Presenting the proposed plan and its pending Question 4 approval checkpoint.
+**Context**: The follow-up continued the requested plan presentation. Explicit plan approval is pending.
+
+---
+
+## P4 plan approval and Checkpoint 1 checklist review
+
+**Timestamp**: 2026-12-13T15:08:20Z
+**User Input** (verbatim):
+
+```text
+Done.\
+\
+Q4: A.\
+\
+I explicitly approve the proposed P4 execution and\
+review plan.\
+\
+You are authorized to proceed with Checkpoint 1 —\
+Acceptance Checklist Review only.\
+\
+Continue following the applicable AI-DLC rules,\
+audit requirements, and our agreed human-review\
+checkpoints.\
+\
+For this checkpoint, please:\
+\
+1\. Review and refine the existing\
+&#x20;  p4-acceptance-checklist.md according to the\
+&#x20;  approved execution plan.\
+\
+2\. Preserve all 18 approved user stories and all\
+&#x20;  49 acceptance criteria verbatim.\
+\
+3\. Verify complete traceability between acceptance\
+&#x20;  criteria, requirements, and U01 modules.\
+\
+4\. Improve the evidence collection instructions\
+&#x20;  where necessary, particularly for:\
+\
+&#x20;  \- Corrected and confirmed profile claims\
+&#x20;  \- Evidence-backed LLM fit explanations\
+&#x20;  \- Unknown work authorization\
+&#x20;  \- Saved listings and duplicate suppression\
+&#x20;  \- Resume bullet acceptance and rejection\
+&#x20;  \- Partial provider failures\
+\
+5\. Ensure that the checklist remains practical for\
+&#x20;  actual acceptance testing during T1.\
+\
+6\. Where useful, distinguish manual verification,\
+&#x20;  automated testing, integration testing, model\
+&#x20;  evaluation, and teammate-provided technical\
+&#x20;  evidence without unnecessarily expanding the\
+&#x20;  document or changing approved responsibilities.\
+\
+7\. Preserve all existing acceptance criteria as\
+&#x20;  Not run. Do not fabricate execution evidence,\
+&#x20;  test results, or compliance claims.\
+\
+8\. Preserve coverage of both approved personas,\
+&#x20;  even though the primary demo journey follows\
+&#x20;  the recent graduate persona.\
+\
+9\. Update the applicable local P4 progress records\
+&#x20;  and append-only audit in accordance with the\
+&#x20;  existing workflow.\
+\
+Before requesting my approval, provide:\
+\
+\- A concise summary of the changes made.\
+\- A list of meaningful improvements and their\
+&#x20;  rationale.\
+\- Verification of coverage for all 49 criteria.\
+\- Any outstanding dependencies or limitations.\
+\- A link to the revised acceptance checklist.\
+\- Your recommendation on whether this document\
+&#x20;  is ready for my approval and subsequent team\
+&#x20;  review.\
+\
+This approval applies to the proposed P4 execution\
+plan and authorizes work on Checkpoint 1 only.\
+It does not constitute approval of the acceptance\
+checklist itself or any formal team AI-DLC stage.\
+\
+Do not proceed to Checkpoint 2 until I explicitly\
+approve the acceptance checklist.\
+\
+Do not modify the other three deliverables.\
+Do not advance the shared Construction workflow.\
+Do not commit, push, merge, or create a pull request.\
+\
+Stop at the Acceptance Checklist approval checkpoint\
+and wait for my decision.
+```
+
+**AI Response**: Recorded Yiyang’s explicit Q4 A from chat. Refined the checklist’s T1 evidence instructions and result recording. Verified all 18 approved story statements and 49 numbered criteria against their source text, both personas, story-level requirements and coverage index, U01 lead and supporting modules, and seven local links. All criteria remain Not run. Product execution depends on P3 fixtures, the approved integrated build, and the team’s T1 evidence. The checklist is ready for Yiyang’s document review.
+**Approval prompt**: Does Yiyang approve the revised acceptance checklist as the P4 document for subsequent team review? A) Approve the checklist for team review. B) Request revisions (identify the criterion or section). C) Other (describe the desired next step).
+**Context**: Plan approved, checklist decision pending. This is a local P4 document checkpoint. Don retains the shared team workflow. Checkpoint 2 has not started.
+
+---
+
+## P4 checklist approval and Checkpoint 2 demo script review
+
+**Timestamp**: 2026-12-13T15:11:38Z
+**User Input** (verbatim):
+
+```text
+Done. Q5: A.\
+\
+I approve the revised Acceptance Checklist for team review.\
+\
+Proceed with Checkpoint 2 — Product Demo Script,\
+following the approved P4 plan and my B/B/A decisions.\
+\
+Ensure a natural 5–7 minute demonstration with clear\
+narration, realistic timing, user actions, evidence-backed\
+LLM explanations, and appropriate contingency plans.\
+\
+Clearly distinguish live model calls from fixture replay.\
+\
+Follow the existing AI-DLC rules and audit requirements.\
+\
+Stop after presenting the revised demo script for my\
+approval. Do not proceed to Checkpoint 3 or perform\
+any Git submission.
+```
+
+**AI Response**: Recorded Yiyang’s Q5 A from chat as individual approval of the checklist for team review. Revised the demo script around the recent graduate, a live in-app fit explanation over fixture data, and unknown work authorization. Added presenter actions and narration, evidence checks, separate replay and live-call cues, and contingencies for latency, unavailable or unsupported explanations, and empty results. Checked that the seven timed segments are continuous and total six minutes, the referenced criterion IDs exist, and the document links resolve. Timing and product behavior still require rehearsal on the integrated build.
+**Approval prompt**: Does Yiyang approve the revised product demo script for subsequent rehearsal on the integrated build? A) Approve the demo script for rehearsal. B) Request revisions (identify the segment or cue). C) Other (describe the desired next step).
+**Context**: Checkpoint 2 document decision pending. Checkpoint 3 remains pending. The team’s formal workflow and product test status are outside this document review.
+
+---
+
+## P4 demo script approval and Checkpoint 3 presentation outline review
+
+**Timestamp**: 2026-12-13T15:15:27Z
+**User Input** (verbatim): "Done. Q6: A. I approve the revised Product Demo Script for rehearsal. Proceed with Checkpoint 3 — Presentation Outline, following the approved P4 plan and AI-DLC requirements. Ensure alignment with the original assignment, including LLM integration, planned versus implemented features, the Gemini evaluation example, and critical reflection on our AI-DLC experience. Target 5–7 minutes and maintain consistency with the approved demo script. Stop for my approval before Checkpoint 4. Do not commit or push."
+**AI Response**: Recorded the explicit Q6 A from chat and revised the presentation outline for the first half of the recording. Checked the outline against Step 6 of the final brief, the approved demo script, the six vision commitments, the U01 design, and the P2 handoff and audit. The comparison awaits integrated T1 evidence. The critique uses the recovery clarification and Yiyang’s documented P4 review experience, with two proposed improvements for team discussion. Verified six continuous timing segments totaling six minutes and all 16 document links. Actual delivery time awaits rehearsal.
+**Approval prompt**: Does Yiyang approve the revised presentation outline for team rehearsal? A) Approve the outline for team rehearsal. B) Request revisions (identify the segment or comparison row). C) Other (describe the desired next step).
+**Context**: Checkpoint 3 document approval is pending. Checkpoint 4 has not begun.
+
+---
+
+## P4 presentation approval and Checkpoint 4 consistency review
+
+**Timestamp**: 2026-12-13T15:21:05Z
+**User Input** (verbatim): "Done. Q7: A. I approve the Presentation Outline for rehearsal. Proceed with Checkpoint 4 — Documentation Consistency Review, following the approved plan and AI-DLC requirements. Avoid unnecessary questions or additional approval checkpoints beyond the agreed workflow. After my Checkpoint 4 approval, proceed directly to final validation and prepare the Git submission summary. Do not commit, push, or create a PR without my explicit authorization."
+**AI Response**: Recorded Yiyang’s explicit Q7 A for rehearsal. Compared the three reviewed documents against the approved product sources, current local workflow records and historical review evidence. Updated the consistency review to distinguish the provider baseline, P2 preflight and integrated runtime evidence, to reflect the subsequent v1.0.1 assessment, and to reconcile document headers with Q5–Q7. Verified the review’s local links and anchors and identified evidence owners for the remaining items.
+**Approval prompt**: Does Yiyang approve the documentation consistency review for final P4 document validation and preparation of the Git submission summary? A) Approve and proceed to final validation and the Git submission summary. B) Request revisions (identify the finding or section). C) Other (describe the desired next step).
+**Context**: Checkpoint 4 approval is pending. On approval, continue directly to final validation and prepare the summary. Git submission requires separate explicit authorization. Don retains the formal team workflow.
+
+---
+
+## P4 consistency review approval and final document validation
+
+**Timestamp**: 2026-12-13T15:24:04Z
+**User Input** (verbatim): "Done. Q8: A. I approve the Documentation Consistency Review. Complete final P4 validation and send me the results, the list of files to submit, and a proposed PR title and description for Don’s review. Wait for my authorization before committing, pushing, or opening the PR."
+**AI Response**: Recorded Q8 A from chat, completing Yiyang’s four local P4 document approvals. Compared all 18 story statements and 49 numbered criteria verbatim with the approved stories. Verified both personas, the per-story requirements and reverse coverage index, all U01 lead/support mappings, and evidence instructions on each unchecked criterion. Checked 65 local link occurrences in the four deliverables, six MVP commitments, the presentation-before-demo order, and separate 360-second timing plans. Reviewed fixture/live/preflight labels and the source for the Gemini trial. Runtime evidence remains pending. Updated the existing P4 progress and handoff records. Prepared the list of five new and two modified files, a proposed PR title and description, and a review focus for Don.
+**Context**: Dedicated local branch yiyang-cheng at bec2010. Documents approved for their recorded purposes; Don’s cross-part review is pending. The submission summary identifies the decision record as the source of approval status where earlier document headers retain draft labels. P3 fixtures, approved integrated runtime, T1 results, recording timings and team reflection remain downstream. No team stage transition or Git submission authorized by this completion.
+
+---
+
+## P4 submission authorization
+
+**Timestamp**: 2026-12-13T15:27:12Z
+**User Input** (verbatim): "I authorize you to commit only the seven validated P4 files, push my yiyang-cheng branch to origin, and open a PR targeting main using your proposed title and description. Request a review from Don Seo (@dongyuunseo), send me the PR link, and leave it open for his review."
+**AI Response**: Confirmed the branch, seven-file scope, destination and reviewer access. Preparing the authorized commit and open PR for Don’s cross-part review.
+**Context**: Yiyang authorized submission. Don’s review and any merge remain pending.
+
+---
