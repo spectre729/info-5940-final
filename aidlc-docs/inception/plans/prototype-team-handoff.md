@@ -19,7 +19,7 @@ Update the status as work moves. **Ready** means the prerequisites are met. **Wa
 
 | Task | Lead and reviewers | Status | Handoff that unlocks the next step |
 | --- | --- | --- | --- |
-| G1. Approve the U01 code plan | Don leads. All four approve. | Waiting on U01 design gates | Complete Functional Design, NFR Requirements, NFR Design, and local Infrastructure Design, then approve the code plan. Use P2 access results and P4 acceptance criteria in the relevant reviews. |
+| G1. Approve the U01 code plan | Don leads. All four approve. | Waiting on U01 design gates | Complete Functional Design, NFR Requirements, NFR Design, and local I astructure Design, then approve the code plan. Use P2 access results and P4 acceptance criteria in the relevant reviews. |
 | B1. Shared contracts and local foundation | Dennis leads. Don tracks approvals and evidence. | Waiting on G1 | Deliver shared IDs, profile versions, evidence and error interfaces, authenticated HTTPS, encrypted storage and backups, and protected audit boundaries. Verify safeguards with synthetic data before using personal data. |
 | B2. Confirmed profile and model gateway | Alyssa leads. Dennis reviews gateway and storage interfaces. | Waiting on B1 | Deliver persisted, versioned profiles with claim provenance and validated model output. Only confirmed claims reach matching. While B2 runs, Dennis can prepare adapter fixtures and delivery test cases. |
 | B3. Delivery interface | Dennis leads. | Waiting on B2 | Deliver persisted in-app results, the recipient and consent interface, and an SMTP test double. This gives discovery a delivery interface before the web screens are connected. |
@@ -74,6 +74,55 @@ In the first run, two explanations asserted that the candidate lacked a qualific
 - [x] Run the initial Gemini matching quality check and review explanations for unsupported claims.
 - [x] Verify authenticated live searches for Adzuna US and USAJOBS.
 - [ ] Verify SMTP TLS and authentication when relay configuration is available.
+
+## U01 NFR preparation
+
+These are Dennis’s inputs for Don’s shared review. Functional Design approval opens the formal NFR Requirements stage. The targets come from the approved requirements, and the checks below are proposed acceptance evidence.
+
+| Area | Approved baseline | Proposed verification |
+| --- | --- | --- |
+| Dependency latency and limits (NFR-02) | Source calls have a 15-second timeout, model calls have a 45-second timeout, and the approved baseline allows at most one transient retry. Dennis proposes two retries with linear backoff for team review. | Use a fixed clock to check the retry count and backoff, provider retry intervals, scan-lock release, and that the next manual scan can run. Bring upload, job batch, concurrency, database, and SMTP limits to design. |
+| Partial results and restart (NFR-03, FR-07) | Keep last successful results and per-source success times. Preserve saved and hidden decisions across refresh and restart. | Fail one provider while the other returns a duplicate. Verify that the failed source’s success time stays unchanged, earlier results are labeled stale, and the repeated job retains its saved or hidden status. Interrupt a scan and verify that restart issues at most one due catch-up. |
+| Local security and audit (NFR-06, NFR-08, SEC-REQ-01–08) | Require authenticated local HTTPS, encrypted stores and backups, and protected redacted audit records. | Verify that unauthenticated clients cannot read private records and the app identity cannot modify stored audit events. Check that logs contain a scan ID and status without private text, recipient addresses, or secrets. |
+| Recovery (NFR-04) | Restore saved profile and shortlist state within four hours with no more than 24 hours of data loss during active use. | Run the clean-setup restore drill below. Record backup time, latest recoverable write, and elapsed recovery time. |
+| Repeatable tests and review (NFR-01, NFR-05, NFR-07, NFR-09) | Reproduce setup from locked dependencies. Pair property-based tests with examples. Verify keyboard access and record cross-part review and rollback impact. | Reproduce setup on a teammate’s clean environment. Bring Hypothesis with pytest as a candidate for repeatable save, hide, refresh, and restart sequences. Exercise the profile review and partial-results UI by keyboard. Include test results and rollback impact in the implementation review. |
+
+**Proposed NFR-02 revision.** Allow an initial source or model call and at most two retries for transient failures. Wait one base interval before the first retry and two base intervals before the second. Honor any longer delay required by the provider. Keep the approved per-attempt timeouts. Set the base interval and overall call budget in NFR Design. Verify three attempts at most and no retry on permanent errors.
+
+**Recovery and listing history.** The 24-hour recovery point objective measures how much recent saved state could be lost after a failure. Listing retention and notification history have separate rules. A listing found again 25 hours later with the same deduplication identity keeps its existing record and any saved or hidden status. The draft has yet to specify whether a previously emailed listing that has no user decision can appear in a later digest.
+
+### Proposed recovery drill
+
+1. Create two synthetic confirmed profiles before taking the backup. Give the profile that will be kept one saved and one hidden job. Capture a consistent encrypted backup, including retained uploads needed to inspect source evidence. Record the fixture IDs and timestamps.
+2. Before deleting anything, verify in an isolated backup inspection that the exact backup to be restored contains both profile IDs. Record that evidence. If either profile is absent, the drill setup fails. Then make a newer write, delete the second profile, and record the last successful write and post-backup deletion state. Simulate loss of the working copy while preserving the deletion state required for the restore.
+3. Recover the backup key on a clean setup and restore from the same verified backup. Before opening the restored data for normal access, verify that the retained profile version and listing decisions are present and the deleted profile ID is excluded. Confirm the deleted profile stays unavailable through normal access after restore. Separately try a wrong key or modified backup and confirm that partial data stays hidden.
+4. Measure from simulated loss to usable profile and shortlist. Compare the newest pre-loss write with the newest recoverable write. Record both measurements at T1 against the four-hour recovery and 24-hour data-loss targets.
+
+**Items for the shared reviews.** Bring the Gemini evidence and property-based testing framework candidate to NFR Requirements. Bring secure local setup, backup cadence and retention, rollback, and incident handling to the applicable design reviews. Resolve in Functional Design whether an untouched listing emailed in one scan should appear in a later digest. The current draft covers retries within a delivery attempt. [Approved requirements](../requirements/requirements.md) · [U01 Functional Design draft](../../construction/job-application-agent/functional-design/business-logic-model.md)
+
+- [x] Map approved requirements to proposed backend and recovery checks.
+- [ ] Review the inputs after Functional Design approval.
+- [ ] Record execution evidence during Build and Test.
+
+## U01 local infrastructure preparation
+
+Proposed mapping for Don’s Infrastructure Design review. The approved environment is a single-user app on a teammate’s laptop. The formal stage follows Functional Design and the planned NFR reviews. These notes give the team choices to validate before the code plan.
+
+| Component | Proposed deployment mapping | Evidence to collect |
+| --- | --- | --- |
+| Browser and app | One FastAPI/Uvicorn worker on the laptop. Serve the browser over trusted loopback HTTPS with either direct TLS in Uvicorn or a local proxy. If using a proxy, define how it reaches Uvicorn and prevent direct browser access to the backend listener. | Start from a clean laptop. Verify browser trust, TLS 1.2 or newer, loopback-only binding, and that private routes require an authenticated session. Document certificate setup, ownership, and renewal for each supported OS. |
+| Scan worker and outbound access | Use the app’s local scheduler and persisted scan state. Limit outbound traffic to configured job-source and approved model endpoints, with optional TLS SMTP to the configured relay. Use the NFR limits for concurrency, timeouts, and retries. | Trigger two scans concurrently and verify they share one run. Stop the app and verify scheduled scans and email stop. Verify fallback to pasted jobs or labeled fixtures when a provider is unavailable. |
+| Primary storage and credentials | Put SQLite data, its sidecar files, uploads, and any temporary files containing personal data inside the selected encrypted boundary outside the checkout. Compare an encrypted volume with an encrypted database plus encrypted file storage. Use an OS credential store or approved key service for persisted provider credentials. | On a clean setup, verify which paths contain personal data and who can read them. Check that missing keys or unavailable encrypted storage prevent private-data operations. Keep fixture demo setup independent of real credentials. |
+| Backups and restore | Create automated, consistent, encrypted backups with a manifest and recoverable keys. Use a destination independent of the working copy, and confirm which failure types the destination must survive. Carry the approved retention and deletion rules into the restore procedure. | Run the proposed recovery drill. Validate integrity, key recovery, later deletions, and the four-hour recovery and 24-hour data-loss targets. |
+| Audit and health | Send redacted structured events to a local collector protected by OS permissions or a separate service identity. Expose scan, backup, and provider health through the app. Give the collector responsibility for log retention and alerts. | As the app identity, submit an event and verify that stored events cannot be edited or deleted. Check at least 90 days of security log retention in configuration, trigger an access-failure alert, and inspect logs for secrets or private text. |
+
+**Local readiness.** Dennis’s Apple Silicon shell has the macOS credential CLI, OpenSSL, and SQLite. The Python 3.12 and uv preflight used a temporary installation. The current shell still defaults to Python 3.14 and has no uv on its PATH. Settle the required teammate OS coverage and verify certificate trust, credentials, storage permissions, and collector isolation on a clean demo laptop before freezing setup instructions.
+
+- [x] Map local infrastructure boundaries and check Dennis’s shell tooling.
+- [ ] Confirm the demo OS targets, HTTPS termination, encrypted paths, credential and key custody, backup destination, and audit permissions during the shared reviews.
+- [ ] Verify installation, startup, shutdown, and recovery on a clean laptop after implementation.
+
+[Technical environment](../../inputs/technical-environment.md) · [Approved requirements](../requirements/requirements.md) · [Proposed recovery drill](#proposed-recovery-drill)
 
 ## Final checks
 
