@@ -868,3 +868,13 @@ any Git submission.
 **User Input**: "응 그렇게 해줘"
 **Context**: Don authorized the proposed closeout and NFR kickoff after describing review by exception and preferring the newer verified posting. Issue 9 and the functional plan preserve the two individual responses and deadline alternative.
 **AI Response**: Recorded A/A/B, synchronized the four design documents and shared state, opened the NFR assessment, and documented the parallel local storage and restore preparation. NFR targets proposed for team selection remain unanswered. Code-plan approval remains pending.
+
+---
+
+## Verify the deletion recovery drill
+**Timestamp**: 2026-12-14T00:35:29Z
+**User Input**: "For the proposed recovery drill, in item 2, does it verify that the profile deleted is in the backup? I believe that it if wasn't in the backup, it doesn't test deletion enforcement. Please verify this"
+**AI Response**: Verified that the prior drill did not explicitly create the second profile before the backup or check that the backup contained it. Updated the drill to verify both profile IDs in the exact backup before deleting the second profile and to validate the retained and deleted profiles after restoring that backup.
+**Context**: Proposed NFR recovery test revised. The restore test has yet to run.
+
+---
