@@ -991,3 +991,21 @@ any Git submission.
 **Context**: Preparing the authorized B2 branch for a PR to main. Repository review and Unix CI results must be verified on GitHub before merge. No formal U01 approval or advance to B3.
 
 ---
+
+## U01 Code Generation — PR 13 review follow-up
+
+**Timestamp**: 2026-12-14T05:15:21Z
+**User Input**: "CodeRabbit has completed its review of PR #13 and identified three actionable issues. Verify and fix all three, including quadratic whitespace matching, incomplete multiline resume bullet extraction, and normalized fact_key length validation. Add regression tests, follow AI-DLC requirements, and push the fixes to the existing PR. Address the review comments, wait for CI and CodeRabbit to complete again, and report any remaining issues before merging."
+**AI Response**: Verified the three inline findings against 6094791 on PR 13. Plan to reproduce each finding, correct import preprocessing, rerun focused and compatibility tests, push to the same head and verify CI and review status.
+**Context**: The earlier Linux CI run on 6094791 passed 73 tests and the dependency audit. CodeRabbit reported three actionable issues in a COMMENTED review. Dennis's cross-part PR review is still requested. This remains U01 step 3.
+
+---
+
+## U01 Code Generation — PR 13 import regressions
+
+**Timestamp**: 2026-12-14T05:17:16Z
+**AI Response**: Reproduced all three CodeRabbit findings on 6094791. Six regression cases failed and seven controls passed before the fixes. Replaced overlapping regex matching with direct marker checks and grouped indented continuation lines before eligibility checks. Verbatim line endings and spacing are preserved. Normalized fact keys now pass the same 100-character bound as B1 before draft retention.
+**Verification**: All 13 focused cases and the 68-test unit and property run passed on Windows. The old 58,000-space input took about 11.3 CPU seconds in the regression test. The replacement passed the one-second CPU ceiling. The separate four B1 restart tests with two contract tests and the two-process smoke check passed under the previously documented Windows substitutions.
+**Context**: Submit the revision to the existing PR for Linux CI, CodeRabbit and cross-part review. No new approval, merge or U01 stage transition recorded.
+
+---

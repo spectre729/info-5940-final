@@ -5,6 +5,7 @@ import json
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
+from time import process_time
 from unittest.mock import AsyncMock, Mock
 
 import httpx
@@ -19,7 +20,7 @@ from app.contracts.types import (
 )
 from app.model_gateway.client import Gemini, ModelGateway
 from app.model_gateway.validation import Listing
-from app.profile.service import InvalidImport, ProfileService, Review, Source
+from app.profile.service import InvalidImport, ProfileService, Review, Source, _bullet_excerpts
 
 USER = Principal(PrincipalId("student"))
 OTHER = Principal(PrincipalId("other"))
@@ -364,3 +365,70 @@ def test_correction_cannot_introduce_a_conflict_between_identical_facts(service)
     result = confirm(profiles, draft, (Review(a.id, "reject"),
                                        Review(b.id, "correct", "Graduation: 2027")))
     assert result.claims[0].evidence[0].excerpt == fact["excerpt"]
+
+
+def test_bullet_long_internal_whitespace_has_bounded_preprocessing():
+    body = "a" + " " * 58_000 + "b"
+    text = "  - " + body + "  "
+    start = process_time()
+    assert _bullet_excerpts(text) == {body, "- " + body}
+    # Generous CPU ceiling for one near-limit line. The old pattern took seconds.
+    assert process_time() - start < 1.0
+
+
+@pytest.mark.parametrize("marker", list("-*•‣▪◦"))
+def test_bullet_preserves_single_line_forms_and_boundaries(marker):
+    assert _bullet_excerpts(f"  {marker}\tBuilt a dashboard.  \nHeader\n  other text") == {
+        f"{marker}\tBuilt a dashboard.", "Built a dashboard.",
+    }
+    assert not _bullet_excerpts(f"{marker}  \n{marker}No separator\nPlain text")
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_multiline_bullet_requires_whole_verbatim_entry(service, newline):
+    profiles, _, provider = service
+    first = "Built a dashboard"
+    body = newline.join([first, "  with a team", "  of five."])
+    marked = "- " + body
+    text = newline.join([marked, "• Ran ETL.", "", "  Unrelated note"])
+    assert _bullet_excerpts(text) == {marked, body, "• Ran ETL.", "Ran ETL."}
+    excerpts = [first, "- " + first, body, marked, "with a team"]
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": 0, "excerpt": excerpt, "fact_key": None} for excerpt in excerpts
+    ]}).encode()
+    draft = asyncio.run(profiles.propose_profile(USER, PID, (Source("text", text.encode()),)))
+    saved = confirm(profiles, draft, tuple(Review(c.id, "accept") for c in draft.claims))
+    assert [c.text for c in saved.claims if c.is_resume_bullet] == [body, marked]
+    model, provider = gateway({"claim_ids": [saved.claims[0].id]})
+    with pytest.raises(AppError, match="validation"):
+        asyncio.run(model.arrange(saved, JOB))
+    assert list(json.loads(provider.generate.call_args.args[1])["claims"].values()) == [body, marked]
+
+
+def test_multiline_bullet_indented_neighbors_and_exact_spacing():
+    text = "  * First  \n    continuation\n  * Second\n  Heading\n    separate"
+    assert _bullet_excerpts(text) == {
+        "* First  \n    continuation", "First  \n    continuation", "* Second", "Second",
+    }
+
+
+@pytest.mark.parametrize("key", ["İ" * 100, "ß" * 50 + "x"])
+def test_expanded_fact_key_rejected_before_draft(service, key):
+    profiles, store, provider = service
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": 0, "excerpt": "Graduation: 2026", "fact_key": key}
+    ]}).encode()
+    with pytest.raises(AppError, match="validation"):
+        asyncio.run(profiles.propose_profile(USER, PID, (Source("paste", "Graduation: 2026"),)))
+    assert not profiles._pending
+    store.confirm_profile.assert_not_called()
+
+
+def test_normalized_fact_key_at_storage_limit_can_confirm(service):
+    profiles, _, provider = service
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": 0, "excerpt": "Graduation: 2026", "fact_key": "  " + "İ" * 50 + "  "}
+    ]}).encode()
+    draft = asyncio.run(profiles.propose_profile(USER, PID, (Source("paste", "Graduation: 2026"),)))
+    saved = confirm(profiles, draft, (Review(draft.claims[0].id, "accept"),))
+    assert saved.claims[0].fact_key == "i\u0307" * 50

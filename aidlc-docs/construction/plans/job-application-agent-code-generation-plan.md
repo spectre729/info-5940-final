@@ -42,6 +42,16 @@ Yiyang Cheng reported that he and Dennis Chen jointly reviewed the local impleme
 
 **Compatibility and rerun.** The [contract](../../../src/app/contracts/types.py) has two optional fields. [B1 storage](../../../src/app/foundation/storage.py) omits defaults when encoding and supplies them for older snapshots. This preserves legacy operation fingerprints and pending receipt replay without a database migration. Seven new cases failed on the original implementation and four positive controls passed. All 13 focused tests and the expanded 55-test unit and property suite then passed on Windows. The separate four B1 restart tests and two-process smoke check passed with the Windows substitutions described below. Full native collection remains blocked by the same three Unix-dependent modules. A supported-host CI run is required before merge.
 
+### B2 follow-up on PR 13
+
+CodeRabbit reviewed `6094791` after the joint review. Six new regression cases failed before these corrections. Seven controls passed.
+
+- [x] [Whitespace cost](https://github.com/spectre729/info-5940-final/pull/13#discussion_r4908599100). Scan list markers and whitespace directly. The near-limit test preserves all 58,000 internal spaces without repeated matching.
+- [x] [Whole entries](https://github.com/spectre729/info-5940-final/pull/13#discussion_r4908599105). Treat more deeply indented lines as continuations until a new bullet, blank line or dedent. Preserve internal spacing and line endings. Only complete marked or unmarked excerpts qualify for arrangement.
+- [x] [Normalized keys](https://github.com/spectre729/info-5940-final/pull/13#discussion_r4908599109). Validate the case-folded, whitespace-normalized key before retaining a draft. Reject expansions beyond B1’s 100-character limit without truncation.
+
+All 13 focused cases and all 68 unit and property tests passed locally on Windows. The separate restart and two-process checks still use the B1 substitutions below. Check the [current PR revision](https://github.com/spectre729/info-5940-final/pull/13) for Linux CI, CodeRabbit and cross-part review status.
+
 ## B1 → B2 handoff
 
 Dennis delivers the shared contract, setup steps and a restart test. The original plan named Alyssa as the sample provider. Yiyang accepted the repository fixture in [Question 1](b1-handoff-questions.md) to check that the same profile version, claim ID and original excerpt survive restart on a second laptop. Don links the run, checks authorization and restore evidence and coordinates review. The interface check is separate from the restore drill.

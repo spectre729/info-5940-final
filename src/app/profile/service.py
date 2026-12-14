@@ -2,7 +2,6 @@
 
 import io
 import logging
-import re
 import time
 from dataclasses import dataclass
 from threading import RLock
@@ -70,12 +69,31 @@ class Proposal:
 
 
 def _bullet_excerpts(text: str) -> set[str]:
-    """Only whole list entries in the uploaded resume establish bullet provenance."""
-    entries = set()
-    for line in text.splitlines():
-        match = re.fullmatch(r"\s*([-*•‣▪◦]\s+(\S.*?))\s*", line)
-        if match:
-            entries.update(match.groups())  # Provider may include or omit the list marker.
+    """Index whole entries with and without markers, preserving interior source text."""
+    entries: set[str] = set()
+    lines: list[str] = []
+    marker_indent = 0
+
+    def finish() -> None:
+        if lines:
+            marked = "".join(lines).rstrip()
+            entries.add(marked)
+            entries.add(marked[1:].lstrip())
+            lines.clear()
+
+    for raw in text.splitlines(keepends=True):
+        line = raw.lstrip()
+        indent = len(raw[:len(raw) - len(line)].expandtabs())
+        if len(line) >= 2 and line[0] in "-*•‣▪◦" and line[1].isspace():
+            finish()
+            if line[1:].strip():
+                marker_indent = indent
+                lines.append(line)
+        elif lines and line and indent > marker_indent:
+            lines.append(raw)
+        else:
+            finish()
+    finish()
     return entries
 
 
@@ -204,7 +222,10 @@ class ProfileService:
         proposals = []
         for span in await self._gateway.extract(texts):
             evidence = Evidence(EvidenceId(uuid4().hex), refs[span.source], span.excerpt)
-            key = " ".join(span.fact_key.casefold().split()) if span.fact_key else None
+            key = None
+            if span.fact_key is not None:
+                # Unicode case folding can expand a key beyond B1's storage limit.
+                key = bounded(" ".join(span.fact_key.casefold().split()), 100)
             original_bullet = key is None and span.excerpt in bullets[span.source]
             proposals.append(Proposal(ClaimId(uuid4().hex), span.excerpt, (evidence,), key,
                                       is_resume_bullet=original_bullet))
