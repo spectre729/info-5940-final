@@ -50,7 +50,7 @@ CodeRabbit reviewed `6094791` after the joint review. Six new regression cases f
 - [x] [Whole entries](https://github.com/spectre729/info-5940-final/pull/13#discussion_r4908599105). Treat more deeply indented lines as continuations until a new bullet, blank line or dedent. Preserve internal spacing and line endings. Only complete marked or unmarked excerpts qualify for arrangement.
 - [x] [Normalized keys](https://github.com/spectre729/info-5940-final/pull/13#discussion_r4908599109). Validate the case-folded, whitespace-normalized key before retaining a draft. Reject expansions beyond B1’s 100-character limit without truncation.
 
-All 13 focused cases and all 68 unit and property tests passed locally on Windows. The separate restart and two-process checks still use the B1 substitutions below. Check the [current PR revision](https://github.com/spectre729/info-5940-final/pull/13) for Linux CI, CodeRabbit and cross-part review status.
+All 13 focused cases and all 68 unit and property tests passed locally on Windows. The separate restart and two-process checks still use the B1 substitutions below. [PR #13](https://github.com/spectre729/info-5940-final/pull/13) merged into main as `65d8cfd`. On `7c8d9df`, [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49218288233/job/151413743222) passed 86 tests and the dependency audit. CodeRabbit resolved its three original threads. Its follow-up check was skipped. B2 is Done and B3 is Ready for Dennis. Step 4 remains unchecked until implemented.
 
 ## B1 → B2 handoff
 

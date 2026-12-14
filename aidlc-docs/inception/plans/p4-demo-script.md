@@ -1,6 +1,6 @@
 # Product demo script · AI Job Application Agent
 
-**Recording part 2 · 6:00 target · Yiyang Cheng (yc3259) · Checkpoint 2 review draft**
+**Recording part 2 · 6:00 target · Yiyang Cheng (yc3259) · Checkpoint 2 · [Approved for rehearsal in Q6](p4-product-review-questions.md#question-6)**
 
 **The decision on screen:** A recent graduate has found an entry-level role. Does the posting give them enough reason to save it, and which original resume bullet would they lead with? Begin directly after the [presentation](p4-presentation-outline.md). The times below include narration, clicks, model latency and time to read the evidence.
 
