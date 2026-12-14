@@ -1,0 +1,70 @@
+{
+  "sources": [
+    "Built a Python dashboard.\nGraduation: 2026\nSQL coursework",
+    "Graduation: 2027\nVisualized transit data.",
+    "Tutor for first-year students."
+  ],
+  "preferences": [
+    [
+      "role",
+      "data analyst"
+    ],
+    [
+      "location",
+      "Ithaca"
+    ]
+  ],
+  "extraction": {
+    "claims": [
+      {
+        "source": 0,
+        "excerpt": "Built a Python dashboard.",
+        "fact_key": null
+      },
+      {
+        "source": 0,
+        "excerpt": "Graduation: 2026",
+        "fact_key": "graduation year"
+      },
+      {
+        "source": 0,
+        "excerpt": "SQL coursework",
+        "fact_key": null
+      },
+      {
+        "source": 1,
+        "excerpt": "Graduation: 2027",
+        "fact_key": "Graduation Year"
+      },
+      {
+        "source": 1,
+        "excerpt": "Visualized transit data.",
+        "fact_key": null
+      },
+      {
+        "source": 2,
+        "excerpt": "Tutor for first-year students.",
+        "fact_key": null
+      }
+    ]
+  },
+  "details": [
+    "Build dashboards in Python.",
+    "Active clearance required."
+  ],
+  "fit": {
+    "matches": [
+      {
+        "claim_id": "python",
+        "detail": 0,
+        "shared_term": "Python"
+      }
+    ],
+    "gaps": [
+      1
+    ],
+    "unknowns": [
+      "work authorization"
+    ]
+  }
+}

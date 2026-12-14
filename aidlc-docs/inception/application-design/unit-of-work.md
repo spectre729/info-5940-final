@@ -23,6 +23,8 @@ Status: Generated under the approved monolith decomposition plan; approved in ch
 
 ### M02: Profile and evidence interpretation
 
+**Construction handoff.** Yiyang Cheng (yc3259) leads B2 (C03/C06). Dennis reviews gateway and storage interfaces. The original Inception responsibility areas below predate this assignment.
+
 - Components: C03, C06.
 - Responsibility area: Part 4 primary; Part 3 reviews shared gateway/storage contracts.
 - Individual owner: Unassigned until team claim.
