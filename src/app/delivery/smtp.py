@@ -87,21 +87,21 @@ class SmtpTransport:
             return RelayCheck(tls_version, self._authenticate(client))
         except smtplib.SMTPAuthenticationError:
             raise AppError(ErrorCode.UNAUTHORIZED) from None
-        except (OSError, smtplib.SMTPException):
+        except (OSError, smtplib.SMTPException, UnicodeError):
             raise AppError(ErrorCode.UNAVAILABLE) from None
         finally:
             _close(client)
 
     def send(self, recipient: str, subject: str, body: str) -> MailOutcome:
-        address = validated_mailbox(recipient)
-        msg = EmailMessage()
-        msg["From"] = self.sender
-        msg["To"] = address
-        msg["Subject"] = subject
-        msg.set_content(body)
         client = None
         sending = False
         try:
+            address = validated_mailbox(recipient)
+            msg = EmailMessage()
+            msg["From"] = self.sender
+            msg["To"] = address
+            msg["Subject"] = subject
+            msg.set_content(body)
             client = self._connect()
             self._authenticate(client)
             sending = True
@@ -111,7 +111,7 @@ class SmtpTransport:
             return MailOutcome.FAILED if 400 <= error.smtp_code < 600 or not sending else MailOutcome.UNCERTAIN
         except smtplib.SMTPRecipientsRefused:
             return MailOutcome.FAILED
-        except (AppError, OSError, smtplib.SMTPException):
+        except (AppError, OSError, smtplib.SMTPException, ValueError):
             return MailOutcome.UNCERTAIN if sending else MailOutcome.FAILED
         finally:
             _close(client)

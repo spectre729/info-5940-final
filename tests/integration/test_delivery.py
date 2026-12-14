@@ -185,7 +185,7 @@ def test_concurrent_calls_share_one_delivery_attempt(delivery, principal):
 
 
 def test_legacy_database_upgrade_keeps_profile_and_verifies_old_schema_backup(foundation, principal):
-    store, ledger, audit, _ = foundation
+    store, ledger, audit, open_volume = foundation
     profile = synthetic_profile()
     store.confirm_profile(principal, profile, expected_version=None, operation_id=OperationId("legacy"))
     with connect(store.database) as db:
@@ -203,9 +203,13 @@ def test_legacy_database_upgrade_keeps_profile_and_verifies_old_schema_backup(fo
     assert not service.settings(principal, profile.profile_id).enabled
     assert reopened.confirmed_profile(principal, profile.profile_id) == profile
     (snapshot,) = ledger.volume.root.glob("*/manifest.json")
-    manager.verify(snapshot.parent.name)
+    legacy_backup = manager.verify(snapshot.parent.name)
     with connect(snapshot.parent / "app.sqlite3", write=False) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (1,)
+    restored_volume = open_volume("legacy-restore")
+    manager.restore(legacy_backup.id, restored_volume)
+    restored = Store(restored_volume, audit, ledger)
+    assert restored.confirmed_profile(principal, profile.profile_id) == profile
 
 
 def test_smtp_uses_verified_tls_and_marks_disconnect_after_send_uncertain(monkeypatch):
@@ -261,3 +265,68 @@ def test_smtp_relay_preflight_authenticates_without_submitting_mail(monkeypatch)
     with pytest.raises(AppError, match="^unauthorized$"):
         transport.check_relay()
     client.send_message.assert_not_called()
+
+
+def test_unencodable_result_fails_delivery_before_smtp_connection(delivery, foundation, principal, monkeypatch):
+    _, _, result = delivery
+    store, _, _, _ = foundation
+    connect_relay = Mock()
+    monkeypatch.setattr("app.delivery.smtp.smtplib.SMTP_SSL", connect_relay)
+    transport = SmtpTransport("relay.example.test", "agent@example.test")
+    service = DeliveryService(store, transport)
+    enable(service, principal, result)
+    broken = replace(result, items=(replace(result.items[0], summary="bad\ud800"),))
+    service.save_result(principal, broken)
+
+    attempt = service.deliver(principal, result.profile_id, result.run_id)
+    assert attempt.status == DeliveryStatus.FAILED
+    assert service.attempt(principal, result.profile_id, result.run_id) == attempt
+    assert service.in_app_result(principal, result.profile_id, result.run_id) == broken
+    connect_relay.assert_not_called()
+
+
+def test_smtp_preserves_unicode_text_and_classifies_credential_encoding(monkeypatch):
+    client = Mock()
+    client.send_message.return_value = {}
+    monkeypatch.setattr("app.delivery.smtp.smtplib.SMTP_SSL", lambda *args, **kwargs: client)
+    transport = SmtpTransport("relay.example.test", "agent@example.test")
+
+    assert transport.send("student@example.test", "Café jobs", "Café analyst.") == MailOutcome.SENT
+    (message,) = client.send_message.call_args.args
+    assert str(message["Subject"]) == "Café jobs"
+    assert message.get_content() == "Café analyst.\n"
+
+    client.send_message.reset_mock()
+    client.login.side_effect = lambda username, password: password.encode("ascii")
+    with_invalid_credentials = replace(transport, credentials=lambda: ("synthetic-user", "☕"))
+    assert with_invalid_credentials.send(
+        "student@example.test", "Results", "Synthetic."
+    ) == MailOutcome.FAILED
+    client.send_message.assert_not_called()
+
+
+def test_restore_never_reactivates_email_consent_from_an_older_backup(delivery, foundation, principal):
+    service, mail, result = delivery
+    store, ledger, audit, open_volume = foundation
+    previous = enable(service, principal, result)
+    manager = BackupManager(ledger, b"k" * 32)
+    backup = manager.backup(store)
+    service.configure_delivery(
+        principal, result.profile_id, recipient=previous.recipient, enabled=False,
+        expected_revision=previous.revision, operation_id=OperationId("revoke"),
+    )
+
+    restored_volume = open_volume("restored")
+    manager.restore(backup.id, restored_volume)
+    restored = DeliveryService(Store(restored_volume, audit, ledger), mail)
+    settings = restored.settings(principal, result.profile_id)
+    assert not settings.enabled
+    restored.save_result(principal, result)
+    assert restored.deliver(principal, result.profile_id, result.run_id).status == DeliveryStatus.SKIPPED
+    assert mail.sent == []
+
+    enable(restored, principal, result, revision=settings.revision)
+    later = replace(result, run_id=ScanId("new-scan"))
+    restored.save_result(principal, later)
+    assert restored.deliver(principal, later.profile_id, later.run_id).status == DeliveryStatus.SENT
+    assert len(mail.sent) == 1

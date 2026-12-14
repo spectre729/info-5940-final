@@ -27,6 +27,7 @@ For an existing schema-v1 database, call `BackupManager.upgrade_delivery_schema(
 
 - [x] Verify local result persistence, default-off and explicit opt-in, concurrent calls, restart recovery, repeat suppression, transport errors, and backup-before-migration with synthetic inputs.
 - [x] Run the full suite from a clean locked install. 95 tests passed on Apple Silicon with Python 3.12.16.
+- [x] Reproduce and address both [PR #16](https://github.com/spectre729/info-5940-final/pull/16) review findings. Restore requires fresh email consent, and pre-submission encoding errors leave a failed attempt while preserving in-app results. All 99 tests passed locally, including restore from the older schema.
 - [ ] Record cross-part review of the delivery interface. B4 supplies scan outcomes and B6 wires delivery preferences into the browser.
 - [ ] Follow-up: verify live Gmail authentication and a separately authorized test delivery. Synthetic SMTP and in-app delivery evidence remain available for the main test run.
 

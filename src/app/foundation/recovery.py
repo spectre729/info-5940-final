@@ -193,7 +193,7 @@ class BackupManager:
         return last_verified is None or now - datetime.fromisoformat(last_verified.created_at) >= timedelta(hours=12)
 
     def restore(self, backup_id: str, destination: PrivateVolume) -> BackupManifest:
-        """Publish an intact database only after applying later deletions.
+        """Publish recovered data after applying later deletions and disabling email.
 
         The caller must stop private writes during recovery and open the restored
         store only after this returns. Existing database files cannot be replaced.
@@ -219,6 +219,10 @@ class BackupManager:
                         " AND json_extract(CAST(event AS TEXT), '$.object_id') = ?",
                         deleted,
                     )
+                    (version,) = db.execute("PRAGMA user_version").fetchone()
+                    if version >= 2:
+                        # A historical opt-in cannot authorize email after recovery.
+                        db.execute("UPDATE delivery_settings SET enabled = 0 WHERE enabled = 1")
                     # A snapshot may use WAL mode. Publish one self-contained file.
                 with connect(staged) as db:
                     db.execute("PRAGMA journal_mode = DELETE")

@@ -1093,3 +1093,11 @@ any Git submission.
 **Context**: Optional live SMTP is deferred at Dennis’s direction. In-app delivery and cross-part review remain on the main implementation path.
 
 ---
+
+## B3 CodeRabbit follow-up on PR 16
+**Timestamp**: 2026-12-14T15:22:23Z
+**User Input**: "ok, so I pushed B3, and Coderabbit left some comments that we should fix"
+**AI Response**: Verified both unresolved CodeRabbit findings against PR 16 head f8e40a4 and reproduced the consent rollback plus two encoding failure cases. Restore now disables backed-up email consent before publication and requires a fresh opt-in. The SMTP adapter now reports pre-submission encoding failures as failed without discarding in-app results. Added tests for Unicode, legacy restore, and renewed consent. All 99 tests passed locally.
+**Context**: B3 review fixes are in the local working tree. GitHub review threads and CI have not been updated by this work.
+
+---
