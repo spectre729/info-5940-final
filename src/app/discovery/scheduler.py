@@ -31,7 +31,7 @@ class Scheduler:
         receipt = None
         if due and self.scans.enabled:
             receipt = self.scans.request_scan(self.principal, self.profile_id, trigger="startup")
-        self._next = now + INTERVAL
+        self._next = (now if due else last) + INTERVAL
         self._timer = asyncio.create_task(self._loop())
         return saved, receipt
 
@@ -39,12 +39,12 @@ class Scheduler:
         now = utc(self.scans.clock())
         if not self._timer or now < self._next:
             return None
-        self._next = now + INTERVAL
+        receipt = None
         if self.scans.enabled:
             receipt = self.scans.request_scan(self.principal, self.profile_id, trigger="scheduled")
             self.last_error = None
-            return receipt
-        return None
+        self._next = now + INTERVAL
+        return receipt
 
     async def _loop(self) -> None:
         while True:
@@ -53,6 +53,8 @@ class Scheduler:
                 self.tick()
             except AppError as error:
                 self.last_error = error.code
+                # A conflicting run leaves the deadline due. Avoid a busy retry loop.
+                await asyncio.sleep(15)
 
     async def stop(self) -> None:
         if self._timer is not None:

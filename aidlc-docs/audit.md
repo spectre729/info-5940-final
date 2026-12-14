@@ -1155,3 +1155,21 @@ any Git submission.
 **Context**: Prepare the validated changes on yiyang/b4-discovery-shortlist for the authorized commit, push and review PR against main. Leave the PR open. No merge or change to formal U01 status.
 
 ---
+
+## U01 Code Generation — PR #18 review intake
+
+**Timestamp**: 2026-12-14T16:36:37Z
+**User Input**: "Review all 10 unresolved CodeRabbit findings (6 Major and 4 Minor) on PR #18. Verify and fix every valid issue, add regression tests, preserve B2, B3 and B5 compatibility, and rerun the full applicable test suites, including combined B4–B5 integration tests. Follow AI-DLC, update the relevant records, commit and push fixes to the existing PR #18 branch. Request another CodeRabbit review and monitor CI. Report any remaining issues or findings you disagree with. Do not merge yet."
+**AI Response**: Read all ten open inline threads on [PR #18](https://github.com/spectre729/info-5940-final/pull/18) at ddfc1af. Verify the six Major and four Minor findings with synthetic cases. Check B2 deadlines, B3 delivery replay and Don’s unmodified B5 at 6def86e before publishing fixes to the same branch.
+**Context**: U01 step 5 continues. The original Linux job passed 147 tests with three B5-dependent skips and reported no known package vulnerabilities. Yiyang authorized a follow-up commit, push and CodeRabbit review request. No merge or stage approval.
+
+---
+
+## U01 Code Generation — PR #18 fixes and regression results
+
+**Timestamp**: 2026-12-14T16:42:03Z
+**AI Response**: Verified all ten CodeRabbit findings against ddfc1af. The [review record](construction/plans/job-application-agent-code-generation-plan.md#pr-18-review-fixes) links each thread to the change and checks. Fixed incompatible joins, stranded rows, delivery shutdown, publication-time age, international payload sizing and legacy replay, restart timing, extraction queue deadlines, fallback ownership and technical-token boundaries. Strengthened the failed-upgrade assertion. Preserved B3’s local retention of unencodable results instead of rejecting those results at publication. Kept the byte cap and retained full links in the B4 report when the digest needs to omit them.
+**Validation**: Before correction, 12 targeted cases failed and three passed. The long-link extension also failed before compact digest handling. After the fixes the focused and broader B4 runs passed 131 and 156 tests with three B5-dependent skips each. Temporary combinations of B4 and unmodified B5 at 6def86e passed 67 and 163 respectively, using common base d258de2 and the documented Windows substitutes. Runs overlap. No live providers, mail or T1 acceptance checks were exercised.
+**Context**: Publish the fixes to the existing PR #18 branch and request CodeRabbit review. The Linux job and reviewer decisions are tracked on GitHub. The PR remains open and U01 remains in Code Generation.
+
+---

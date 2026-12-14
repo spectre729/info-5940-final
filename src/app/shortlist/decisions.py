@@ -38,7 +38,8 @@ def merge_observations(
         # Distinct requisitions can share a generic title and an employer landing page.
         known = lookup(primary)
         key = known or primary
-        if known is None and primary != fallback and lookup(fallback) == fallback:
+        fallback_owner = lookup(fallback)
+        if known is None and primary != fallback and fallback_owner == fallback:
             # A previously unidentified listing can acquire a source ID. Associate only
             # the first such ID with its existing fallback decision.
             claimed = any(v == fallback and k != fallback for k, v in aliases.items())
@@ -48,7 +49,8 @@ def merge_observations(
             ).fetchone():
                 key = fallback
         aliases[primary] = key
-        aliases.setdefault(fallback, key)
+        if fallback_owner is None:
+            aliases[fallback] = key
         previous = merged.get(key)
         if not previous or previous.stale and not observation.stale:
             merged[key] = observation

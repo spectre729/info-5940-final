@@ -27,6 +27,7 @@ Yiyang Cheng (yc3259) takes over Dennis’s B4 scope. Alyssa Cohen retains fit e
 - [x] Verify synthetic inputs, property tests, restart and rollback behavior. Document results and remaining review.
 - [x] Resolve an authorized, version-checked B2 `Listing` from B4 and exercise it with Don’s unmodified B5 service in isolation.
 - [x] Reproduce both reported B4 faults and verify the fixes against the B4 and B4–B5 suites.
+- [x] Verify and address all six Major and four Minor [PR #18 findings](#pr-18-review-fixes). Rerun B4 and the isolated B4–B5 suites.
 - [ ] Alyssa’s fit and evidence review and shared integration sign-off remain outstanding.
 
 ### B4 service handoff
@@ -45,12 +46,27 @@ Yiyang’s step 5 changes are ready for cross-part review. The joint step stays 
 
 **Pre-submission fixes, December 14, 2026.** Five new regression cases failed before the fixes and passed afterward.
 
-- US-08 and US-15. Two fit workers pull from a shared iterator. The gateway starts each 45-second deadline after acquiring a slot, including when other gateway users occupy both slots. Tests exercise twelve fits over six waves and a fit queued behind two searches with shortened deadlines.
+- US-08 and US-15. Two fit workers pull from a shared iterator. The gateway starts the fit call’s 45-second deadline after acquiring a slot, including when other gateway users occupy both slots. Extraction, planning and bullet proposals count queue time toward their total deadline. Tests exercise twelve fits over six waves and a fit queued behind two searches with shortened deadlines.
 - US-04, US-10 and US-15. Both adapters validate rows independently. For a mixed response, show the usable current rows and the source’s `rejected_count` with a validation error. Preserve the last complete cache and success timestamp. If no rows survive, show only clearly labeled stale results when available. A scan with no usable source fails. A valid empty response succeeds. Tests cover both providers with prior data and a mixed response alongside a healthy provider.
 
 **Local evidence, December 14, 2026.** After `uv sync --locked --python 3.12`, run `python -m pytest -q tests/unit tests/property tests/integration/test_scan.py` in the environment. On Windows with Python 3.12.15, 116 passed, including 45 [scan tests](../../../tests/integration/test_scan.py) and three [freshness and identity properties](../../../tests/property/test_freshness.py). Use seed 3259 and the [synthetic listings](../../../tests/fixtures/listings.json) at 2026-12-14 12:00 UTC. These checks use SQLite, synthetic credentials and doubles for search HTTP, model and mail. The Windows scan tests substitute the Unix import, volume checks, exclusive creation and sync operations.
 
 Three additional cross-service cases skip when B5 is absent. An overlapping regression run passed 141 tests with the same three skips using temporary Windows substitutes, including a signal constant for collection. It covered the above set, B1 restart and restore, B3 delivery and three portable access checks. The unmodified full command `python -m pytest -q` stopped during collection in four existing modules because Windows lacks `fcntl`. Six Unix-specific access and collector cases remain unverified here. Run the full suite on Linux before merge. `uv lock --check --offline` passed. `pip-audit --local` reported no known vulnerabilities in audited packages and skipped the unpublished project. No live provider, SMTP, browser, production storage or T1 acceptance claim is made.
+
+### PR #18 review fixes
+
+On December 14, 2026, the team branch was at `ddfc1af`. The initial targeted run produced 12 failures across nine behavior findings. The tenth finding exposed an incomplete migration assertion. The stronger check passed on the existing implementation.
+
+| Review | Change and regression evidence |
+| --- | --- |
+| Major · [Compatible scans](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317377) and [orphan recovery](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317392) | Persist the live flag before dispatch. Join only a working live scan on the current profile version. A conflicting scheduled request stays due. Recover a stranded row and reserve the replacement in one transaction after storage returns. |
+| Major · [Shutdown](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317407) | Stop submissions, cancel retrieval and drain shielded delivery tasks before recovery. The test pauses opted-in delivery before it takes the B3 reservation lock. |
+| Major · [International results](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317429) | Check UTF-8 bytes and compare decoded items on replay. Preserve B3’s existing unpaired-surrogate behavior so the result remains available locally when mail encoding fails. A 50-item CJK batch fits. If long links still exceed 262,144 bytes, retain every original in the full report and direct readers to the app for links in the smaller digest. The B3 byte limit still applies. |
+| Major · [Extraction timeout](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317468) and [saved aliases](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317487) | Block both gateway slots and verify that extraction still times out while fits retain their execution budget. Refresh colliding requisitions in both orders and verify that an ID-less listing keeps its saved decision. |
+| Minor · [Publication age](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317415) and [restart deadline](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317450) | Cross 72 hours during fit evaluation and compare stored and delivered labels. Reopen after three hours and verify the next scan is due one hour later. |
+| Minor · [Token boundaries](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317513) and [migration proof](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317533) | Preserve C++ and C# across detail boundaries. Reject a C-only citation and accept the full term. If a single token exceeds 4,000 characters, keep factual text and withhold interpretation. Check that all three discovery tables are absent immediately after failed backup verification. |
+
+**Follow-up verification.** On Windows with the substitutes described above, 131 focused and 156 broader tests passed. Both runs skipped the three B5-dependent cases. The isolated combination with Don’s unchanged `6def86e` on the common base `d258de2` passed 67 focused and 163 broader tests without skips. Counts overlap. The [PR checks](https://github.com/spectre729/info-5940-final/pull/18/checks) cover native Linux and the dependency audit. CodeRabbit resolution, cross-part approval and T1 remain separate from local verification.
 
 ### Selected job for B5
 

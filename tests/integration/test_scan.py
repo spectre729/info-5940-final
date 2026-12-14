@@ -5,8 +5,9 @@ import json
 import os
 import sqlite3
 import sys
+import threading
 from contextlib import closing
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from importlib.util import find_spec
 from pathlib import Path
@@ -34,6 +35,7 @@ from app.foundation.storage import Store, connect
 from app.model_gateway.client import ModelGateway
 from app.model_gateway.validation import Listing, ToolIntent
 from app.shortlist.decisions import Decisions, Observation, merge_observations
+from app.shortlist.explanations import explain, validated_listing
 from app.shortlist.ranking import classify_posting, posting_time, rank_key
 from test_foundation_restart import foundation, principal, synthetic_profile
 
@@ -560,12 +562,253 @@ def test_b3_upgrade_requires_verified_snapshot_and_preserves_delivery(trial, mon
         manager.verify.assert_called_once()
     with connect(store.database) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (2,)
+        assert db.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name IN "
+            "('discovery_runs','discovery_keys','discovery_cache')"
+        ).fetchall() == []
     manager.upgrade_discovery_schema(store)
     store.upgrade_discovery_schema(lambda: pytest.fail("unexpected second upgrade"))
     with connect(store.database) as db:
         assert db.execute("PRAGMA user_version").fetchone() == (2,)
     assert trial.delivery.in_app_result(trial.user, PID, original.run_id).items
     assert trial.run().shortlist
+
+
+@pytest.mark.parametrize("source", ["fixture", "paste"])
+def test_live_requests_do_not_join_local_runs_and_timer_remains_due(trial, source):
+    trial.run()
+
+    async def overlap():
+        scheduler = Scheduler(trial.scans, trial.user, PID)
+        scheduler.start()
+        trial.now += timedelta(hours=4)
+        job = Posting(source=source, title="Analyst", text="Python", fetched_at=trial.now)
+        local = trial.scans.request_scan(trial.user, PID, inputs=(job,))
+        with pytest.raises(AppError, match="conflict"):
+            trial.scans.request_scan(trial.user, PID)
+        await asyncio.sleep(0)
+        with pytest.raises(AppError, match="conflict"):
+            scheduler.tick()
+        await trial.scans.wait(trial.user, PID, local.run_id)
+        live = scheduler.tick()
+        assert live and live.run_id != local.run_id
+        assert trial.scans.request_scan(trial.user, PID) == live
+        await trial.scans.wait(trial.user, PID, live.run_id)
+        assert scheduler.tick() is None
+        await scheduler.stop()
+    asyncio.run(overlap())
+
+
+def test_new_version_cannot_join_old_run(trial):
+    async def overlap():
+        first = trial.scans.request_scan(trial.user, PID)
+        trial.store.confirm_profile(trial.user, synthetic_profile(version="v2"),
+                                    expected_version="v1", operation_id="edit")
+        with pytest.raises(AppError, match="conflict"):
+            trial.scans.request_scan(trial.user, PID)
+        await trial.scans.wait(trial.user, PID, first.run_id)
+        second = trial.scans.request_scan(trial.user, PID)
+        assert second.run_id != first.run_id and second.profile_version == "v2"
+        await trial.scans.wait(trial.user, PID, second.run_id)
+    asyncio.run(overlap())
+
+
+def test_orphan_after_temporary_storage_loss_is_recovered_on_next_request(trial, monkeypatch):
+    async def lose_storage():
+        trial.pause = asyncio.Event()
+        first = trial.scans.request_scan(trial.user, PID)
+        await asyncio.sleep(0)
+        assert trial.scans.receipt(trial.user, PID, first.run_id).state == "running"
+        with monkeypatch.context() as patch:
+            patch.setattr(trial.store, "profile_transaction", Mock(side_effect=AppError(ErrorCode.UNAVAILABLE)))
+            trial.pause.set()
+            await trial.scans._tasks[first.run_id]
+        assert trial.scans.receipt(trial.user, PID, first.run_id).state == "running"
+        second = trial.scans.request_scan(trial.user, PID)
+        assert second.run_id != first.run_id
+        assert trial.scans.receipt(trial.user, PID, first.run_id).state == "interrupted"
+        assert trial.scans.request_scan(trial.user, PID) == second
+        assert (await trial.scans.wait(trial.user, PID, second.run_id)).shortlist
+    asyncio.run(lose_storage())
+
+
+def test_shutdown_drains_delivery_before_reservation(trial, monkeypatch):
+    trial.opt_in()
+    entered, release, finished = threading.Event(), threading.Event(), threading.Event()
+    deliver = trial.delivery.deliver
+
+    def held(*args):
+        entered.set()
+        assert release.wait(5)
+        try:
+            return deliver(*args)
+        finally:
+            finished.set()
+
+    async def close():
+        trial.scans.request_scan(trial.user, PID)
+        assert await asyncio.to_thread(entered.wait, 5)
+        stopping = asyncio.create_task(trial.scans.shutdown(trial.user, PID))
+        try:
+            done, _ = await asyncio.wait({stopping}, timeout=0.1)
+            assert not done
+            with pytest.raises(AppError, match="unavailable"):
+                trial.scans.request_scan(trial.user, PID)
+        finally:
+            release.set()
+            await asyncio.wait_for(stopping, timeout=5)
+        assert finished.is_set() and trial.mail.send.call_count == 1
+
+    monkeypatch.setattr(trial.delivery, "deliver", held)
+    asyncio.run(close())
+
+
+def test_publication_time_drives_stored_freshness_and_delivery(trial, monkeypatch):
+    trial.adzuna["created"] = (NOW - timedelta(hours=72)).isoformat()
+    generate = trial.generate
+
+    async def slow_fit(instruction, data):
+        if "searches" not in instruction:
+            trial.now = NOW + timedelta(seconds=1)
+        return await generate(instruction, data)
+
+    monkeypatch.setattr(trial, "generate", slow_fit)
+    report = trial.run()
+    with connect(trial.store.database) as db:
+        raw, = db.execute("SELECT report FROM discovery_runs WHERE run_id=?", (report.run_id,)).fetchone()
+    assert json.loads(raw)["cards"][0]["freshness"] == "older"
+    assert report.cards[0].freshness == "older"
+    assert "older" in trial.delivery.in_app_result(trial.user, PID, report.run_id).items[0].summary
+
+
+def test_short_restart_preserves_original_due_time(trial):
+    trial.run()
+    trial.now += timedelta(hours=3)
+
+    async def restart():
+        scheduler = Scheduler(trial.scans, trial.user, PID)
+        saved, receipt = scheduler.start()
+        assert saved and receipt is None
+        trial.now += timedelta(minutes=59)
+        assert scheduler.tick() is None
+        trial.now += timedelta(minutes=1)
+        run = scheduler.tick()
+        assert run and scheduler.tick() is None
+        await trial.scans.wait(trial.user, PID, run.run_id)
+        await scheduler.stop()
+    asyncio.run(restart())
+
+
+def test_extraction_deadline_includes_wait_for_shared_capacity(trial, monkeypatch):
+    async def blocked():
+        trial.pause = asyncio.Event()
+        model = trial.scans.gateway
+        blockers = [asyncio.create_task(model.plan_tools(synthetic_profile())) for _ in range(2)]
+        await asyncio.sleep(0)
+        monkeypatch.setattr("app.model_gateway.client.TIMEOUT", 0.05)
+        try:
+            with pytest.raises(AppError, match="timeout"):
+                await asyncio.wait_for(model.extract(("Built a Python dashboard.",)), timeout=1)
+        finally:
+            trial.pause.set()
+            await asyncio.gather(*blockers)
+    asyncio.run(blocked())
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_persisted_fallback_cannot_move_to_another_requisition(trial, reverse):
+    a = Posting(source="fixture", source_id="A", title="Analyst", employer="Lab", text="Python", fetched_at=NOW)
+    b = a.model_copy(update={"source_id": "B"})
+    trial.run((a, b))
+    Decisions(trial.store).set_status(trial.user, PID, a.listing_id, UserStatus.SAVED,
+                                      expected_revision=0, operation_id="save-A")
+    rows = (a.model_copy(update={"source_id": None}), b)
+    refreshed = trial.run(rows[::-1] if reverse else rows)
+    assert {c.listing_id: c.status for c in refreshed.cards} == {
+        a.listing_id: UserStatus.SAVED, b.listing_id: None,
+    }
+
+
+@pytest.mark.parametrize("language", ["C++", "C#"])
+def test_technical_token_boundaries_do_not_invent_c_matches(language):
+    text = "x" * 3998 + f" {language} required."
+    job = ingest_pasted(text, now=NOW)
+    listing = validated_listing(job.listing_id, job)
+    assert "".join(listing.details) == text and all(len(part) <= 4000 for part in listing.details)
+    assert any(language in part for part in listing.details)
+    profile = synthetic_profile()
+    original = profile.claims[0]
+    claim = replace(original, text="Used C.", evidence=(replace(original.evidence[0], excerpt="Used C."),))
+    profile = replace(profile, claims=(claim,))
+    proposal = {"matches": [{"claim_id": claim.id, "detail": 1, "shared_term": "C"}],
+                "gaps": [], "unknowns": []}
+    gateway = ModelGateway(Mock(generate=AsyncMock(return_value=json.dumps(proposal).encode())))
+    with pytest.raises(AppError, match="validation"):
+        asyncio.run(explain(gateway, profile, listing.id, job))
+    text = f"Used {language}."
+    claim = replace(original, text=text, evidence=(replace(original.evidence[0], excerpt=text),))
+    proposal["matches"][0]["shared_term"] = language
+    gateway = ModelGateway(Mock(generate=AsyncMock(return_value=json.dumps(proposal).encode())))
+    fit = asyncio.run(explain(gateway, replace(profile, claims=(claim,)), listing.id, job))
+    assert fit.status == "supported" and fit.citations[0][2] == listing.details[1]
+
+
+def test_oversized_token_preserves_facts_without_splitting_evidence(trial):
+    job = ingest_pasted("Python " + "x" * 4001, now=NOW)
+    report = trial.run((job,))
+    assert report.status == ScanStatus.PARTIAL and not report.shortlist
+    assert report.cards[0].posting.text == job.text
+    with pytest.raises(AppError, match="validation"):
+        trial.scans.selected_listing(trial.user, PID, report.run_id, report.cards[0].listing_id)
+
+
+def test_international_shortlist_and_utf8_size_limit(trial):
+    title = "数" * 300
+    trial.adzuna.update(title=title, company={"display_name": title}, location={"display_name": title})
+    trial.usajobs["MatchedObjectDescriptor"].update(PositionTitle=title, OrganizationName=title,
+                                                   PositionLocationDisplay=title)
+
+    def respond(request):
+        if request.url.host == "api.adzuna.com":
+            rows = [dict(trial.adzuna, id=str(i)) for i in range(25)]
+            return httpx.Response(200, json={"results": rows})
+        rows = [dict(trial.usajobs, MatchedObjectId=str(i)) for i in range(25)]
+        return httpx.Response(200, json={"SearchResult": {"SearchResultItems": rows}})
+
+    trial.client.transport = httpx.MockTransport(respond)
+    report = trial.run()
+    assert len(report.shortlist) == 50
+    result = trial.delivery.in_app_result(trial.user, PID, report.run_id)
+    assert len(result.items) == 50 and all(item.title == title for item in result.items)
+    with connect(trial.store.database) as db:
+        raw, = db.execute("SELECT items FROM scan_results WHERE run_id=?", (report.run_id,)).fetchone()
+        assert title in raw and len(raw.encode()) <= 262_144
+    oversized = tuple(replace(item, summary="数" * 2000) for item in result.items)
+    with pytest.raises(AppError, match="validation"):
+        trial.delivery.save_result(trial.user, replace(result, run_id="oversize", items=oversized))
+
+    # Large valid URLs can exceed even the compact UTF-8 limit. Retain every
+    # complete listing in the report and every recommendation in the digest.
+    url = "https://example.test/" + "数" * 2000
+    trial.adzuna["redirect_url"] = url
+    trial.usajobs["MatchedObjectDescriptor"]["PositionURI"] = url
+    refreshed = trial.run()
+    assert refreshed.status == ScanStatus.SUCCEEDED and len(refreshed.shortlist) == 50
+    assert all(card.posting.url == url for card in refreshed.shortlist)
+    compact = trial.delivery.in_app_result(trial.user, PID, refreshed.run_id)
+    assert [item.listing_id for item in compact.items] == [c.listing_id for c in refreshed.shortlist]
+    assert all(item.url is None and "in app" in item.summary for item in compact.items)
+
+
+def test_existing_ascii_escaped_delivery_replay_is_idempotent(trial):
+    report = trial.run()
+    result = trial.delivery.in_app_result(trial.user, PID, report.run_id)
+    legacy = json.dumps([asdict(i) for i in result.items], ensure_ascii=True, separators=(",", ":"))
+    with connect(trial.store.database) as db:
+        db.execute("UPDATE scan_results SET items=? WHERE run_id=?", (legacy, result.run_id))
+    trial.delivery.save_result(trial.user, result, on_insert=lambda *_: pytest.fail("duplicate"))
+    with pytest.raises(AppError, match="conflict"):
+        trial.delivery.save_result(trial.user, replace(result, items=result.items[::-1]))
 
 
 def test_disabled_source_and_empty_replay_never_dispatch(trial):
@@ -640,7 +883,9 @@ def test_selected_listing_uses_authorized_run_and_exact_spans(trial):
     key = report.cards[0].listing_id
     select = trial.scans.selected_listing
     listing = select(trial.user, PID, report.run_id, key)
-    assert listing == Listing(key, (text[:4000], text[4000:]))
+    assert listing.id == key and "".join(listing.details) == text
+    assert all(len(part) <= 4000 for part in listing.details)
+    assert "x" * 3993 + "Data" in listing.details[1]
     assert listing.details[0] == report.cards[0].support.citations[0][2]
     with pytest.raises(AppError, match="forbidden"):
         select(OTHER, PID, report.run_id, key)

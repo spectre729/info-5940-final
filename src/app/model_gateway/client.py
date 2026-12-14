@@ -120,9 +120,14 @@ class ModelGateway:
         )
         operation = OperationId(uuid4().hex)
         try:
-            # Wait for shared capacity before starting the provider's execution deadline.
-            async with self._slots, asyncio.timeout(TIMEOUT):
-                raw = await self._provider.generate(instruction, data)
+            if schema is Fit:
+                # B4 fits get their full execution budget after waiting for capacity.
+                async with self._slots, asyncio.timeout(TIMEOUT):
+                    raw = await self._provider.generate(instruction, data)
+            else:
+                # Profile extraction, planning and bullet proposals retain a total deadline.
+                async with asyncio.timeout(TIMEOUT), self._slots:
+                    raw = await self._provider.generate(instruction, data)
             return parse(schema, raw)
         except (TimeoutError, httpx.TimeoutException):
             code = ErrorCode.TIMEOUT

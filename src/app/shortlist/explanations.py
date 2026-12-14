@@ -1,5 +1,6 @@
 """B4 interface to B2. Preserve the exact citations for Alyssa's fit and evidence review."""
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -19,11 +20,26 @@ class Support(BaseModel):
     unknowns: tuple[str, ...] = ()
 
 
+_TOKEN_CHAR = re.compile(r"[\w+#]")
+
+
 def validated_listing(key: ListingId, job: Posting) -> Listing:
     """Use the same canonical ID and verbatim evidence for fit and bullet proposals."""
-    details = tuple(job.text[i:i + 4000] for i in range(0, len(job.text), 4000)
-                    if job.text[i:i + 4000].strip())
-    return Listing(key, details)
+    text = job.text
+    start = 0
+    details = []
+    while start < len(text):
+        end = min(start + 4000, len(text))
+        # Match B2's whole-token rule. Never manufacture a boundary within C++,
+        # C# or another identifier. An oversized token cannot be cited safely.
+        if end < len(text) and _TOKEN_CHAR.fullmatch(text[end]):
+            while end > start and _TOKEN_CHAR.fullmatch(text[end - 1]):
+                end -= 1
+        require(end > start)
+        if text[start:end].strip():
+            details.append(text[start:end])
+        start = end
+    return Listing(key, tuple(details))
 
 
 async def explain(gateway: ModelGateway, profile: ProfileVersion, key: ListingId, job: Posting) -> Support:
