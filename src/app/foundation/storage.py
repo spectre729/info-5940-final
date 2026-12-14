@@ -4,7 +4,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 from pathlib import Path
 from threading import RLock
@@ -115,7 +115,10 @@ class Store:
     ) -> ProfileVersion:
         data = json.dumps(asdict(profile), separators=(",", ":"), sort_keys=True)
         _validate_profile(profile, data)
-        event = AuditEvent(operation_id, principal.id, "confirm_profile", profile.profile_id, profile.id)
+        event = AuditEvent(
+            operation_id, principal.id, "confirm_profile", profile.profile_id, profile.id,
+            before_version=expected_version, after_version=profile.id,
+        )
 
         def check(db: sqlite3.Connection) -> None:
             row = self._profile_row(db, principal, profile.profile_id)
@@ -139,7 +142,10 @@ class Store:
         self, principal: Principal, profile_id: ProfileId, *,
         expected_version: VersionId, operation_id: OperationId,
     ) -> None:
-        event = AuditEvent(operation_id, principal.id, "delete_profile", profile_id, expected_version)
+        event = AuditEvent(
+            operation_id, principal.id, "delete_profile", profile_id, expected_version,
+            before_version=expected_version,
+        )
 
         def check(db: sqlite3.Connection) -> None:
             row = db.execute("SELECT owner, version FROM profiles WHERE id = ?", (profile_id,)).fetchone()
@@ -229,8 +235,15 @@ class Store:
                     (event.operation_id,),
                 ).fetchone()
                 if row is not None:
-                    if row[:2] != (event_bytes, fingerprint):
+                    if row[1] != fingerprint:
                         raise AppError(ErrorCode.CONFLICT, event.operation_id)
+                    if row[0] != event_bytes:
+                        # Pending operations may have reached the collector before the
+                        # version pair was added. Replay the original receipt payload.
+                        legacy = replace(event, before_version=None, after_version=None)
+                        if row[0] != legacy.encode():
+                            raise AppError(ErrorCode.CONFLICT, event.operation_id)
+                        event = legacy
                     if row[2]:
                         return
                 check(db)

@@ -909,3 +909,31 @@ any Git submission.
 **Context**: Steps 1–2 implemented. The second-laptop handoff and verification of actual encrypted storage, key custody and separate audit identity remain pending. No subsequent build step was started.
 
 ---
+
+## B1 profile audit version pairs
+**Timestamp**: 2026-12-14T03:57:03Z
+**User Input**:
+> A few things to address
+>
+> First, in the AuditEvent class, if a profile upgrades the version record, what version is kept? could the schema retain the before and after pairs?
+
+**AI Response**: Verified that the original confirmation event recorded only the resulting version. Added before and after version IDs for profile creation, revision, and deletion. Kept legacy record and receipt compatibility. All 15 tests passed, including the collector and retry reconciliation checks.
+**Context**: B1 follow-up covering redacted audit metadata under US-13.3 and SEC-REQ-08.
+
+---
+
+## B1 audit collector socket recovery
+**Timestamp**: 2026-12-14T04:00:50Z
+**User Input**: "Second, the collector removes its socket path only in the `finally` block at line 119. A crash or `SIGTERM` skips that block. The leftover socket file then makes the next `server.bind` at line 91 fail, so `serve` cannot start. Audit-backed mutations can fail with `UNAVAILABLE` until someone removes the file by hand."
+**AI Response**: Added a process lock and startup recovery for an owned socket whose connection is refused. The code preserves live listeners and non-socket paths, and exit cleanup checks that the socket inode still belongs to that listener. Verified restarts after SIGTERM and SIGKILL, receipt replay, and protection against competing listeners. All 18 tests passed.
+**Context**: B1 follow-up. The collector was exercised in temporary directories with synthetic events.
+
+---
+
+## B1 deletion ledger rollback protection
+**Timestamp**: 2026-12-14T04:04:04Z
+**User Input**: "One last thing. Coderabbit looked at the restore functiion in the BackupManager class and suggest to reject recovery with an older copy of the same deletion ledger. Take a look."
+**AI Response**: Confirmed that a same-ID ledger copy could match the snapshot generation while omitting a later deletion. Added an independent encrypted-volume checkpoint and required its ledger ID and generation to agree with the ledger before reads and restore. Deletion advances the checkpoint before committing the ledger update, and restore rechecks it before publishing. Added regression coverage for the matching-generation stale copy and missing checkpoint. All 20 tests passed.
+**Context**: B1 follow-up. Production checkpoint placement and recovery still need clean-laptop verification.
+
+---

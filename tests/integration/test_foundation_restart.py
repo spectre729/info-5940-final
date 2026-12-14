@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from app.contracts.types import (
@@ -5,6 +7,7 @@ from app.contracts.types import (
     OperationId, Principal, PrincipalId, ProfileId, ProfileVersion, UserStatus, VersionId,
 )
 from app.foundation.access import PrivateVolume
+from app.foundation.audit import AuditEvent
 from app.foundation.recovery import DeletionLedger
 from app.foundation.storage import Store
 
@@ -30,7 +33,7 @@ def foundation(tmp_path):
         return PrivateVolume.open(root, tmp_path / "checkout", lambda _root: name)
 
     volume = open_volume("primary")
-    ledger = DeletionLedger(open_volume("recovery"), initialize=True)
+    ledger = DeletionLedger(open_volume("recovery"), open_volume("checkpoint"), initialize=True)
     audit = SyntheticAudit()
     store = Store(volume, audit, ledger, initialize=True)
     return store, ledger, audit, open_volume
@@ -87,7 +90,7 @@ def test_lost_audit_receipt_needs_reconciliation_before_mutation(foundation, pri
 
 
 def test_store_preserves_revision_and_owner(foundation, principal):
-    store, _, _, _ = foundation
+    store, _, audit, _ = foundation
     profile = synthetic_profile()
     store.confirm_profile(principal, profile, expected_version=None, operation_id=OperationId("create"))
     with pytest.raises(AppError, match="forbidden"):
@@ -97,3 +100,31 @@ def test_store_preserves_revision_and_owner(foundation, principal):
     with pytest.raises(AppError, match="conflict"):
         store.delete_profile(principal, profile.profile_id, expected_version=profile.id, operation_id=OperationId("stale"))
     assert store.confirmed_profile(principal, revised.profile_id) == revised
+    store.delete_profile(principal, profile.profile_id, expected_version=revised.id, operation_id=OperationId("delete"))
+
+    pairs = []
+    for event in audit.events.values():
+        record = json.loads(event.encode())
+        pairs.append((record["before_version"], record["after_version"]))
+        assert profile.claims[0].text not in event.encode().decode()
+    assert pairs == [(None, "v1"), ("v1", "v2"), ("v2", None)]
+
+
+def test_pending_pre_upgrade_audit_event_replays_original_payload(foundation, principal, monkeypatch):
+    store, ledger, audit, _ = foundation
+    profile = synthetic_profile()
+    operation_id = OperationId("legacy-create")
+    audit.fail_once = True
+
+    # Simulate the older app reaching the collector before receiving its reply.
+    with monkeypatch.context() as legacy:
+        legacy.setattr("app.foundation.storage.AuditEvent", lambda *args, **unused: AuditEvent(*args))
+        with pytest.raises(AppError, match="unavailable"):
+            store.confirm_profile(principal, profile, expected_version=None, operation_id=operation_id)
+    original_receipt = audit.events[operation_id].encode()
+    assert "before_version" not in json.loads(original_receipt)
+
+    reopened = Store(store.volume, audit, ledger)
+    assert reopened.confirm_profile(principal, profile, expected_version=None, operation_id=operation_id) == profile
+    assert reopened.confirmed_profile(principal, profile.profile_id) == profile
+    assert audit.events[operation_id].encode() == original_receipt

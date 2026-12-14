@@ -1,4 +1,5 @@
 from datetime import UTC, datetime, timedelta
+from shutil import copyfile
 
 import pytest
 
@@ -51,7 +52,7 @@ def test_restore_rejects_wrong_key_corruption_and_unrelated_ledger(foundation, p
     with pytest.raises(AppError, match="unavailable"):
         BackupManager(ledger, b"z" * 32).restore(manifest.id, destination)
     ledger.path.rename(ledger.path.with_name("old-ledger.sqlite3"))
-    unrelated = DeletionLedger(ledger.volume, initialize=True)
+    unrelated = DeletionLedger(ledger.volume, open_volume("unrelated-checkpoint"), initialize=True)
     with pytest.raises(AppError, match="unavailable"):
         BackupManager(unrelated, b"k" * 32).restore(manifest.id, destination)
     with (ledger.volume.root / manifest.id / "app.sqlite3").open("ab") as file:
@@ -70,3 +71,40 @@ def test_restore_leaves_existing_working_database_in_place(foundation):
     with pytest.raises(AppError, match="unavailable"):
         manager.restore(manifest.id, destination.volume)
     assert destination.database.stat().st_ino == before
+
+
+def test_restore_rejects_old_copy_of_same_ledger_even_when_backup_generation_matches(foundation, principal):
+    store, ledger, _, open_volume = foundation
+    profile = synthetic_profile()
+    store.confirm_profile(principal, profile, expected_version=None, operation_id=OperationId("create"))
+    manager = BackupManager(ledger, b"k" * 32)
+    manifest = manager.backup(store)
+    stale_copy = ledger.volume.root / "stale.sqlite3"
+    copyfile(ledger.path, stale_copy)
+
+    store.delete_profile(principal, profile.profile_id, expected_version=profile.id, operation_id=OperationId("delete"))
+    assert ledger.snapshot()[:2] == (manifest.ledger_id, manifest.deletion_generation + 1)
+    stale_copy.replace(ledger.path)
+    with connect(ledger.path, write=False) as old:
+        assert old.execute("SELECT id FROM ledger").fetchone() == (manifest.ledger_id,)
+        assert old.execute("SELECT COALESCE(MAX(generation), 0) FROM deletions").fetchone() == (
+            manifest.deletion_generation,
+        )
+
+    destination = open_volume("clean")
+    with pytest.raises(AppError, match="unavailable"):
+        manager.restore(manifest.id, destination)
+    assert not (destination.root / "app.sqlite3").exists()
+    with pytest.raises(AppError, match="unavailable"):
+        DeletionLedger(ledger.volume, ledger.checkpoint_volume)
+
+
+def test_restore_requires_checkpoint_outside_backup_and_working_store(foundation):
+    store, ledger, _, _ = foundation
+    manager = BackupManager(ledger, b"k" * 32)
+    manifest = manager.backup(store)
+    with pytest.raises(AppError, match="unavailable"):
+        manager.restore(manifest.id, ledger.checkpoint_volume)
+    ledger.checkpoint_path.rename(ledger.checkpoint_path.with_name("missing-checkpoint.sqlite3"))
+    with pytest.raises(AppError, match="unavailable"):
+        DeletionLedger(ledger.volume, ledger.checkpoint_volume)

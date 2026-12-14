@@ -19,47 +19,94 @@ from .storage import Store, connect, create_database
 
 
 class DeletionLedger:
-    """Monotonic deletion state on the independent recovery volume."""
+    """Deletion history and a checkpoint outside the volume holding its copies."""
 
-    def __init__(self, volume: PrivateVolume, *, initialize: bool = False):
+    def __init__(
+        self, volume: PrivateVolume, checkpoint_volume: PrivateVolume, *, initialize: bool = False,
+    ):
         self.volume = volume
+        self.checkpoint_volume = checkpoint_volume
         self.path = volume.root / "deletions.sqlite3"
-        volume.check()
+        self.checkpoint_path = checkpoint_volume.root / "deletion-checkpoint.sqlite3"
+        _require_independent(volume, checkpoint_volume)
         if initialize:
+            if any(path.exists() or path.is_symlink() for path in (self.path, self.checkpoint_path)):
+                raise AppError(ErrorCode.UNAVAILABLE)
+            ledger_id = uuid4().hex
             create_database(self.path)
             with connect(self.path) as db:
                 db.execute("CREATE TABLE ledger(id TEXT NOT NULL)")
-                db.execute("INSERT INTO ledger VALUES (?)", (uuid4().hex,))
+                db.execute("INSERT INTO ledger VALUES (?)", (ledger_id,))
                 db.execute(
                     "CREATE TABLE deletions(generation INTEGER PRIMARY KEY AUTOINCREMENT,"
                     " owner TEXT NOT NULL, profile_id TEXT NOT NULL, UNIQUE(owner, profile_id))"
                 )
+            create_database(self.checkpoint_path)
+            with connect(self.checkpoint_path) as db:
+                db.execute(
+                    "CREATE TABLE checkpoint(ledger_id TEXT PRIMARY KEY, generation INTEGER NOT NULL)"
+                )
+                db.execute("INSERT INTO checkpoint VALUES (?, 0)", (ledger_id,))
+            _sync(volume.root)
+            _sync(checkpoint_volume.root)
         self.snapshot()
 
     def record(self, principal: Principal, profile_id: ProfileId) -> None:
-        self.volume.check()
+        self._check_storage()
         with connect(self.path) as db:
-            db.execute(
-                "INSERT OR IGNORE INTO deletions(owner, profile_id) VALUES (?, ?)",
+            db.execute("BEGIN IMMEDIATE")
+            ledger_id, generation = self._verified_position(db)
+            existing = db.execute(
+                "SELECT 1 FROM deletions WHERE owner = ? AND profile_id = ?", (principal.id, profile_id),
+            ).fetchone()
+            if existing is not None:
+                return
+            (next_generation,) = db.execute(
+                "INSERT INTO deletions(owner, profile_id) VALUES (?, ?) RETURNING generation",
                 (principal.id, profile_id),
-            )
+            ).fetchone()
+            # Advance the independent checkpoint first. If the ledger commit then
+            # fails, the mismatch blocks recovery until deletion state is verified.
+            with connect(self.checkpoint_path) as checkpoint:
+                updated = checkpoint.execute(
+                    "UPDATE checkpoint SET generation = ? WHERE ledger_id = ? AND generation = ?",
+                    (next_generation, ledger_id, generation),
+                )
+                if updated.rowcount != 1:
+                    raise AppError(ErrorCode.UNAVAILABLE)
 
     def contains(self, principal: Principal, profile_id: ProfileId) -> bool:
-        self.volume.check()
+        self._check_storage()
         with connect(self.path, write=False) as db:
+            db.execute("BEGIN")
+            self._verified_position(db)
             return db.execute(
                 "SELECT 1 FROM deletions WHERE owner = ? AND profile_id = ?", (principal.id, profile_id),
             ).fetchone() is not None
 
     def snapshot(self) -> tuple[str, int, list[tuple[str, str]]]:
-        self.volume.check()
+        self._check_storage()
         with connect(self.path, write=False) as db:
             db.execute("BEGIN")
-            identities = db.execute("SELECT id FROM ledger").fetchall()
-            if len(identities) != 1:
+            ledger_id, generation = self._verified_position(db)
+            deleted = db.execute("SELECT owner, profile_id FROM deletions ORDER BY generation").fetchall()
+            return ledger_id, generation, deleted
+
+    def _check_storage(self) -> None:
+        _require_independent(self.volume, self.checkpoint_volume)
+        if self.path.is_symlink() or self.checkpoint_path.is_symlink():
+            raise AppError(ErrorCode.UNAVAILABLE)
+
+    def _verified_position(self, db: sqlite3.Connection) -> tuple[str, int]:
+        identities = db.execute("SELECT id FROM ledger").fetchall()
+        if len(identities) != 1:
+            raise AppError(ErrorCode.UNAVAILABLE)
+        (generation,) = db.execute("SELECT COALESCE(MAX(generation), 0) FROM deletions").fetchone()
+        position = identities[0][0], generation
+        with connect(self.checkpoint_path, write=False) as checkpoint:
+            if checkpoint.execute("SELECT ledger_id, generation FROM checkpoint").fetchall() != [position]:
                 raise AppError(ErrorCode.UNAVAILABLE)
-            rows = db.execute("SELECT generation, owner, profile_id FROM deletions ORDER BY generation").fetchall()
-            return identities[0][0], rows[-1][0] if rows else 0, [(row[1], row[2]) for row in rows]
+        return position
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +128,7 @@ class BackupManager:
     def backup(self, store: Store, *, now: datetime | None = None) -> BackupManifest:
         volume = self.ledger.volume
         _require_independent(store.volume, volume)
+        _require_independent(store.volume, self.ledger.checkpoint_volume)
         if store.deletions is not self.ledger:
             raise AppError(ErrorCode.UNAVAILABLE)
         captured_at = (now or datetime.now(UTC)).isoformat()
@@ -144,6 +192,7 @@ class BackupManager:
         store only after this returns. Existing database files cannot be replaced.
         """
         _require_independent(destination, self.ledger.volume)
+        _require_independent(destination, self.ledger.checkpoint_volume)
         entry = self.verify(backup_id)
         ledger_id, generation, deleted = self.ledger.snapshot()
         if entry.ledger_id != ledger_id or entry.deletion_generation > generation:
@@ -169,6 +218,8 @@ class BackupManager:
                 _verify_database(staged)
                 _sync(staged)
                 destination.check()
+                if self.ledger.snapshot() != (ledger_id, generation, deleted):
+                    raise AppError(ErrorCode.UNAVAILABLE)
                 published = destination.root / "app.sqlite3"
                 os.link(staged, published)
                 try:

@@ -1,10 +1,12 @@
 import os
 import plistlib
+import signal
 import socket
 import sqlite3
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -91,36 +93,105 @@ def test_collector_returns_same_receipt_after_replay():
     with TemporaryDirectory(prefix="b1-audit-", dir="/tmp") as directory:
         root = Path(directory)
         socket_path, journal = root / "events.sock", root / "audit.sqlite3"
-        with subprocess.Popen(
-            [sys.executable, "-m", "app.foundation.audit", "--socket", str(socket_path),
-             "--journal", str(journal), "--client-group-id", str(os.getegid())],
-            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-        ) as collector:
-            try:
-                deadline = time.monotonic() + 5
-                def receipt(event):
-                    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
-                        client.settimeout(2)
-                        client.connect(str(socket_path))
-                        client.sendall(event.encode() + b"\n")
-                        with client.makefile("rb") as response:
-                            return response.readline()
+        with _collector(socket_path, journal) as collector:
+            event = AuditEvent(OperationId("op-1"), "student", "confirm_profile", "kyra", "v1")
+            assert _receipt(socket_path, collector, event) == b"op-1\n"
+            assert _receipt(socket_path, collector, event) == b"op-1\n"
+            revised = AuditEvent(
+                OperationId("op-2"), "student", "confirm_profile", "kyra", "v2",
+                before_version="v1", after_version="v2",
+            )
+            assert _receipt(socket_path, collector, revised) == b"op-2\n"
+            with sqlite3.connect(journal) as db:
+                assert db.execute("SELECT event FROM audit ORDER BY operation_id").fetchall() == [
+                    (event.encode(),), (revised.encode(),),
+                ]
 
-                event = AuditEvent(OperationId("op-1"), "student", "confirm_profile", "kyra", "v1")
-                while True:
-                    try:
-                        assert receipt(event) == b"op-1\n"
-                        break
-                    except (FileNotFoundError, ConnectionRefusedError):
-                        if collector.poll() is not None:
-                            pytest.fail(collector.stderr.read().decode())
-                        if time.monotonic() >= deadline:
-                            raise
-                        time.sleep(0.01)
-                assert receipt(event) == b"op-1\n"
-                with sqlite3.connect(journal) as db:
-                    assert db.execute("SELECT event FROM audit").fetchall() == [(event.encode(),)]
-            finally:
-                if collector.poll() is None:
-                    collector.terminate()
-                    collector.wait(timeout=5)
+
+@pytest.mark.parametrize("stop_signal", [signal.SIGTERM, signal.SIGKILL])
+def test_collector_recovers_abandoned_socket_after_termination(stop_signal):
+    with TemporaryDirectory(prefix="b1-audit-", dir="/tmp") as directory:
+        root = Path(directory)
+        socket_path, journal = root / "events.sock", root / "audit.sqlite3"
+        event = AuditEvent(OperationId("op-1"), "student", "confirm_profile", "kyra", "v1")
+        with _collector(socket_path, journal) as first:
+            assert _receipt(socket_path, first, event) == b"op-1\n"
+            first.send_signal(stop_signal)
+            assert first.wait(timeout=5) == -stop_signal
+        assert socket_path.is_socket()
+
+        with _collector(socket_path, journal) as restarted:
+            assert _receipt(socket_path, restarted, event) == b"op-1\n"
+            next_event = AuditEvent(OperationId("op-2"), "student", "confirm_profile", "kyra", "v2")
+            assert _receipt(socket_path, restarted, next_event) == b"op-2\n"
+            with sqlite3.connect(journal) as db:
+                assert db.execute("SELECT count(*) FROM audit").fetchone() == (2,)
+
+
+def test_collector_does_not_replace_live_or_non_socket_path():
+    with TemporaryDirectory(prefix="b1-audit-", dir="/tmp") as directory:
+        root = Path(directory)
+        socket_path, journal = root / "events.sock", root / "audit.sqlite3"
+        command = _collector_command(socket_path, journal)
+        socket_path.write_text("Keep this file.")
+        result = subprocess.run(command, capture_output=True, timeout=5)
+        assert result.returncode != 0
+        assert socket_path.read_text() == "Keep this file."
+        socket_path.unlink()
+
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as legacy_listener:
+            legacy_listener.bind(str(socket_path))
+            legacy_listener.listen(1)
+            before = socket_path.stat()
+            result = subprocess.run(command, capture_output=True, timeout=5)
+            assert result.returncode != 0
+            assert os.path.samestat(socket_path.stat(), before)
+        socket_path.unlink()
+
+        with _collector(socket_path, journal) as first:
+            event = AuditEvent(OperationId("op-1"), "student", "confirm_profile", "kyra", "v1")
+            assert _receipt(socket_path, first, event) == b"op-1\n"
+            before = socket_path.stat()
+            result = subprocess.run(command, capture_output=True, timeout=5)
+            assert result.returncode != 0
+            assert os.path.samestat(socket_path.stat(), before)
+            assert _receipt(socket_path, first, event) == b"op-1\n"
+
+
+def _collector_command(socket_path, journal):
+    return [
+        sys.executable, "-m", "app.foundation.audit", "--socket", str(socket_path),
+        "--journal", str(journal), "--client-group-id", str(os.getegid()),
+    ]
+
+
+@contextmanager
+def _collector(socket_path, journal):
+    with subprocess.Popen(
+        _collector_command(socket_path, journal), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    ) as collector:
+        try:
+            yield collector
+        finally:
+            if collector.poll() is None:
+                collector.terminate()
+                collector.wait(timeout=5)
+
+
+def _receipt(socket_path, collector, event):
+    deadline = time.monotonic() + 5
+    while True:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+            client.settimeout(2)
+            try:
+                client.connect(str(socket_path))
+            except (FileNotFoundError, ConnectionRefusedError):
+                if collector.poll() is not None:
+                    pytest.fail(collector.stderr.read().decode())
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.01)
+                continue
+            client.sendall(event.encode() + b"\n")
+            with client.makefile("rb") as response:
+                return response.readline()
