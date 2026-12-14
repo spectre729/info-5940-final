@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 from app.contracts.types import AppError, ErrorCode, Principal, ProfileId
 
 from .access import PrivateVolume
-from .storage import Store, connect, create_database
+from .storage import SUPPORTED_SNAPSHOT_VERSIONS, Store, connect, create_database
 
 
 class DeletionLedger:
@@ -125,6 +125,13 @@ class BackupManager:
         self._key = integrity_key
         self.ledger = ledger
 
+    def upgrade_delivery_schema(self, store: Store) -> None:
+        """Back up an existing v1 store before enabling its delivery tables."""
+        def ensure_verified_backup() -> None:
+            self.verify(self.backup(store).id)
+
+        store.upgrade_delivery_schema(ensure_verified_backup)
+
     def backup(self, store: Store, *, now: datetime | None = None) -> BackupManifest:
         volume = self.ledger.volume
         _require_independent(store.volume, volume)
@@ -186,7 +193,7 @@ class BackupManager:
         return last_verified is None or now - datetime.fromisoformat(last_verified.created_at) >= timedelta(hours=12)
 
     def restore(self, backup_id: str, destination: PrivateVolume) -> BackupManifest:
-        """Publish an intact database only after applying later deletions.
+        """Publish recovered data after applying later deletions and disabling email.
 
         The caller must stop private writes during recovery and open the restored
         store only after this returns. Existing database files cannot be replaced.
@@ -212,6 +219,10 @@ class BackupManager:
                         " AND json_extract(CAST(event AS TEXT), '$.object_id') = ?",
                         deleted,
                     )
+                    (version,) = db.execute("PRAGMA user_version").fetchone()
+                    if version >= 2:
+                        # A historical opt-in cannot authorize email after recovery.
+                        db.execute("UPDATE delivery_settings SET enabled = 0 WHERE enabled = 1")
                     # A snapshot may use WAL mode. Publish one self-contained file.
                 with connect(staged) as db:
                     db.execute("PRAGMA journal_mode = DELETE")
@@ -251,7 +262,7 @@ def _verify_database(path: Path) -> None:
         if (
             db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]
             or db.execute("PRAGMA foreign_key_check").fetchone() is not None
-            or db.execute("PRAGMA user_version").fetchone() != (1,)
+            or db.execute("PRAGMA user_version").fetchone()[0] not in SUPPORTED_SNAPSHOT_VERSIONS
         ):
             raise AppError(ErrorCode.UNAVAILABLE)
 

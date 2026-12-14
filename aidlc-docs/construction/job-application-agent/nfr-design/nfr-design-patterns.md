@@ -4,4 +4,6 @@ Bind private records to the authenticated local principal. Validate ownership, C
 
 Deduplicate concurrent scans using persisted run identity and restore interrupted state on startup. Keep prior successful source watermarks after partial failure. Preserve save/hide decisions across repeats and keep delivery outcome separate from scan success. Recheck consent before transport. Prefer one digest entry per prior confirmed delivery of the same unchanged listing; submit this default for team review.
 
+Restore with email disabled even when the backup contains enabled preferences. The recovered recipient remains available for review, and sending requires fresh opt-in. Classify message or credential encoding failures before submission as failed attempts so they cannot suppress future listings as uncertain sends.
+
 For G1 review, use GitHub Actions on pull requests with locked installation, dependency scan, pytest and Hypothesis. Cover freshness boundaries, persistence round trips, stale revisions and concurrent scan triggers. Deploy locally from a reviewed revision. Before a schema change take a verified backup; on failure stop writes, restore the compatible application and schema, reconcile later deletions and rerun the synthetic smoke test. During an incident Don records scope and decision, Dennis isolates and restores, and a second teammate verifies the outcome.

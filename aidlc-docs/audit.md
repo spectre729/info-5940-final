@@ -1037,3 +1037,67 @@ any Git submission.
 **Context**: P4 and B2 are Done. B3 is Ready for Dennis. U01 Code Generation remains open. This documentation-only handoff does not authorize a formal stage transition.
 
 ---
+
+## U01 Code Generation — B3 delivery interface
+**Timestamp**: 2026-12-14T14:04:00Z
+**User Input**: "B2 should be complete. I think we can move to B3"
+**AI Response**: Confirmed the recorded B2 handoff and implemented step 4. Added persisted scan results, audited recipient and consent settings, delivery reservations, a TLS SMTP adapter, and a verified backup path for upgrading existing schema-v1 databases. The clean locked suite passed 95 tests on Apple Silicon. Delivery tests use synthetic data and no external SMTP relay.
+**Context**: B3 is implemented locally. Cross-part review and live SMTP verification remain pending. B4 implementation has not started.
+
+---
+
+## B3 optional SMTP preflight
+**Timestamp**: 2026-12-14T14:27:19Z
+**User Input**: "seems like SMTP is a blocker. why don't we work on that now"
+**AI Response**: Found no configured live relay. Added an SMTP preflight using the same TLS transport and the approved credential boundary. Verified a certificate-validated TLS 1.3 connection, greeting, and synthetic authentication against a temporary loopback relay without sending email. All 96 tests passed. Recorded the local setup details and remaining live check.
+**Context**: Live email awaits the team’s relay configuration and any separately authorized test delivery. In-app delivery stays available.
+
+---
+
+## B3 Gmail SMTP selection
+**Timestamp**: 2026-12-14T14:33:22Z
+**User Input**: "we can consider OAuth for a future follow up. For now, let's do with gamil SMTP with password"
+**AI Response**: Recorded Gmail SMTP with a Google app password as the prototype setup and OAuth as a possible follow-up. Verified Gmail’s certificate and greeting on the implicit-TLS endpoint over TLS 1.3. No project SMTP Keychain credential or Gmail address setting was present. Updated the example and handoff. No authentication or email was attempted.
+**Context**: Live Gmail authentication awaits account setup. The approved SMTP requirement remains in effect.
+
+---
+
+## B3 Gmail authentication readiness check
+**Timestamp**: 2026-12-14T14:44:49Z
+**User Input**: "smpt should be set up now. can you verify"
+**AI Response**: Verified Gmail relay settings and matching sender and username without displaying the address. The project Keychain service and account lookup returned item not found, so authentication was not attempted and no email was sent. The populated example is Git-tracked and its actual values are not recorded here.
+**Context**: B3 SMTP authentication awaits the generic Keychain entry.
+
+---
+
+## B3 Gmail Keychain label check
+**Timestamp**: 2026-12-14T14:48:34Z
+**User Input**: "ok it should work now"
+**AI Response**: Found a generic password by the project service name alone. Its account did not match either smtp-password or the configured Gmail username. No credential value was read, no login was attempted, and no email was sent.
+**Context**: The collector’s SMTP credential lookup requires the generic Keychain item with the exact project service and account labels.
+
+---
+
+## B3 Gmail corrected credential check
+**Timestamp**: 2026-12-14T14:53:51Z
+**User Input**: "oops, made a typo. check if it works now"
+**AI Response**: Found the corrected Keychain item and obtained password access after allowing additional time. Gmail’s certificate and greeting passed over TLS 1.3, but the server disconnected during login without an authentication result. The private format check rejected the saved value before retry. No credential value was recorded and no email was sent.
+**Context**: Live SMTP authentication remains pending a valid Google app password in the existing Keychain item.
+
+---
+
+## B3 optional live SMTP deferred
+**Timestamp**: 2026-12-14T15:00:24Z
+**User Input**: "ok, see if it works now. if it doesn't and the fix isn't quick, we can push this to a future task."
+**AI Response**: The bounded retry read the Keychain item but rejected its format before login. A quick grouping-space check could not obtain a usable Keychain credential. Deferred live Gmail authentication and delivery to a follow-up, preserving the passed TLS and synthetic SMTP evidence. No email was sent.
+**Context**: Optional live SMTP is deferred at Dennis’s direction. In-app delivery and cross-part review remain on the main implementation path.
+
+---
+
+## B3 CodeRabbit follow-up on PR 16
+**Timestamp**: 2026-12-14T15:22:23Z
+**User Input**: "ok, so I pushed B3, and Coderabbit left some comments that we should fix"
+**AI Response**: Verified both unresolved CodeRabbit findings against PR 16 head f8e40a4 and reproduced the consent rollback plus two encoding failure cases. Restore now disables backed-up email consent before publication and requires a fresh opt-in. The SMTP adapter now reports pre-submission encoding failures as failed without discarding in-app results. Added tests for Unicode, legacy restore, and renewed consent. All 99 tests passed locally.
+**Context**: B3 review fixes are in the local working tree. GitHub review threads and CI have not been updated by this work.
+
+---

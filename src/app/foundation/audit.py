@@ -14,7 +14,9 @@ from typing import Iterator, Protocol
 
 from app.contracts.types import AppError, ErrorCode, OperationId
 
-AUDITED_ACTIONS = frozenset(("confirm_profile", "delete_profile", "set_listing_status"))
+AUDITED_ACTIONS = frozenset((
+    "confirm_profile", "delete_profile", "set_listing_status", "configure_delivery", "send_delivery",
+))
 
 
 @dataclass(frozen=True, slots=True)

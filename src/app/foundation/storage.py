@@ -30,6 +30,9 @@ from app.contracts.types import (
 from .access import PrivateVolume
 from .audit import AuditEvent, AuditSink
 
+SCHEMA_VERSION = 2
+SUPPORTED_SNAPSHOT_VERSIONS = frozenset((1, SCHEMA_VERSION))
+
 
 class DeletionStore(Protocol):
     def contains(self, principal: Principal, profile_id: ProfileId) -> bool: ...
@@ -74,13 +77,31 @@ class Store:
         volume.check()
         if initialize:
             create_database(self.database)
-            migration = Path(__file__).with_name("migrations") / "001_initial.sql"
-            with self._connect() as db:
-                db.execute("PRAGMA journal_mode = WAL")
-                db.executescript("\n".join(("BEGIN IMMEDIATE;", migration.read_text(), "COMMIT;")))
+        migrations = Path(__file__).with_name("migrations")
         with self._connect() as db:
-            if db.execute("PRAGMA user_version").fetchone() != (1,):
+            (version,) = db.execute("PRAGMA user_version").fetchone()
+            if version == 0 and initialize:
+                db.execute("PRAGMA journal_mode = WAL")
+                db.executescript(
+                    "\n".join((
+                        "BEGIN IMMEDIATE;", (migrations / "001_initial.sql").read_text(),
+                        (migrations / "002_delivery.sql").read_text(), "COMMIT;",
+                    ))
+                )
+            if db.execute("PRAGMA user_version").fetchone()[0] not in SUPPORTED_SNAPSHOT_VERSIONS:
                 raise AppError(ErrorCode.UNAVAILABLE)
+
+    def upgrade_delivery_schema(self, ensure_verified_backup: Callable[[], None]) -> None:
+        """Upgrade a v1 database only after its recovery service verifies a backup."""
+        migration = Path(__file__).with_name("migrations") / "002_delivery.sql"
+        with self._lock, self._connect() as db:
+            (version,) = db.execute("PRAGMA user_version").fetchone()
+            if version == SCHEMA_VERSION:
+                return
+            if version != 1:
+                raise AppError(ErrorCode.UNAVAILABLE)
+            ensure_verified_backup()
+            db.executescript("\n".join(("BEGIN IMMEDIATE;", migration.read_text(), "COMMIT;")))
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -109,6 +130,24 @@ class Store:
                 raise AppError(ErrorCode.NOT_FOUND)
             return _decode_profile(row[1])
 
+    @contextmanager
+    def profile_transaction(
+        self, principal: Principal, profile_id: ProfileId,
+    ) -> Iterator[tuple[sqlite3.Connection, VersionId]]:
+        """Open one owned-profile transaction for an app repository."""
+        with self._lock, self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = self.require_profile(db, principal, profile_id)
+            yield db, VersionId(row[0])
+
+    def require_profile(
+        self, db: sqlite3.Connection, principal: Principal, profile_id: ProfileId,
+    ) -> tuple[str, str]:
+        row = self._profile_row(db, principal, profile_id)
+        if row is None:
+            raise AppError(ErrorCode.NOT_FOUND)
+        return row
+
     def confirm_profile(
         self, principal: Principal, profile: ProfileVersion, *,
         expected_version: VersionId | None, operation_id: OperationId,
@@ -135,7 +174,7 @@ class Store:
         with self._lock:
             if self.deletions.contains(principal, profile.profile_id):
                 raise AppError(ErrorCode.NOT_FOUND)
-            self._mutate(event, (expected_version, data), check, apply)
+            self.audited_mutation(event, (expected_version, data), check, apply)
         return profile
 
     def delete_profile(
@@ -167,7 +206,7 @@ class Store:
                 (operation_id, profile_id),
             )
 
-        self._mutate(event, (), check, apply)
+        self.audited_mutation(event, (), check, apply)
 
     def listing_decision(
         self, principal: Principal, profile_id: ProfileId, listing_id: ListingId,
@@ -218,10 +257,10 @@ class Store:
         with self._lock:
             if self.deletions.contains(principal, profile_id):
                 raise AppError(ErrorCode.NOT_FOUND)
-            self._mutate(event, (listing_id, status), check, apply)
+            self.audited_mutation(event, (listing_id, status), check, apply)
         return decision
 
-    def _mutate(
+    def audited_mutation(
         self, event: AuditEvent, payload: tuple, check: Callable[[sqlite3.Connection], None],
         apply: Callable[[sqlite3.Connection], None],
     ) -> None:
