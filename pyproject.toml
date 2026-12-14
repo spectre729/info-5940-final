@@ -1,0 +1,26 @@
+[project]
+name = "info-5940-job-agent"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "httpx",
+    "jinja2",
+    "pydantic",
+    "pypdf",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = ["hypothesis", "pip-audit", "pytest"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "app"
+namespace = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

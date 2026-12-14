@@ -884,3 +884,28 @@ any Git submission.
 **User request**: Complete Don’s G1 work so Dennis can start B1; remove the distracting proposal from the active handoff.
 **Response**: Integrated approved PR 11, retained the approved dependency policy and historical audit, prepared NFR and local infrastructure decisions, the numbered full-unit code plan and B1 exit evidence. Don requested this package. Other members’ approval of this newly published plan has not been recorded.
 **Review prompt**: Review the linked NFR and infrastructure choices and U01 code generation plan; flag changes by step or confirm proceeding under the team review agreement.
+
+---
+
+## B1 readiness check
+**Timestamp**: 2026-12-14T03:05:18Z
+**User Input**: "ok, U01 should be completed and I believe we can begin B1 now"
+**AI Response**: Verified that the shared G1 package on main includes the NFR and local infrastructure proposals and numbered code plan. The plan and state still require the recorded outcome of the team review before B1. Confirmed that B1 is steps 1–2 and reviewed their setup, contract, and foundation deliverables.
+**Context**: Readiness check against main at 7f2f060. Team approval and B1 implementation are pending.
+
+---
+
+## G1 approval and B1 start
+**Timestamp**: 2026-12-14T03:07:49Z
+**User Input**: "It is approved."
+**AI Response**: Recorded Dennis’s confirmation of shared approval for the numbered U01 code plan published at 7f2f060. Started B1 under steps 1–2.
+**Context**: U01 Code Generation planning complete. B1 implementation in progress.
+
+---
+
+## B1 implementation and local verification
+**Timestamp**: 2026-12-14T03:18:34Z
+**AI Response**: Implemented B1 contracts, repeatable setup, authenticated local session and storage boundaries, redacted audit receipt reconciliation, SQLite backup and deletion-aware restore. A fresh locked install passed 14 synthetic tests, including a collector socket test outside the sandbox. The audited dependencies reported no known vulnerabilities. An isolated certificate handshake negotiated TLS 1.3. Recorded the exact-backup deletion drill and B1 implementation evidence.
+**Context**: Steps 1–2 implemented. The second-laptop handoff and verification of actual encrypted storage, key custody and separate audit identity remain pending. No subsequent build step was started.
+
+---
