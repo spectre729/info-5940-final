@@ -878,3 +878,9 @@ any Git submission.
 **Context**: Proposed NFR recovery test revised. The restore test has yet to run.
 
 ---
+
+## G1 final review package and B1 handoff
+**Timestamp**: 2026-12-14T02:35:53.527795+00:00
+**User request**: Complete Don’s G1 work so Dennis can start B1; remove the distracting proposal from the active handoff.
+**Response**: Integrated approved PR 11, retained the approved dependency policy and historical audit, prepared NFR and local infrastructure decisions, the numbered full-unit code plan and B1 exit evidence. Don requested this package. Other members’ approval of this newly published plan has not been recorded.
+**Review prompt**: Review the linked NFR and infrastructure choices and U01 code generation plan; flag changes by step or confirm proceeding under the team review agreement.

@@ -1,0 +1,7 @@
+# Failure, security and verification design
+
+Bind private records to the authenticated local principal. Validate ownership, CSRF, field lengths, evidence references and expected revision before writes. Store data and uploads inside one encrypted boundary. Use a transactional outbox and a protected audit receipt for critical mutations; on uncertain completion reconcile by operation ID before publishing success. Provide safe errors with redacted correlation IDs. Keep 90 days of protected security logs and signal repeated authentication failures.
+
+Deduplicate concurrent scans using persisted run identity and restore interrupted state on startup. Keep prior successful source watermarks after partial failure. Preserve save/hide decisions across repeats and keep delivery outcome separate from scan success. Recheck consent before transport. Prefer one digest entry per prior confirmed delivery of the same unchanged listing; submit this default for team review.
+
+For G1 review, use GitHub Actions on pull requests with locked installation, dependency scan, pytest and Hypothesis. Cover freshness boundaries, persistence round trips, stale revisions and concurrent scan triggers. Deploy locally from a reviewed revision. Before a schema change take a verified backup; on failure stop writes, restore the compatible application and schema, reconcile later deletions and rerun the synthetic smoke test. During an incident Don records scope and decision, Dennis isolates and restores, and a second teammate verifies the outcome.

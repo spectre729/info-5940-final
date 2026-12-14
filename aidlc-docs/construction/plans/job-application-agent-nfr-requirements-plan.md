@@ -1,6 +1,6 @@
 # U01 NFR requirements plan
 
-**Stage: in progress.** Don coordinates the assessment. Start from the [reviewed functional design](../job-application-agent/functional-design/business-logic-model.md), [NFR-01 through NFR-09](../../inception/requirements/requirements.md), and [Dennis's preflight](../../inception/plans/prototype-team-handoff.md#p2-preflight-results).
+**Review baseline prepared for the shared G1 review.** Don coordinates the assessment. Start from the [reviewed functional design](../job-application-agent/functional-design/business-logic-model.md), [NFR-01 through NFR-09](../../inception/requirements/requirements.md), and [Dennis's preflight](../../inception/plans/prototype-team-handoff.md#p2-preflight-results).
 
 - [x] Carry forward the approved requirements for the single-user local app, its scheduled scans and supported providers.
 - [ ] Confirm measurable capacity, performance and test-tool choices below against the sample data and demo laptops.
@@ -24,7 +24,7 @@ B) Five resumes and 100 listings per scan in the synthetic fixture set.
 
 X) Other (give resume and listing counts plus the target laptop).
 
-[Answer]:
+[Proposed answer]: A — proposed small reference workload.
 
 ## Question 2 — How quickly should a saved shortlist become usable after opening its view?
 
@@ -34,7 +34,7 @@ B) Within five seconds for at least 19 of 20 local runs at the chosen workload.
 
 X) Other (specify the threshold and measurement method).
 
-[Answer]:
+[Proposed answer]: A — proposed local acceptance target.
 
 Measure with the local server ready and saved data present. Record laptop, fixture size and timings. Measure external scan latency separately.
 
@@ -46,4 +46,4 @@ B) Another Python property-testing framework (name it and explain how failures a
 
 X) Other (describe a proposal satisfying the enabled full property-based testing requirement).
 
-[Answer]:
+[Proposed answer]: A — proposed pytest and Hypothesis.

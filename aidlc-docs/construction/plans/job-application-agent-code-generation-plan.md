@@ -1,0 +1,22 @@
+# U01 code generation plan · review before implementation
+
+Don has authorized preparation of the complete G1 package. This plan is the review target for the team's agreed review-by-exception process. Record the outcome for this revision in the shared audit before starting B1 implementation. Raise changes against a step number. No product code or test results are claimed by this plan.
+
+## Design inputs
+
+Read the [functional design](../job-application-agent/functional-design/business-logic-model.md), [quality targets](../job-application-agent/nfr-requirements/nfr-requirements.md), [technology choices](../job-application-agent/nfr-requirements/tech-stack-decisions.md), [failure patterns](../job-application-agent/nfr-design/nfr-design-patterns.md) and [local setup](../job-application-agent/infrastructure-design/infrastructure-design.md). The data flow is confirmed profile → scan → evidence-backed shortlist → saved decisions and optional delivery. Keep U01 as one deployment. Use only synthetic data for setup and tests.
+
+## Ordered implementation and evidence
+
+- [ ] **1. B1 · Dennis — shared contracts and reproducible setup (US-01, US-14, US-18).** Create pyproject.toml, uv.lock, config/example.toml, src/app/contracts/types.py and ports.py in that package. Define distinct profile, claim, evidence, listing and run IDs, profile versions, safe errors and storage ports. Add tests/unit/test_contracts.py and .github/workflows/test.yml. Confirm locked installation in a fresh checkout.
+- [ ] **2. B1 · Dennis — foundation (US-09, US-13–17).** Create src/app/foundation/{access,storage,audit,recovery}.py, src/app/foundation/migrations/001_initial.sql and tests/integration/{test_foundation_restart,test_restore,test_access}.py. Own encrypted storage, revision checks, user decisions, protected audit, backup manifest and deletion state. Verify clean failure on missing keys and denied private access. See the B1 handoff below.
+- [ ] **3. B2 · Alyssa, Dennis reviews ports (US-01–03, US-08).** Create src/app/profile/service.py, src/app/model_gateway/{client,validation}.py, tests/unit/test_profile.py, tests/property/test_confirmed_profile.py and tests/fixtures/profile.json. Import, correct and confirm versioned claims with source references; validate model output and reject unconfirmed IDs.
+- [ ] **4. B3 · Dennis (US-10–11).** Create src/app/delivery/{service,smtp}.py and tests/integration/test_delivery.py. Persist in-app results, capture consent and prevent duplicate attempts on uncertain outcomes.
+- [ ] **5. B4 · Dennis and Alyssa (US-04–10, US-15, US-17).** Create src/app/discovery/{sources,scan,scheduler}.py, src/app/shortlist/{ranking,explanations,decisions}.py, tests/fixtures/listings.json, tests/property/test_freshness.py and tests/integration/test_scan.py. Integrate adapters, pasted inputs, partial results, tie-breaks, startup recovery, deduplication and cited explanations.
+- [ ] **6. B5 · Alyssa, Yiyang reviews (US-12).** Create src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
+- [ ] **7. B6 · Alyssa and Dennis, Yiyang reviews (US-01–18).** Create src/app/main.py, src/app/web/routes.py, src/app/templates/{profile,shortlist,job,settings}.html, src/app/static/app.css and tests/integration/test_browser_journey.py. Wire the authenticated flow, including loading, empty, stale, failed and partial states.
+- [ ] **8. Code review and T1 · all four.** Add tests/property/test_saved_state.py and tests/integration/test_fixture_journey.py. Update README.md with real setup commands. Create aidlc-docs/construction/job-application-agent/code/code-summary.md and aidlc-docs/construction/build-and-test/{build-instructions,unit-test-instructions,build-and-test-summary}.md. Review actual generated code before approval. Run the P4 criteria and record failures, corrections and reruns; clearly separate fixture replay and live evidence.
+
+## B1 → B2 handoff
+
+Dennis delivers the shared contract, setup steps and a restart test. Alyssa supplies a synthetic confirmed claim with a source reference. Yiyang verifies the expected outcome: on a second laptop the same profile version, claim ID and original excerpt survive restart. Don links the run, checks authorization/restore evidence and coordinates review. A second-laptop restart proves the interface handoff; a separate restore drill proves recovery. B1 starts with steps 1–2, and B2 consumes those contracts.

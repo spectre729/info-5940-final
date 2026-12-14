@@ -1,0 +1,3 @@
+# Local responsibility boundaries
+
+M01 owns authenticated access, persistence, audit and recovery. Pass typed IDs, revisions, evidence references and safe errors through shared contracts. M02 supplies confirmed profile snapshots and constrained model outputs. M03 applies source and shortlist rules; M04 validates original bullet IDs; M05 separates delivery from web composition. Bind dependencies once at startup. A storage failure rolls back the mutation, a provider failure preserves saved data, and a collector outage gates critical writes. Check these boundaries with injected failures and a restart.

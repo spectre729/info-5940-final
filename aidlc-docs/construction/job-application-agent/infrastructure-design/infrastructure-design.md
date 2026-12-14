@@ -1,0 +1,7 @@
+# Local infrastructure proposal
+
+One Uvicorn worker serves an authenticated browser session over trusted loopback HTTPS directly. Use an OS-trusted local certificate; keep its private key owner-readable outside Git. Bootstrap the local session with a single-use expiring token from the user's terminal, invalidate it on exchange, enforce server-side expiry and secure cookies. Scope provider secrets to the appropriate adapter through the OS credential store.
+
+For the initial macOS demo, mount an encrypted data volume outside the checkout for SQLite, WAL, uploads and private temporary files. On Linux require an equivalent encrypted mount and credential store before enabling private writes. Verify the mount and ownership at startup; fail closed if unavailable. Use a separate OS identity for the append-only audit receiver. Keep security events redacted and readable only to the authorized reviewer.
+
+Proposed backup schedule: snapshot on startup when due and every 12 hours during active use; warn when the last verified copy approaches 24 hours. Use consistent SQLite backup and associated uploads on independent encrypted storage. Retain seven daily copies as a proposed demo policy. Keep deletion generations independently recoverable; acknowledge a deletion only after its recovery marker is durable. Keep recovery key material separate from snapshots. Validate deletion replay, manifest and integrity in isolation before exposing restored state. Record the actual destination and key recovery method on setup, without recording secrets.
