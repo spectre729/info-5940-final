@@ -1,0 +1,20 @@
+<template id="import-template">
+  <form id="import" data-testid="import" class="panel spaced">
+    <h2>Build your profile</h2>
+    <p>Combine up to eight sources. You'll review the extracted claims before anything changes.</p>
+    <label>Resumes · PDF or UTF-8 text<input id="files" data-testid="files" type="file" multiple accept=".pdf,.txt"></label>
+    <small>Text-bearing PDFs up to 40 pages. Up to 5 MiB and 60,000 characters each, 12 MiB total after encoding.</small>
+    <label>Pasted profile text<textarea id="bio" data-testid="bio" rows="5" maxlength="60000" placeholder="Paste your experience, skills or education"></textarea></label>
+    <div id="preferences"></div>
+    <button id="extract" data-testid="extract" class="primary">Review claims</button>
+  </form>
+</template>
+<template id="review-template">
+  <form id="review" data-testid="review" class="panel spaced">
+    <h2>Review claims</h2>
+    <p>Only accepted and corrected claims will be confirmed. Resolve every conflict. Rejected and deferred claims stay out of matching. Corrections cannot be used as original resume bullets.</p>
+    <div id="claims"></div>
+    <div id="preferences"></div>
+    <div class="actions"><button id="confirm" data-testid="confirm" class="primary">Confirm profile</button><button id="discard" data-testid="discard" type="button">Discard draft</button></div>
+  </form>
+</template>

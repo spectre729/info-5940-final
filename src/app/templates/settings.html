@@ -1,0 +1,21 @@
+<template id="settings-template">
+  <h1>Settings</h1>
+  <div class="columns">
+    <section class="panel spaced">
+      <h2>Delivery</h2>
+      <p>Results always appear in the app. When enabled, email sends a copy after eligible scans while the app is running. Fixture replays never send email.</p>
+      <form id="delivery" data-testid="delivery">
+        <label>Email address<input id="recipient" data-testid="recipient" type="email" autocomplete="email" maxlength="254"></label>
+        <label class="check"><input id="enabled" data-testid="enabled" type="checkbox"> Email my results</label>
+        <p id="relay"></p>
+        <button id="save-delivery" data-testid="save-delivery" class="primary">Save preferences</button>
+      </form>
+    </section>
+    <section class="panel spaced"><h2>Developer Settings</h2><div id="health"></div></section>
+  </div>
+  <section class="panel spaced" id="privacy">
+    <h2>Local data</h2>
+    <p>Deleting removes your local profile, drafts, job results, decisions and arrangements. Existing backups may retain copies until rotation. Deletion records must be reconciled on restore. Protected audit records and previously sent emails remain.</p>
+    <button id="delete" data-testid="delete" class="danger">Delete profile</button>
+  </section>
+</template>

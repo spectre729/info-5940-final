@@ -12,6 +12,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.responses import JSONResponse
+from starlette.staticfiles import StaticFiles
+from starlette.templating import Jinja2Templates
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from app.contracts.types import AppError, ErrorCode, Principal, PrincipalId
@@ -167,6 +169,15 @@ def create_app(backend: Backend, *, origin: str) -> FastAPI:
         return BrowserJSON({"error": "validation", "request_id": request.state.request_id}, status_code=422)
 
     app.include_router(router(backend))
+    root = Path(__file__).parent
+    templates = Jinja2Templates(directory=root / "templates")
+    app.mount("/static", StaticFiles(directory=root / "static"), name="static")
+
+    @app.get("/")
+    def screens(request: Request):
+        # Public shell only. All private content comes from the authenticated API.
+        return templates.TemplateResponse(request, "index.html")
+
     return app
 
 
@@ -260,7 +271,7 @@ def main() -> int:
             store, ModelGateway(provider), DeliveryService(store, transport),
             Principal(PrincipalId("local-student")),
             sources=SourceClient(macos_credential) if enabled else None, enabled=enabled,
-            fixture=fixture,
+            fixture=fixture, model_mode="live" if model else "disabled",
         )
         origin = f"https://{host}:{port}"
         app = create_app(backend, origin=origin)

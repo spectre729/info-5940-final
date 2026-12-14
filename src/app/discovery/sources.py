@@ -8,10 +8,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
 from typing import Literal, Self
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, unquote, unquote_plus, urlencode, urlsplit, urlunsplit
 
 import httpx
-from pydantic import AwareDatetime, BaseModel, ConfigDict, model_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 
 from app.contracts.types import AppError, ErrorCode, ListingId
 from app.foundation.access import CredentialPurpose
@@ -75,7 +75,7 @@ class Posting(BaseModel):
             if item is not None:
                 bounded(item, 200)
         if self.url is not None:
-            _canonical_url(bounded(self.url, 2048))
+            _canonical_url(bounded(self.url, 60_000 if self.source == "adzuna" else 2048))
         return self
 
     @property
@@ -124,20 +124,34 @@ def replay_fixture(data: bytes, *, now: datetime) -> tuple[Posting, ...]:
         raise AppError(ErrorCode.VALIDATION) from None
 
 
+class ReviewCounts(BaseModel):
+    """Only aggregate counts may accompany an academic review page."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
+    returned: int = Field(ge=0, le=MAX_RESULTS)
+    usable: int = Field(ge=0, le=3)
+    malformed: int = Field(ge=0, le=MAX_RESULTS)
+    protected: int = Field(ge=0, le=MAX_RESULTS)
+    overflow: int = Field(ge=0, le=MAX_RESULTS)
+    withheld: int = Field(ge=0, le=3)
+
+
 @dataclass(frozen=True)
 class SearchPage:
     postings: tuple[Posting, ...]
     rejected_count: int
+    review: ReviewCounts | None = None
 
 
 def _posting(source: str, row: dict, now: datetime) -> Posting:
     require(isinstance(row, dict))
     if source == "adzuna":
+        row = _adzuna_fields(row)
         return Posting(
             source="adzuna", source_id=row.get("id"), title=row["title"],
             employer=row.get("company", {}).get("display_name", ""),
             location=row.get("location", {}).get("display_name", ""),
-            text=row["description"], url=row["redirect_url"], fetched_at=now, posted=row.get("created"),
+            text=row["description"], url=row.get("redirect_url"), fetched_at=now, posted=row.get("created"),
         )
     detail = row["MatchedObjectDescriptor"]
     require(isinstance(detail, dict))
@@ -150,14 +164,92 @@ def _posting(source: str, row: dict, now: datetime) -> Posting:
     )
 
 
-def _decode(source: str, body: bytes, now: datetime) -> SearchPage:
+def _adzuna_fields(row: dict) -> dict:
+    clean = row.copy()
+    identifier = row.get("id")
+    if type(identifier) is int:
+        require(identifier >= 0)
+        clean["id"] = str(identifier)
+    for field in ("company", "location"):
+        obj = row.get(field)
+        require(obj is None or isinstance(obj, dict))
+        if obj is None or obj.get("display_name") is None:
+            clean[field] = {}
+    return clean
+
+
+def contains_secret(value: str, secrets: tuple[str, ...]) -> bool:
+    """Inspect decoded copies only. Public app_id and attribution are not keys."""
+    for decode in (unquote, unquote_plus):
+        raw = value
+        for _ in range(6):
+            if any(secret and secret in raw for secret in secrets):
+                return True
+            if re.search(r"[?&#](?:app_key|api_key|authorization-key|access_token)=[^&#]+", raw, re.I):
+                return True
+            decoded = decode(raw)
+            if decoded == raw:
+                break
+            raw = decoded
+        else:
+            # Fail closed on excessively nested encodings.
+            return True
+    return False
+
+
+def _review_link(posting: Posting, url, safe) -> Posting:
+    # Never repair or partially strip an opaque destination. Only attach a
+    # separately validated link, before any identity or content hash is made.
+    if not isinstance(url, str):
+        return posting
+    try:
+        # Posting already requires an absolute HTTP(S) URL without userinfo.
+        linked = Posting(**{**posting.model_dump(), "url": url})
+        return linked if safe(linked) else posting
+    except (AppError, ValueError, UnicodeError):
+        return posting
+
+
+def _review_page(rows, now, safe):
+    items = []
+    protected = malformed = withheld = 0
+    for row in rows[:3]:
+        try:
+            require(isinstance(row, dict))
+            evidence = _posting("adzuna", dict(row, redirect_url=None), now)
+            if not safe(evidence):
+                protected += 1
+                continue
+            posting = _review_link(evidence, row.get("redirect_url"), safe)
+            require(posting.source_id or posting.url)
+            if not posting.url:
+                withheld += 1
+            items.append(posting)
+        except AppError as error:
+            if error.code != ErrorCode.VALIDATION:
+                raise
+            malformed += 1
+        except (KeyError, TypeError, ValueError):
+            malformed += 1
+    counts = ReviewCounts(returned=len(rows), usable=len(items), malformed=malformed,
+                          protected=protected, overflow=max(0, len(rows) - 3), withheld=withheld)
+    return SearchPage(tuple(items), len(rows) - len(items), counts)
+
+
+def _decode(source: str, body: bytes, now: datetime, *, review_safe=None, adzuna_key: str = "") -> SearchPage:
     data = json.loads(body)
     rows = data["results"] if source == "adzuna" else data["SearchResult"]["SearchResultItems"]
     require(isinstance(rows, list) and len(rows) <= MAX_RESULTS)
+    if review_safe is not None:
+        require(source == "adzuna")
+        return _review_page(rows, now, review_safe)
     items = []
     for row in rows:
         try:
-            items.append(_posting(source, row, now))
+            posting = _posting(source, row, now)
+            if source == "adzuna" and posting.url and contains_secret(posting.url, (adzuna_key,)):
+                posting = posting.model_copy(update={"url": None})
+            items.append(posting)
         except AppError as error:
             if error.code != ErrorCode.VALIDATION:
                 raise
@@ -172,12 +264,18 @@ class SourceClient:
 
     def __init__(self, credential: Callable[[CredentialPurpose], bytes], *,
                  transport: httpx.AsyncBaseTransport | None = None,
+                 retry: bool = True, page_size: int = MAX_RESULTS,
+                 review_safe: Callable[[Posting], bool] | None = None,
                  clock: Callable[[], datetime] = lambda: datetime.now(UTC)):
         self.credential = credential
+        require(1 <= page_size <= MAX_RESULTS)
+        self.page_size = page_size
+        self.review_safe = review_safe
+        self.retry = retry
         self.transport = transport
         self.clock = clock
 
-    def _request(self, intent: ToolIntent) -> httpx.Request:
+    def _request(self, intent: ToolIntent, location: str = "") -> httpx.Request:
         def secret(purpose: CredentialPurpose) -> str:
             value = self.credential(purpose).decode("ascii")
             if not re.fullmatch(r"[!-~]{1,512}", value):
@@ -186,13 +284,18 @@ class SourceClient:
 
         headers = {"Accept": "application/json", "Accept-Encoding": "identity"}
         if intent.source == "adzuna":
-            params = {"what": intent.query, "results_per_page": MAX_RESULTS,
+            params = {"what": intent.query, "results_per_page": self.page_size,
                       "app_id": secret(CredentialPurpose.ADZUNA_APP_ID),
                       "app_key": secret(CredentialPurpose.ADZUNA_APP_KEY)}
         else:
-            params = {"Keyword": intent.query, "ResultsPerPage": MAX_RESULTS}
+            params = {"Keyword": intent.query, "ResultsPerPage": self.page_size}
+            if self.page_size < MAX_RESULTS:
+                params["Fields"] = "Full"
             headers.update({"User-Agent": secret(CredentialPurpose.USAJOBS_USER_AGENT),
                             "Authorization-Key": secret(CredentialPurpose.USAJOBS_KEY)})
+        if location:
+            require(len(location) <= 100 and bool(re.fullmatch(r"[\w .,'-]+", location)))
+            params["where" if intent.source == "adzuna" else "LocationName"] = location
         return httpx.Request("GET", SEARCH_URLS[intent.source], params=params, headers=headers,
                              extensions={"timeout": httpx.Timeout(SOURCE_TIMEOUT).as_dict()})
 
@@ -202,12 +305,12 @@ class SourceClient:
         require(bool(page.postings) or not page.rejected_count)
         return page.postings
 
-    async def search_page(self, intent: ToolIntent) -> SearchPage:
+    async def search_page(self, intent: ToolIntent, *, location: str = "") -> SearchPage:
         require(isinstance(intent, ToolIntent))
         Searches(searches=[intent]).resolve()
         try:
             async with asyncio.timeout(SOURCE_TIMEOUT):
-                request = await asyncio.to_thread(self._request, intent)
+                request = await asyncio.to_thread(self._request, intent, location)
                 if self.transport is not None:
                     return await self._fetch(self.transport, request, intent.source)
                 # No redirect handling, ambient proxies or client-level logging of credential URLs.
@@ -235,7 +338,8 @@ class SourceClient:
                         async for chunk in response.aiter_bytes():
                             require(len(body) + len(chunk) <= 1_048_576)
                             body.extend(chunk)
-                        return _decode(source, bytes(body), self.clock())
+                        return _decode(source, bytes(body), self.clock(), review_safe=self.review_safe,
+                                       adzuna_key=request.url.params.get("app_key", "") if source == "adzuna" else "")
                     if status not in TRANSIENT:
                         raise AppError(ErrorCode.UNAVAILABLE)
                     code = {429: ErrorCode.RATE_LIMITED, 408: ErrorCode.TIMEOUT,
@@ -247,7 +351,7 @@ class SourceClient:
                 code = ErrorCode.TIMEOUT
             except (httpx.ConnectError, httpx.ReadError):
                 code = ErrorCode.UNAVAILABLE
-            if attempt or delay is None or delay >= SOURCE_TIMEOUT:
+            if not self.retry or attempt or delay is None or delay >= SOURCE_TIMEOUT:
                 raise AppError(code)
             await asyncio.sleep(delay)
         raise AppError(ErrorCode.UNAVAILABLE)

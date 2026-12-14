@@ -16,6 +16,7 @@ from app.contracts.types import (
     AppError, ClaimId, ErrorCode, ListingId, OperationId, Principal, ProfileId, ScanId, UserStatus, VersionId,
 )
 from app.delivery.service import DeliveryService
+from app.discovery.manual import SearchOptions, sample_jobs
 from app.discovery.scan import ScanCoordinator
 from app.discovery.scheduler import Scheduler
 from app.discovery.sources import SourceClient, ingest_pasted, replay_fixture
@@ -81,7 +82,8 @@ class DeleteProfile(Input):
 
 
 class ScanInput(Input):
-    mode: Literal["live", "fixture", "paste"] = "live"
+    mode: Literal["live", "sample", "fixture", "paste"] = "live"
+    search: SearchOptions | None = None
     text: Annotated[str, Field(min_length=1, max_length=30_000)] | None = None
     url: Annotated[str, Field(max_length=2048)] | None = None
     title: Annotated[str, Field(min_length=1, max_length=300)] | None = None
@@ -110,6 +112,7 @@ class Backend:
     def __init__(
         self, store: Store, gateway: ModelGateway, delivery: DeliveryService, principal: Principal, *,
         sources: SourceClient | None = None, enabled: frozenset[str] = frozenset(), fixture: bytes | None = None,
+        model_mode: Literal["live", "synthetic", "disabled", "unknown"] = "unknown",
     ):
         self.store = store
         self.gateway = gateway
@@ -118,6 +121,7 @@ class Backend:
         self.sources = sources
         self.enabled = enabled
         self.fixture = fixture
+        self.model_mode = model_mode
         self.sessions = LocalSessions(principal)
         self.profiles = ProfileService(store, gateway)
         self.bullets = BulletService(store, gateway)
@@ -202,6 +206,12 @@ def router(backend: Backend) -> APIRouter:
         response.delete_cookie(SESSION, httponly=True, **COOKIE)
         response.delete_cookie(CSRF, **COOKIE)
 
+    # The isolated review shares session handling, but registers no regular
+    # scan, scheduler, profile mutation, model or delivery capabilities.
+    if hasattr(backend, "review_routes"):
+        backend.review_routes(api, Owner)
+        return api
+
     @api.get("/profile")
     def profile(owner: Owner):
         current = None if backend.active is None else backend.profiles.confirmed_profile(owner, backend.current())
@@ -253,7 +263,13 @@ def router(backend: Backend) -> APIRouter:
         now = datetime.now(UTC)
         if data.mode != "paste" and any(value is not None for value in (data.text, data.title, data.url)):
             raise AppError(ErrorCode.VALIDATION)
-        if data.mode == "paste":
+        if data.search and data.mode not in ("live", "sample"):
+            raise AppError(ErrorCode.VALIDATION)
+        options = data.search
+        if data.mode == "sample":
+            inputs = sample_jobs(now)
+            options = options or SearchOptions()
+        elif data.mode == "paste":
             if data.text is None:
                 raise AppError(ErrorCode.VALIDATION)
             inputs = (ingest_pasted(data.text, url=data.url, title=data.title or "Pasted job", now=now),)
@@ -263,7 +279,7 @@ def router(backend: Backend) -> APIRouter:
             inputs = replay_fixture(backend.fixture, now=now)
         else:
             inputs = ()
-        receipt = backend.scans.request_scan(owner, backend.current(), inputs=inputs)
+        receipt = backend.scans.request_scan(owner, backend.current(), inputs=inputs, options=options)
         if receipt.joined:
             response.status_code = 200
         response.headers["Location"] = f"/api/scans/{receipt.run_id}"
@@ -280,6 +296,10 @@ def router(backend: Backend) -> APIRouter:
     @api.get("/shortlist")
     def shortlist(owner: Owner):
         return scan_view(owner)
+
+    @api.get("/tracked")
+    def tracked(owner: Owner):
+        return backend.scans.tracked(owner, backend.current())
 
     @api.get("/scans/{run_id}")
     def scan_status(run_id: Identifier, owner: Owner):
@@ -337,6 +357,8 @@ def router(backend: Backend) -> APIRouter:
             "profile_configured": backend.active is not None,
             "sources": sorted(backend.enabled),
             "fixture_available": backend.fixture is not None,
+            "model_mode": backend.model_mode,
+            "latest_scan_state": backend.scans.latest_state(owner, backend.current()) if backend.active else None,
             "relay_configured": backend.delivery.relay_configured,
             "scheduler_error": scheduler.last_error if scheduler is not None else None,
             "last_successful_live_scan": last_success,

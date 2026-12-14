@@ -245,3 +245,131 @@ def test_restart_restores_profile_and_delivery_prefs_but_requires_new_session(ba
             "revision": 1, "recipient": "student@example.test", "enabled": True,
         }
     mail.send.assert_not_called()
+
+
+def test_browser_shell_and_local_assets_never_embed_private_state(backend):
+    service, _ = backend
+    with TestClient(create_app(service, origin=ORIGIN), base_url=ORIGIN) as client:
+        public = client.get("/")
+        assert public.status_code == 200
+        assert 'data-postings="external"' in public.text
+        assert "default-src 'self'" in public.headers["content-security-policy"]
+        assert public.headers["cache-control"] == "no-store"
+        for asset in ("app.js", "jobs.js", "job.js", "profile.js", "ui.js", "app.css", "plane.svg", "hills.svg"):
+            assert client.get("/static/" + asset).status_code == 200
+        assert client.get("/api/tracked").status_code == 401
+        token, headers = _login(client, service)
+        account = _confirm(client, headers)
+        assert client.get("/").text == public.text
+        assert all(secret not in public.text for secret in (token, account["id"], "Built Python dashboards."))
+        assert client.get("/api/tracked").json() == []
+        assert client.get("/api/health").json()["latest_scan_state"] is None
+
+
+def test_synthetic_shell_restricts_postings_independently_of_model(backend):
+    service, _ = backend
+    app = create_app(service, origin=ORIGIN)
+    app.state.synthetic_preview = True
+    with TestClient(app, base_url=ORIGIN) as client:
+        shell = client.get("/").text
+        assert 'data-postings="local"' in shell and 'data-postings="external"' not in shell
+        assert "Synthetic preview" in shell
+
+
+def test_original_paste_link_survives_tracking_without_normalization(backend):
+    service, _ = backend
+    url = "https://careers.example.test/jobs/75/?utm_source=fixture&ref=A%2BB&ref=two#apply"
+    with TestClient(create_app(service, origin=ORIGIN), base_url=ORIGIN) as client:
+        _, headers = _login(client, service)
+        _confirm(client, headers)
+        paste = {"mode": "paste", "text": "Python required.", "url": url}
+        receipt = client.post("/api/scans", headers=headers, json=paste)
+        card, = _wait(client, receipt.headers["Location"])["shortlist"]
+        assert card["posting"]["url"] == url and card["status"] is None
+        assert client.put(f"/api/listings/{card['listing_id']}/status", headers=headers, json={
+            "status": "saved", "expected_revision": 0, "operation_id": "keep-url",
+        }).status_code == 200
+        replay = client.post("/api/scans", headers=headers, json={"mode": "fixture"})
+        _wait(client, replay.headers["Location"])
+        tracked, = client.get("/api/tracked").json()
+        assert tracked["card"]["posting"]["url"] == url
+        assert tracked["card"]["status"] == "saved" and tracked["card"]["revision"] == 1
+
+
+@pytest.mark.parametrize("status", ["saved", "hidden", "applied", "rejected"])
+def test_tracked_job_survives_later_scans_and_uses_latest_revision(backend, status):
+    service, _ = backend
+    with TestClient(create_app(service, origin=ORIGIN), base_url=ORIGIN) as client:
+        _, headers = _login(client, service)
+        account = _confirm(client, headers)
+
+        def scan(text):
+            response = client.post("/api/scans", headers=headers, json={"mode": "paste", "text": text})
+            return _wait(client, response.headers["Location"])["report"]
+
+        job = scan("Python required.")["cards"][0]
+        url = f"/api/listings/{job['listing_id']}/status"
+        decision = {"operation_id": "decide", "expected_revision": 0, "status": status}
+        assert client.put(url, headers=headers, json=decision).status_code == 200
+        repeat = scan("Python required.")
+        scan("Another opportunity.")
+        assert client.get("/api/health").json()["latest_scan_state"] == "succeeded"
+        tracked, = client.get("/api/tracked").json()
+        assert tracked["card"]["status"] == status and tracked["card"]["revision"] == 1
+        assert tracked["run_id"] == repeat["run_id"] and tracked["current_profile"]
+        assert client.put(url, headers=headers, json={**decision, "operation_id": "stale"}).status_code == 409
+        draft = client.post("/api/profile/edits", headers=headers).json()
+        edit = {"draft_id": draft["id"], "operation_id": "update", "expected_version": account["id"],
+                "edits": [{"claim_id": draft["claims"][0]["id"], "action": "accept"}]}
+        assert client.post("/api/profile/confirm", headers=headers, json=edit).status_code == 200
+        assert client.get("/api/tracked").json()[0]["current_profile"] is False
+        assert client.delete("/api/session", headers=headers).status_code == 204
+        assert client.get("/api/tracked").status_code == 401
+
+
+def test_discover_profile_sample_and_custom_live(backend, monkeypatch):
+    service, mail = backend
+    requests = []
+
+    async def provider(request):
+        requests.append(request.url.params)
+        return httpx.Response(200, json={"results": [
+            dict(id=456, title="Data engineer", description="Python required.",
+                 redirect_url="http://jobs.example.test/456?utm_source=public&app_id=public")
+        ]})
+
+    with TestClient(create_app(service, origin=ORIGIN), base_url=ORIGIN) as client:
+        _, headers = _login(client, service)
+        sample = dict(mode="sample", search=dict(keywords="Python", location="New York"))
+        assert client.post("/api/scans", headers=headers, json=sample).status_code >= 400
+        profile = _confirm(client, headers)
+        service.sources = SourceClient(lambda _: b"fake-only", transport=httpx.MockTransport(provider))
+        service.enabled = frozenset(("adzuna",))
+        service.scans = service._coordinator()
+        with monkeypatch.context() as scoped:
+            def unexpected(*args):
+                pytest.fail("Sample Search dispatched a model call")
+            scoped.setattr(ModelGateway, "explain", unexpected)
+            scoped.setattr(ModelGateway, "plan_tools", unexpected)
+            for location, expected in (("New York", 1), ("No matching city", 0)):
+                sample["search"]["location"] = location
+                response = client.post("/api/scans", headers=headers, json=sample)
+                result = _wait(client, response.headers["Location"])
+                assert len(result["shortlist"]) == expected
+                assert all(card["posting"]["source"] == "fixture" for card in result["report"]["cards"])
+                if expected:
+                    citation = result["shortlist"][0]["support"]["citations"][0]
+                    assert citation[0] == profile["claims"][0]["id"] and citation[-1] == "Python"
+            assert not requests and not mail.send.called
+        for invalid in ({"keywords": "http://invalid"}, {"keywords": "Data", "source": "other"},
+                        {"keywords": "SQL", "location": "name@example.test"}):
+            bad = client.post("/api/scans", headers=headers, json=dict(mode="live", search=invalid))
+            assert 400 <= bad.status_code < 500
+        assert not requests
+        response = client.post("/api/scans", headers=headers, json={
+            "mode": "live", "search": {"keywords": "Data engineer", "location": "Ithaca, NY"}})
+        result = _wait(client, response.headers["Location"])
+        assert len(requests) == 1
+        assert requests[0]["what"] == "Data engineer" and requests[0]["where"] == "Ithaca, NY"
+        assert result["shortlist"][0]["posting"]["url"].startswith("http://jobs.example.test/")
+        assert client.get("/api/profile").json()["profile"]["id"] == profile["id"]
