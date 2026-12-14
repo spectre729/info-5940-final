@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from threading import Lock
@@ -74,20 +75,25 @@ class DeliveryService:
         self._transport = transport
         self._email_lock = Lock()
 
-    def save_result(self, principal: Principal, result: ScanResult) -> None:
-        """Idempotently persist an immutable in-app result keyed by the scan run."""
+    def save_result(
+        self, principal: Principal, result: ScanResult, *,
+        on_insert: Callable[[sqlite3.Connection, VersionId], None] | None = None,
+    ) -> None:
+        """Publish a new result and its optional local scan records atomically."""
         _validate_result(result)
         items = json.dumps([asdict(item) for item in result.items], separators=(",", ":"))
         if len(items.encode()) > 262_144:
             raise AppError(ErrorCode.VALIDATION)
         record = (result.profile_id, result.profile_version, result.status, items)
-        with self._store.profile_transaction(principal, result.profile_id) as (db, _):
+        with self._store.profile_transaction(principal, result.profile_id) as (db, current_version):
             existing = db.execute(
                 "SELECT profile_id, profile_version, status, items FROM scan_results WHERE run_id = ?",
                 (result.run_id,),
             ).fetchone()
             if existing is None:
                 db.execute("INSERT INTO scan_results VALUES (?, ?, ?, ?, ?)", (result.run_id, *record))
+                if on_insert is not None:
+                    on_insert(db, current_version)
             elif existing != record:
                 raise AppError(ErrorCode.CONFLICT)
 
