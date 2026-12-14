@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 from app.contracts.types import AppError, ErrorCode, Principal, ProfileId
 
 from .access import PrivateVolume
-from .storage import Store, connect, create_database
+from .storage import SUPPORTED_SNAPSHOT_VERSIONS, Store, connect, create_database
 
 
 class DeletionLedger:
@@ -124,6 +124,13 @@ class BackupManager:
             raise AppError(ErrorCode.UNAVAILABLE)
         self._key = integrity_key
         self.ledger = ledger
+
+    def upgrade_delivery_schema(self, store: Store) -> None:
+        """Back up an existing v1 store before enabling its delivery tables."""
+        def ensure_verified_backup() -> None:
+            self.verify(self.backup(store).id)
+
+        store.upgrade_delivery_schema(ensure_verified_backup)
 
     def backup(self, store: Store, *, now: datetime | None = None) -> BackupManifest:
         volume = self.ledger.volume
@@ -251,7 +258,7 @@ def _verify_database(path: Path) -> None:
         if (
             db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]
             or db.execute("PRAGMA foreign_key_check").fetchone() is not None
-            or db.execute("PRAGMA user_version").fetchone() != (1,)
+            or db.execute("PRAGMA user_version").fetchone()[0] not in SUPPORTED_SNAPSHOT_VERSIONS
         ):
             raise AppError(ErrorCode.UNAVAILABLE)
 
