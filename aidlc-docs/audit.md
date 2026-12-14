@@ -1183,3 +1183,29 @@ any Git submission.
 **Context**: U01 Code Generation continues under Don’s coordination. B5 integration, B6, formal code approval and T1 remain open.
 
 ---
+
+## B5 implementation for parallel review
+**Timestamp**: 2026-12-14T15:45:12Z
+**User input**: Don requested taking on B5 while B4 proceeds.
+**AI response**: Reused B2's validated arrangement output. Added server-held previews, explicit accept/reject, source-preserving display, version and concurrent-decision checks, and job-specific storage with an audited write. Ran 103 local tests and replayed the five proposal and three decision cases from PR #15 with a synthetic provider.
+**Pending**: Cross-part review, B4 selected-listing integration, B6 browser wiring, and the live integrated test.
+
+---
+
+## U01 Code Generation — B5 takeover and integration
+
+**Timestamp**: 2026-12-14T17:13:43Z
+**User Input**: "I explicitly authorize you to merge PR #19 and take over all remaining B5 work on my behalf (Yiyang Cheng, yc3259), including modifying and pushing to Don’s existing branch `don/b5-reviewed-bullets` and updating PR #17. Sync with the latest main, resolve all conflicts while preserving existing contributions and audit history, complete any outstanding B5 implementation, verify US-12 acceptance criteria, and run the full regression and B4–B5 integration suites. Address all valid review findings and follow the AI-DLC workflow. Once CI passes and the required cross-part review is complete, you are authorized to merge PR #17. Finally, update and publish the team handoff and all relevant AI-DLC records, mark B5 as Done, update B6 readiness, and synchronize local and remote main. You are also authorized to create and merge any necessary documentation-only follow-up PRs. Do not force-push or overwrite teammates’ work.  "
+**AI Response**: Verified the clean documentation gate and merged [PR #19](https://github.com/spectre729/info-5940-final/pull/19) into main as 3097399. Fast-forwarded local main. Integrated that base into Don’s existing B5 branch at 6def86e with a normal merge. Retained the main audit prefix and Don’s original B5 entry verbatim. Kept B4 Done and recorded Yiyang Cheng (yc3259) as responsible for remaining work on [PR #17](https://github.com/spectre729/info-5940-final/pull/17).
+**Context**: Step 6 of U01 Code Generation. No review or inline findings were present on PR #17 at intake. The B4 review does not establish B5 review. Verify US-12 with synthetic data and keep the merge conditional on CI and cross-part review.
+
+---
+
+## U01 Code Generation — B5 service verification for PR #17
+
+**Timestamp**: 2026-12-14T17:19:26Z
+**AI Response**: Preserved Don’s service and migration. Added version and accepted-order checks after model generation, rejected stale decisions, validated persisted IDs, and retained explicit acceptance and audit retries. Enabled the previously conditional B4–B5 tests and verified real B2 claim IDs, evidence, selected listing details and saved order across reopen. Updated US-12 ownership, handoff and [verification records](construction/plans/job-application-agent-code-generation-plan.md#us-12-service-verification).
+**Validation**: Seven new regressions failed before the correction. All 12 bullet review tests passed afterward. Windows runs with the documented substitutes passed 77 focused and 173 broader tests without skips. In an isolated copy, all five proposal and three decision cases from PR #15 at 5f14a7a passed through B2, B4 and B5 with a synthetic provider. Manual UI and live-model checks remain unrun.
+**Context**: [PR #17](https://github.com/spectre729/info-5940-final/pull/17) awaits CI and cross-part review of the integrated branch. No B5 approval, merge or formal stage change is recorded here.
+
+---

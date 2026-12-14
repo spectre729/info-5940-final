@@ -13,7 +13,7 @@ Read the [functional design](../job-application-agent/functional-design/business
 - [x] **3. B2 · Yiyang Cheng (yc3259), Dennis reviews ports (US-01–03, US-08).** Create src/app/profile/service.py, src/app/model_gateway/{client,validation}.py, tests/unit/test_profile.py, tests/property/test_confirmed_profile.py and tests/fixtures/profile.json. Import, correct and confirm versioned claims with source references; validate model output and reject unconfirmed IDs.
 - [x] **4. B3 · Dennis (US-10–11).** Implement the delivery service and TLS SMTP transport, with synthetic integration tests. Persist in-app results, capture consent and prevent duplicate attempts on uncertain outcomes. Add the delivery schema migration and support verified upgrades from B2.
 - [x] **5. B4 · Yiyang Cheng (yc3259) and Alyssa Cohen (ac2726) (US-04–10, US-15, US-17).** Create src/app/discovery/{sources,scan,scheduler}.py, src/app/shortlist/{ranking,explanations,decisions}.py, tests/fixtures/listings.json, tests/property/test_freshness.py and tests/integration/test_scan.py. Integrate adapters, pasted inputs, partial results, tie-breaks, startup recovery, deduplication and cited explanations.
-- [ ] **6. B5 · Don Seo implements, Yiyang reviews (US-12).** [PR #17](https://github.com/spectre729/info-5940-final/pull/17) contains src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. See [integration status](#b5-integration-status). Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
+- [ ] **6. B5 · Don Seo’s initial service, Yiyang Cheng (yc3259) completing integration and US-12 verification.** [PR #17](https://github.com/spectre729/info-5940-final/pull/17) contains src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. See [integration status](#b5-integration-status). Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
 - [ ] **7. B6 · Alyssa and Dennis, Yiyang reviews (US-01–18).** Create src/app/main.py, src/app/web/routes.py, src/app/templates/{profile,shortlist,job,settings}.html, src/app/static/app.css and tests/integration/test_browser_journey.py. Wire the authenticated flow, including loading, empty, stale, failed and partial states.
 - [ ] **8. Code review and T1 · all four.** Add tests/property/test_saved_state.py and tests/integration/test_fixture_journey.py. Update README.md with real setup commands. Create aidlc-docs/construction/job-application-agent/code/code-summary.md and aidlc-docs/construction/build-and-test/{build-instructions,unit-test-instructions,build-and-test-summary}.md. Review actual generated code before approval. Run the P4 criteria and record failures, corrections and reruns; clearly separate fixture replay and live evidence.
 
@@ -70,11 +70,28 @@ On December 14, 2026, the team branch was at `ddfc1af`. The initial targeted run
 
 ### B5 integration status
 
-Don Seo took over B5 implementation in [PR #17](https://github.com/spectre729/info-5940-final/pull/17). Yiyang retains US-12 acceptance review. As of the B4 merge, B5 was open at `6def86e` and absent from main.
+Don Seo implemented the initial service at `6def86e`. Yiyang Cheng (yc3259) took over the remaining work on [PR #17](https://github.com/spectre729/info-5940-final/pull/17) and merged main at `3097399` into the same branch without rewriting Don’s history.
 
 - [x] Implement original-bullet previews, explicit accept/reject, version checks, restart persistence and a backup-gated upgrade on Don’s branch. [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49325901895/job/151781503976) passed 103 tests on the pre-B4 base. The isolated run with B4 passed 163, including all three B5-dependent cases.
-- [ ] Reconcile `aidlc-docs/audit.md` and `aidlc-docs/inception/plans/prototype-team-handoff.md` with current main. Preserve both audit additions, B4 completion and Don’s B5 implementation record. These were the only conflicts in a merge simulation against `9c88eda`.
+- [x] Reconcile the audit and handoff in `1ad3b0d`. The full main audit is an unchanged prefix, Don’s B5 entry occurs once, and B4 remains Done.
+- [x] Verify the [B5 service](../../../src/app/bullets/service.py), B4 integration, stale decisions, saved data validation, migration and US-12 service criteria. See [verification](#us-12-service-verification).
 - [ ] Rerun CI on the integrated branch, complete cross-part review and merge B5 through its own PR. B6 connects the browser journey and T1 records acceptance results.
+
+### US-12 service verification
+
+December 14, 2026. The [integrated test](../../../tests/integration/test_scan.py) imports two synthetic resumes through B2, confirms or rejects real draft IDs, selects a B4 listing and reopens SQLite after each decision. Use `test_us12_confirm_select_review_and_reopen` for this path.
+
+| Criterion | Observed service result |
+| --- | --- |
+| US-12.1 | The preview returned the SQL bullet followed by the Python bullet. Both IDs were unique and both original texts and evidence records matched the imported sources. Only eligible bullets and the selected listing reached arrangement generation. |
+| US-12.2 | Separate invented, duplicate, rejected and non-bullet proposals failed validation. After each attempt, reopening showed the same confirmed snapshot and accepted baseline order. |
+| US-12.3 | A preview alone and explicit rejection retained the previous order. Acceptance persisted the new order. Restart invalidated a pending preview and retained accepted data. The profile stayed unchanged. |
+
+**Regression evidence.** Seven newly exercised cases initially failed. The [review tests](../../../tests/integration/test_bullet_review.py) now check for changes during generation, stale rejection, expiry, malformed saved orders, audit retry and backup failure. The [property test](../../../tests/property/test_bullet_arrangement.py) uses seed 3259. The B4–B5 checks now run unconditionally.
+
+In the locked Python 3.12 environment, run `python -m pytest -q tests/integration/test_bullet_review.py tests/integration/test_scan.py tests/property/test_bullet_arrangement.py` and then `python -m pytest -q` on Linux. On Windows, 77 focused and 173 overlapping broader checks passed with the documented storage and Unix substitutes. Six Unix-specific cases require Linux. A separate temporary replay of the [PR #15 fixture](https://github.com/spectre729/info-5940-final/blob/5f14a7a3d3b4c6e83876937b7fe8a0916c815ef1/tests/fixtures/bullet_arrangement.json) passed all five proposal and three decision cases using a synthetic provider. No live model or browser acceptance is claimed. B6 and T1 retain the display and manual checks.
+
+**Upgrade and rollback.** Stop writes. On an existing delivery-ready v2 database, call `BackupManager.upgrade_bullet_schema(store)` before B5. Verification failure leaves the table absent and the version unchanged. Keep the additive B4 tables. To roll back, restore a verified compatible snapshot using deletion reconciliation, restore the matching application and recheck the profile, listing and consent before reopening. Changes since backup may be lost.
 
 ### Selected job for B5
 
@@ -82,7 +99,7 @@ For US-12 and FR-09, bind one `BulletService(store, gateway)` per app. From an a
 
 Show the original bullets and evidence in preview order. Submit only the server-issued preview ID and an explicit Boolean to `service.decide(principal, preview.id, accept=choice)`. Rejections leave prior data intact. Pending previews expire after 15 minutes or restart. Read `service.saved(principal, profile_id, listing.id)` with its captured version.
 
-**Integration evidence, December 14, 2026.** In a temporary copy of `src` and `tests` based on `d258de2`, combined the local B4 changes with [Don’s revision 6def86e](https://github.com/spectre729/info-5940-final/pull/17/commits/6def86efea9e5af91716d4341eb6e89ac8dfbbf4). No B5 edits were needed. With the Windows substitutes above, 52 tests passed across `test_scan.py`, `test_bullet_review.py` and `test_bullet_arrangement.py`. The overlapping broader run passed 148 tests. The three B5-dependent cases exercised preview, rejection, acceptance, restart, stale acceptance and both verified migration orders. Browser and live-model checks remain open. When integrating the branches, reconcile the adjacent handoff edits and retain both audit additions in full.
+**Integration evidence, December 14, 2026.** In a temporary copy of `src` and `tests` based on `d258de2`, combined the local B4 changes with [Don’s revision 6def86e](https://github.com/spectre729/info-5940-final/pull/17/commits/6def86efea9e5af91716d4341eb6e89ac8dfbbf4). No B5 edits were needed. With the Windows substitutes above, 52 tests passed across `test_scan.py`, `test_bullet_review.py` and `test_bullet_arrangement.py`. The overlapping broader run passed 148 tests. The three B5-dependent cases exercised preview, rejection, acceptance, restart, stale acceptance and both verified migration orders. Browser and live-model checks remain open. The subsequent integration preserved both audit entries and reconciled the handoff.
 
 ## B3 implementation evidence and B4 handoff
 

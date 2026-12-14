@@ -9,7 +9,6 @@ import threading
 from contextlib import closing
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
-from importlib.util import find_spec
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import AsyncMock, Mock
@@ -24,6 +23,7 @@ if sys.platform == "win32":
         patches.setitem(sys.modules, "fcntl", ModuleType("fcntl"))
         import app.foundation.audit
 
+from app.bullets.service import BulletService
 from app.contracts.types import AppError, ErrorCode, Principal, PrincipalId, UserStatus
 from app.delivery.service import DeliveryService, DeliveryStatus, ScanStatus
 from app.delivery.smtp import MailOutcome
@@ -34,6 +34,7 @@ from app.foundation.recovery import BackupManager
 from app.foundation.storage import Store, connect
 from app.model_gateway.client import ModelGateway
 from app.model_gateway.validation import Listing, ToolIntent
+from app.profile.service import ProfileService, Review, Source
 from app.shortlist.decisions import Decisions, Observation, merge_observations
 from app.shortlist.explanations import explain, validated_listing
 from app.shortlist.ranking import classify_posting, posting_time, rank_key
@@ -918,10 +919,7 @@ def test_selected_listing_keeps_canonical_id_when_provider_id_appears(trial):
     assert select(trial.user, PID, latest.run_id, key) == Listing(key, ("Python and SQL.",))
 
 
-@pytest.mark.skipif(find_spec("app.bullets") is None, reason="Requires Don's B5 service from PR #17")
 def test_b4_selection_to_b5_review_and_reopen(trial):
-    from app.bullets.service import BulletService
-
     base = synthetic_profile()
     claim = base.claims[0]
     bullet = replace(claim, is_resume_bullet=True, evidence=(replace(
@@ -958,7 +956,6 @@ def test_b4_selection_to_b5_review_and_reopen(trial):
     assert reopened.saved(trial.user, PID, key) == accepted.order
 
 
-@pytest.mark.skipif(find_spec("app.bullets") is None, reason="Requires Don's B5 schema from PR #17")
 @pytest.mark.parametrize("first", ["discovery", "bullets"])
 def test_b4_and_b5_verified_upgrades_in_either_order(trial, first):
     with connect(trial.store.database) as db:
@@ -975,3 +972,77 @@ def test_b4_and_b5_verified_upgrades_in_either_order(trial, first):
         assert db.execute("SELECT COUNT(*) FROM bullet_arrangements").fetchone() == (0,)
     assert len(list(manager.ledger.volume.root.glob("*/manifest.json"))) == 2
     assert trial.run().shortlist
+
+
+def test_us12_confirm_select_review_and_reopen(foundation, principal):
+    """Exercise real B2 IDs, original evidence, B4 selection and B5 decisions."""
+    store, ledger, audit, _ = foundation
+    dashboard, query = "Built a Python dashboard.", "Wrote weekly SQL queries."
+    education, rejected = "Education: Information Science", "Maintained a student website."
+    sources = (Source("text", f"- {dashboard}\n{education}".encode()),
+               Source("text", f"- {query}\n- {rejected}".encode()))
+    provider = Mock(generate=AsyncMock())
+    gateway = ModelGateway(provider)
+    profiles = ProfileService(store, gateway)
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": i, "excerpt": text, "fact_key": None}
+        for i, text in ((0, dashboard), (0, education), (1, query), (1, rejected))
+    ]}).encode()
+    draft = asyncio.run(profiles.propose_profile(principal, PID, sources))
+    original = {c.text: c for c in draft.claims}
+    ids = {text: c.id for text, c in original.items()}
+    reviews = tuple(Review(c.id, "reject" if c.text == rejected else "accept") for c in draft.claims)
+    confirmed = profiles.confirm_profile(principal, draft.id, reviews, expected_version=None,
+                                         operation_id="confirm-us12")
+    provider.generate.return_value = json.dumps({
+        "matches": [{"claim_id": ids[dashboard], "detail": 0, "shared_term": "Python"}],
+        "gaps": [], "unknowns": [],
+    }).encode()
+    scans = ScanCoordinator(store, DeliveryService(store, Mock()), gateway, clock=lambda: NOW)
+    job = ingest_pasted("Python and SQL reporting", now=NOW)
+
+    async def select():
+        run = scans.request_scan(principal, PID, inputs=(job,))
+        report = await scans.wait(principal, PID, run.run_id)
+        return scans.selected_listing(principal, PID, run.run_id, report.shortlist[0].listing_id)
+
+    listing = asyncio.run(select())
+    service = BulletService(store, gateway)
+
+    def request(order):
+        provider.generate.return_value = json.dumps({"claim_ids": order}).encode()
+        return asyncio.run(service.propose(principal, PID, listing))
+
+    def reopen(expected):
+        reopened = Store(store.volume, audit, ledger)
+        assert reopened.confirmed_profile(principal, PID) == confirmed
+        fresh = BulletService(reopened, gateway)
+        assert fresh.saved(principal, PID, listing.id) == expected
+        return fresh
+
+    baseline = request([ids[dashboard]])
+    reopen(None)
+    service.decide(principal, baseline.id, accept=True)
+    for bad in (["invented"], [ids[query], ids[query]], [ids[rejected]], [ids[education]]):
+        with pytest.raises(AppError, match="validation"):
+            request(bad)
+        reopen(baseline.order)
+
+    order = [ids[query], ids[dashboard]]
+    preview = request(order)
+    sent = json.loads(provider.generate.call_args.args[1])
+    assert sent["claims"] == {ids[query]: query, ids[dashboard]: dashboard}
+    assert sent["details"] == [job.text]
+    assert preview.order.claim_ids == tuple(order) and preview.order.version == confirmed.id
+    assert [c.text for c in preview.bullets] == [query, dashboard]
+    for bullet in preview.bullets:
+        assert bullet.evidence == original[bullet.text].evidence
+        assert bullet.evidence[0].excerpt == bullet.text
+    restarted = reopen(baseline.order)
+    with pytest.raises(AppError, match="not_found"):
+        restarted.decide(principal, preview.id, accept=True)
+    service.decide(principal, preview.id, accept=False)
+    reopen(baseline.order)
+    accepted = request(order)
+    service.decide(principal, accepted.id, accept=True)
+    reopen(accepted.order)
