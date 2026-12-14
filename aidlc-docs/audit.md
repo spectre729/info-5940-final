@@ -1200,3 +1200,12 @@ any Git submission.
 **Context**: Step 6 of U01 Code Generation. No review or inline findings were present on PR #17 at intake. The B4 review does not establish B5 review. Verify US-12 with synthetic data and keep the merge conditional on CI and cross-part review.
 
 ---
+
+## U01 Code Generation — B5 service verification for PR #17
+
+**Timestamp**: 2026-12-14T17:19:26Z
+**AI Response**: Preserved Don’s service and migration. Added version and accepted-order checks after model generation, rejected stale decisions, validated persisted IDs, and retained explicit acceptance and audit retries. Enabled the previously conditional B4–B5 tests and verified real B2 claim IDs, evidence, selected listing details and saved order across reopen. Updated US-12 ownership, handoff and [verification records](construction/plans/job-application-agent-code-generation-plan.md#us-12-service-verification).
+**Validation**: Seven new regressions failed before the correction. All 12 bullet review tests passed afterward. Windows runs with the documented substitutes passed 77 focused and 173 broader tests without skips. In an isolated copy, all five proposal and three decision cases from PR #15 at 5f14a7a passed through B2, B4 and B5 with a synthetic provider. Manual UI and live-model checks remain unrun.
+**Context**: [PR #17](https://github.com/spectre729/info-5940-final/pull/17) awaits CI and cross-part review of the integrated branch. No B5 approval, merge or formal stage change is recorded here.
+
+---

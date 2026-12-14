@@ -1,11 +1,17 @@
-from hypothesis import given, strategies as st
+from hypothesis import example, given, seed, settings, strategies as st
 import pytest
 
 from app.contracts.types import AppError, ConfirmedClaim, Evidence, ProfileVersion
 from app.model_gateway.validation import Listing, Order
 
 
+@seed(3259)
+@settings(max_examples=100, print_blob=True)
 @given(st.lists(st.sampled_from(["sql", "python", "education", "unknown"]), max_size=8))
+@example(["python", "sql"])
+@example(["sql", "sql"])
+@example(["education"])
+@example(["unknown"])
 def test_only_unique_original_bullets_resolve_in_requested_order(ids):
     claims = tuple(
         ConfirmedClaim(key, key, (Evidence(key, "text:1:resume", key),), is_resume_bullet=original)
