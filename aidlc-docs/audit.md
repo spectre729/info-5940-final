@@ -1037,3 +1037,149 @@ any Git submission.
 **Context**: P4 and B2 are Done. B3 is Ready for Dennis. U01 Code Generation remains open. This documentation-only handoff does not authorize a formal stage transition.
 
 ---
+
+## U01 Code Generation — B3 delivery interface
+**Timestamp**: 2026-12-14T14:04:00Z
+**User Input**: "B2 should be complete. I think we can move to B3"
+**AI Response**: Confirmed the recorded B2 handoff and implemented step 4. Added persisted scan results, audited recipient and consent settings, delivery reservations, a TLS SMTP adapter, and a verified backup path for upgrading existing schema-v1 databases. The clean locked suite passed 95 tests on Apple Silicon. Delivery tests use synthetic data and no external SMTP relay.
+**Context**: B3 is implemented locally. Cross-part review and live SMTP verification remain pending. B4 implementation has not started.
+
+---
+
+## B3 optional SMTP preflight
+**Timestamp**: 2026-12-14T14:27:19Z
+**User Input**: "seems like SMTP is a blocker. why don't we work on that now"
+**AI Response**: Found no configured live relay. Added an SMTP preflight using the same TLS transport and the approved credential boundary. Verified a certificate-validated TLS 1.3 connection, greeting, and synthetic authentication against a temporary loopback relay without sending email. All 96 tests passed. Recorded the local setup details and remaining live check.
+**Context**: Live email awaits the team’s relay configuration and any separately authorized test delivery. In-app delivery stays available.
+
+---
+
+## B3 Gmail SMTP selection
+**Timestamp**: 2026-12-14T14:33:22Z
+**User Input**: "we can consider OAuth for a future follow up. For now, let's do with gamil SMTP with password"
+**AI Response**: Recorded Gmail SMTP with a Google app password as the prototype setup and OAuth as a possible follow-up. Verified Gmail’s certificate and greeting on the implicit-TLS endpoint over TLS 1.3. No project SMTP Keychain credential or Gmail address setting was present. Updated the example and handoff. No authentication or email was attempted.
+**Context**: Live Gmail authentication awaits account setup. The approved SMTP requirement remains in effect.
+
+---
+
+## B3 Gmail authentication readiness check
+**Timestamp**: 2026-12-14T14:44:49Z
+**User Input**: "smpt should be set up now. can you verify"
+**AI Response**: Verified Gmail relay settings and matching sender and username without displaying the address. The project Keychain service and account lookup returned item not found, so authentication was not attempted and no email was sent. The populated example is Git-tracked and its actual values are not recorded here.
+**Context**: B3 SMTP authentication awaits the generic Keychain entry.
+
+---
+
+## B3 Gmail Keychain label check
+**Timestamp**: 2026-12-14T14:48:34Z
+**User Input**: "ok it should work now"
+**AI Response**: Found a generic password by the project service name alone. Its account did not match either smtp-password or the configured Gmail username. No credential value was read, no login was attempted, and no email was sent.
+**Context**: The collector’s SMTP credential lookup requires the generic Keychain item with the exact project service and account labels.
+
+---
+
+## B3 Gmail corrected credential check
+**Timestamp**: 2026-12-14T14:53:51Z
+**User Input**: "oops, made a typo. check if it works now"
+**AI Response**: Found the corrected Keychain item and obtained password access after allowing additional time. Gmail’s certificate and greeting passed over TLS 1.3, but the server disconnected during login without an authentication result. The private format check rejected the saved value before retry. No credential value was recorded and no email was sent.
+**Context**: Live SMTP authentication remains pending a valid Google app password in the existing Keychain item.
+
+---
+
+## B3 optional live SMTP deferred
+**Timestamp**: 2026-12-14T15:00:24Z
+**User Input**: "ok, see if it works now. if it doesn't and the fix isn't quick, we can push this to a future task."
+**AI Response**: The bounded retry read the Keychain item but rejected its format before login. A quick grouping-space check could not obtain a usable Keychain credential. Deferred live Gmail authentication and delivery to a follow-up, preserving the passed TLS and synthetic SMTP evidence. No email was sent.
+**Context**: Optional live SMTP is deferred at Dennis’s direction. In-app delivery and cross-part review remain on the main implementation path.
+
+---
+
+## B3 CodeRabbit follow-up on PR 16
+**Timestamp**: 2026-12-14T15:22:23Z
+**User Input**: "ok, so I pushed B3, and Coderabbit left some comments that we should fix"
+**AI Response**: Verified both unresolved CodeRabbit findings against PR 16 head f8e40a4 and reproduced the consent rollback plus two encoding failure cases. Restore now disables backed-up email consent before publication and requires a fresh opt-in. The SMTP adapter now reports pre-submission encoding failures as failed without discarding in-app results. Added tests for Unicode, legacy restore, and renewed consent. All 99 tests passed locally.
+**Context**: B3 review fixes are in the local working tree. GitHub review threads and CI have not been updated by this work.
+
+---
+
+## U01 Code Generation — B4 ownership and handoff verification
+
+**Timestamp**: 2026-12-14T15:34:38Z
+**User Input**: "Please sync the local repository with the latest `origin/main`, preserve existing work, and create a new personal branch for B4. I (Yiyang Cheng, yc3259) am taking over Dennis’s B4 responsibilities. Update all relevant ownership and handoff records accordingly, while keeping Alyssa’s responsibilities unchanged. Verify the B3 handoff and proceed with B4 implementation, strictly following the approved U01 plan and AI-DLC workflow. Complete all required tests and documentation, then stop for my review before committing, pushing, or opening a PR.  "
+**AI Response**: Resumed U01 at step 5. With a clean checkout, fast-forwarded main from c76b94d to d258de2 (PR #16) and created yiyang/b4-discovery-shortlist. Verify the B3 interface using synthetic tests, update current assignments, and implement Yiyang’s B4 scope with the existing confirmed-profile, model and delivery boundaries.
+**Context**: Yiyang Cheng (yc3259) takes over Dennis’s B4 responsibilities. Alyssa retains fit explanations and evidence review. Live email remains deferred. No teammate approval, stage advance or Git submission is inferred.
+
+---
+
+## U01 Code Generation — B4 service implementation and local review handoff
+
+**Timestamp**: 2026-12-14T15:52:56Z
+**AI Response**: Verified the merged B3 interface at d258de2 ([PR #16](https://github.com/spectre729/info-5940-final/pull/16), 99 passing Linux tests and dependency check on the B3 revision). All 13 B3 delivery tests passed separately with Windows substitutes. Updated the current B4 assignment and linked the [step 5 evidence](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff). Implemented configured searches, paste and fixture ingestion, scheduling and restart recovery, freshness and identity rules, saved decisions, and integration with B2 validation and B3 delivery. Added a verified-backup upgrade from v2, atomic publication, redacted failure events and synthetic regression tests.
+**Validation**: The initial Windows tests hit Unix import, file sync and sandbox hard-link limits. Used scoped substitutes and real temporary hard links for restore. Corrected a missing test import found during the Windows rerun. The final focused run passed 109 tests including 38 scan tests and three freshness and identity properties. An overlapping Windows regression run passed 134 tests. Four existing modules still fail native collection without fcntl. Six Unix-specific access and collector tests and Linux CI on this revision remain unverified. The lock check passed. The dependency audit reported no known vulnerabilities among audited packages and skipped the unpublished local project. No live API, model or mail calls were tested.
+**Context**: Continuation of Yiyang’s recorded B4 request. Main and origin/main still point to d258de2. Changes remain local on yiyang/b4-discovery-shortlist for Yiyang’s review. Alyssa retains fit explanations and evidence review. B3 cross-part human review and live Gmail checks remain unrecorded. No formal approval, T1 result, Git submission or stage change.
+
+---
+
+## U01 Code Generation — B4 compatibility follow-up for PR #17
+
+**Timestamp**: 2026-12-14T15:53:22Z
+**User Input**: "Don has already implemented B5 in PR #17. Review its interface and integration requirements, ensure B4 produces compatible validated Listing objects with stable IDs, and include B4–B5 integration tests where feasible. Do not modify Don’s B5 implementation without coordination."
+**AI Response**: Inspect Don’s open [PR #17](https://github.com/spectre729/info-5940-final/pull/17) at 6def86e and test the B4 producer against that interface in isolation. Keep changes on the B4 side.
+**Context**: This is an integration check within U01 step 5. No B5 edits, merge, remote submission or stage approval authorized.
+
+---
+
+## U01 Code Generation — B4 and B5 interface verification
+
+**Timestamp**: 2026-12-14T15:57:20Z
+**AI Response**: Added ScanCoordinator.selected_listing to resolve the authenticated profile, run and stored listing ID. B4 uses the canonical ID and the same validated B2 Listing details for explanations and bullet proposals. Unknown or unrelated IDs, unauthorized access and outdated profile versions are rejected. Changed the unsubmitted B4 migration to discovery_v1.sql so it leaves core v3 to PR #17. Added tests and documented the [selected job contract](construction/plans/job-application-agent-code-generation-plan.md#selected-job-for-b5).
+**Validation**: At B3 base d258de2 the focused run passed 111 and the overlapping regression run passed 136. Both skipped three cases requiring B5. In isolated temporary source and test copies with [PR #17](https://github.com/spectre729/info-5940-final/pull/17) at 6def86efea9e5af91716d4341eb6e89ac8dfbbf4, 47 focused and 143 overlapping regression tests passed, including all three cross-service cases. The same Windows and synthetic-provider limitations apply. Both upgrade orders worked. An offline comparison found overlapping handoff and audit edits to reconcile when both branches land.
+**Context**: Don’s implementation remains unchanged. PR #17 is open. No shared-stage advancement, human approval, commit, push or PR creation. B4 awaits Yiyang’s review.
+
+---
+
+## U01 Code Generation — B4 pre-submission fixes
+
+**Timestamp**: 2026-12-14T16:03:11Z
+**User Input**: "Fix two independently reproduced B4 issues before submission. First, prevent queued fit evaluations from exhausting their model timeout before execution by bounding concurrency appropriately. Second, isolate malformed listing records so valid listings from the same source remain available with accurate partial-result reporting. Add regression tests for both cases, rerun the existing B4 and B4–B5 integration suites, and update the AI-DLC evidence. Once all applicable tests pass, commit, push, and open a PR against main for review. Preserve Don’s B5 implementation and do not merge yet."
+**AI Response**: Reproduce both issues using synthetic regressions, correct the queue and listing-validation behavior, and rerun the B4 and isolated B4–B5 checks against Don’s PR #17 at 6def86e. Submit the validated B4 branch for review only after the applicable tests pass.
+**Context**: U01 step 5. Yiyang authorizes the commit, push and review PR against main. No merge, B5 edit or formal stage advance.
+
+---
+
+## U01 Code Generation — B4 regression evidence and submission authorization
+
+**Timestamp**: 2026-12-14T16:06:06Z
+**AI Response**: Reproduced both reported issues in five failing synthetic cases before changing the implementation. Limited B4 to two fit workers, moved the gateway deadline inside the shared capacity guard, isolated Adzuna and USAJOBS validation by row and retained valid rows with rejected counts. Partial batches preserve the prior complete cache and success time. An entirely invalid response can fall back to labeled stale data. A valid empty response remains successful.
+**Validation**: All five regressions passed after the fixes. On Windows with the documented substitutes, the focused B4 run passed 116 tests and the overlapping broader run passed 141. Each skipped the three B5-dependent cases. In temporary combined copies against Don’s unmodified PR #17 at 6def86e, 52 focused and 148 overlapping broader tests passed with no skips. See [step 5 evidence](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff). Linux CI, live providers, browser integration, Alyssa’s evidence review and T1 are separate from these results.
+**Context**: Prepare the validated changes on yiyang/b4-discovery-shortlist for the authorized commit, push and review PR against main. Leave the PR open. No merge or change to formal U01 status.
+
+---
+
+## U01 Code Generation — PR #18 review intake
+
+**Timestamp**: 2026-12-14T16:36:37Z
+**User Input**: "Review all 10 unresolved CodeRabbit findings (6 Major and 4 Minor) on PR #18. Verify and fix every valid issue, add regression tests, preserve B2, B3 and B5 compatibility, and rerun the full applicable test suites, including combined B4–B5 integration tests. Follow AI-DLC, update the relevant records, commit and push fixes to the existing PR #18 branch. Request another CodeRabbit review and monitor CI. Report any remaining issues or findings you disagree with. Do not merge yet."
+**AI Response**: Read all ten open inline threads on [PR #18](https://github.com/spectre729/info-5940-final/pull/18) at ddfc1af. Verify the six Major and four Minor findings with synthetic cases. Check B2 deadlines, B3 delivery replay and Don’s unmodified B5 at 6def86e before publishing fixes to the same branch.
+**Context**: U01 step 5 continues. The original Linux job passed 147 tests with three B5-dependent skips and reported no known package vulnerabilities. Yiyang authorized a follow-up commit, push and CodeRabbit review request. No merge or stage approval.
+
+---
+
+## U01 Code Generation — PR #18 fixes and regression results
+
+**Timestamp**: 2026-12-14T16:42:03Z
+**AI Response**: Verified all ten CodeRabbit findings against ddfc1af. The [review record](construction/plans/job-application-agent-code-generation-plan.md#pr-18-review-fixes) links each thread to the change and checks. Fixed incompatible joins, stranded rows, delivery shutdown, publication-time age, international payload sizing and legacy replay, restart timing, extraction queue deadlines, fallback ownership and technical-token boundaries. Strengthened the failed-upgrade assertion. Preserved B3’s local retention of unencodable results instead of rejecting those results at publication. Kept the byte cap and retained full links in the B4 report when the digest needs to omit them.
+**Validation**: Before correction, 12 targeted cases failed and three passed. The long-link extension also failed before compact digest handling. After the fixes the focused and broader B4 runs passed 131 and 156 tests with three B5-dependent skips each. Temporary combinations of B4 and unmodified B5 at 6def86e passed 67 and 163 respectively, using common base d258de2 and the documented Windows substitutes. Runs overlap. No live providers, mail or T1 acceptance checks were exercised.
+**Context**: Publish the fixes to the existing PR #18 branch and request CodeRabbit review. The Linux job and reviewer decisions are tracked on GitHub. The PR remains open and U01 remains in Code Generation.
+
+---
+
+## U01 Code Generation — B4 merge and B5 handoff status
+
+**Timestamp**: 2026-12-14T16:58:06Z
+**User Input**: "Alyssa has completed the B4 cross-part review. Verify and resolve the remaining CodeRabbit threads with supporting evidence, confirm all required CI checks pass, and merge PR #18 into main. Sync the local repository with the latest main, immediately update the team handoff and relevant AI-DLC records to mark B4 as Done and reflect B5’s actual progress, and publish these documentation updates to GitHub. Preserve other team members’ work and confirm the final merge and synchronization status."
+**AI Response**: Yiyang confirmed Alyssa Cohen completed the B4 cross-part review. No separate GitHub approval from Alyssa was visible. Verified six previously resolved threads, reran eight targeted tests on 8e4ccd9 and posted evidence for [shutdown](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916757701), [international results](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758088), [extraction timeout](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758489) and [fallback aliases](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758816). All eight tests passed on Windows with the documented substitutes. Verified all ten threads resolved. [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49338354365/job/151826336154) passed 162 tests with three B5-dependent skips and found no known dependency vulnerabilities. The separate CodeRabbit check was skipped. GitHub showed a clean merge gate.
+**Outcome**: [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged into main at 2026-12-14T16:56:36Z as [9c88eda](https://github.com/spectre729/info-5940-final/commit/9c88edaf9b927f0277143a5df90937a8776d1f57). Fast-forwarded local main and prepared the documentation update from that merge. B4 is Done. Don’s [PR #17](https://github.com/spectre729/info-5940-final/pull/17) remains open at 6def86e. Its earlier Linux job passed 103 tests. A merge simulation against 9c88eda found conflicts only in the audit and team handoff. Preserve both histories during reconciliation. No changes were made to Don’s branch.
+**Context**: U01 Code Generation continues under Don’s coordination. B5 integration, B6, formal code approval and T1 remain open.
+
+---

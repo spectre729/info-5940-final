@@ -12,5 +12,14 @@ max_transient_retries = 1
 interval_hours = 12
 keep_daily_copies = 7
 
+# Optional Gmail SMTP preflight. Copy the example outside the checkout,
+# uncomment this section, and put the Gmail app password in Keychain.
+
+[smtp]
+host = "smtp.gmail.com"
+port = 465
+sender = "dchen4761@gmail.com"
+username = "dchen4761@gmail.com"
+
 # Provision encrypted primary and independent recovery storage, a trusted local
 # certificate, and a protected audit socket before serving private requests.

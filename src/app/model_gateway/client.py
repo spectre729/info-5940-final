@@ -19,6 +19,7 @@ from app.model_gateway.validation import (
 )
 
 TIMEOUT = 45
+MAX_CONCURRENT_REQUESTS = 2
 TRANSIENT = {408, 429, 500, 502, 503, 504}
 logger = logging.getLogger(__name__)
 
@@ -106,7 +107,7 @@ class ModelGateway:
 
     def __init__(self, provider: Provider):
         self._provider = provider
-        self._slots = asyncio.Semaphore(2)
+        self._slots = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
 
     async def _request[T: Output](self, schema: type[T], task: str, payload: dict) -> T:
         data = json.dumps(payload, ensure_ascii=False)
@@ -119,8 +120,14 @@ class ModelGateway:
         )
         operation = OperationId(uuid4().hex)
         try:
-            async with asyncio.timeout(TIMEOUT), self._slots:
-                raw = await self._provider.generate(instruction, data)
+            if schema is Fit:
+                # B4 fits get their full execution budget after waiting for capacity.
+                async with self._slots, asyncio.timeout(TIMEOUT):
+                    raw = await self._provider.generate(instruction, data)
+            else:
+                # Profile extraction, planning and bullet proposals retain a total deadline.
+                async with asyncio.timeout(TIMEOUT), self._slots:
+                    raw = await self._provider.generate(instruction, data)
             return parse(schema, raw)
         except (TimeoutError, httpx.TimeoutException):
             code = ErrorCode.TIMEOUT

@@ -84,19 +84,18 @@ Choose this part to keep the written product consistent and to explain it at the
 - Keep the README, the vision, and the requirements consistent when the team changes a decision.
 - Check each Construction unit against the user stories and acceptance criteria.
 - Yiyang Cheng (yc3259) leads B2, the confirmed profile and model gateway, including import, review decisions, versioned claims and model-output validation. Dennis Chen reviews the gateway and storage interfaces.
+- Yiyang Cheng (yc3259) leads [B4 discovery and shortlist services](aidlc-docs/construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff), including source adapters, replay data, scheduling, freshness, eligibility checks, deduplication and saved statuses. Alyssa retains fit explanations and evidence review.
 - Write the demo script for the path from profile setup to a reviewed shortlist.
 - Outline and help record the team presentation, including why an LLM fits, what the product does, and what was left out.
 - If the team later adds them, write the stories for networking, recruiter or hiring-manager discovery, and interview or assessment tracking.
 
 ### Part 3 — Technical environment and local backend
 
-Choose this part to own the stack, model setup, job retrieval, storage, scheduling, and delivery.
+This part owns the stack, model setup, storage and delivery. Yiyang took over Dennis’s B4 work under Part 2.
 
 - Keep the technical environment document current after the team agrees on the provider, model, language, frameworks, local commands, prohibited libraries, and security basics.
-- Implement the source adapters and the saved demo dataset used when a live source is unavailable.
-- Implement persistence, the duplicate key, and saved statuses such as new, saved, hidden, applied, and rejected.
-- Implement deterministic handling of freshness, eligibility, and unknown fields around the model output.
-- Implement the scheduler, in-app delivery, and optional email delivery.
+- Maintain shared persistence, including the revision-checked listing decision store.
+- Implement in-app delivery and optional email delivery.
 - Add unit and integration tests. Use fixtures when a live call would spend money or depend on the network.
 - Write the local setup so any teammate can run the demo on a laptop.
 - Add further source adapters, or read-only mail and calendar ingestion, only after the team moves that work into scope.
