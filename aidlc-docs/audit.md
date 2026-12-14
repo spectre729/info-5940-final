@@ -1219,3 +1219,11 @@ any Git submission.
 **Context**: Updated the handoff, state and U01 code plan for B5 Done and B6 Ready. Don Seo's original service and Yiyang's integration remain in history. B6 has not started. US-12 verification covers the service only. Browser checks, T1 acceptance and formal U01 approval remain open.
 
 ---
+
+## U01 Code Generation — B6 backend and delivery integration
+**Timestamp**: 2026-12-14T18:37:35Z
+**User Input**: "ok, let's work on the backend and delivery services"
+**AI Response**: Wired B1–B5 into a loopback HTTPS app with session cookies, same-origin and CSRF checks, bounded requests and redacted errors. Added profile, scan, shortlist, bullet review and delivery endpoints. Verified default-off consent, mock SMTP, fixture isolation, restart and deletion through HTTP. The first full run exposed a receipt equality regression. Corrected it and verified all 184 tests in a fresh locked install. Replaced the account address in the tracked config example with placeholders.
+**Context**: Dennis’s B6 backend work is ready for screen integration. Cross-part review, integrated browser acceptance, real laptop safeguards, and T1 remain open. Live Gmail remains deferred.
+
+---

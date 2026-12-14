@@ -86,6 +86,10 @@ class DeliveryService:
         self._transport = transport
         self._email_lock = Lock()
 
+    @property
+    def relay_configured(self) -> bool:
+        return self._transport is not None
+
     def save_result(
         self, principal: Principal, result: ScanResult, *,
         on_insert: Callable[[sqlite3.Connection, VersionId], None] | None = None,

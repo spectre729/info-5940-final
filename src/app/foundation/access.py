@@ -34,18 +34,25 @@ class LocalSessions:
         self._clock = clock
         self._lock = Lock()
         self._bootstrap: tuple[bytes, float] | None = None
+        self._bootstrap_failures = 0
         self._session: tuple[bytes, bytes, float] | None = None
 
     def issue_bootstrap(self) -> str:
         token = secrets.token_urlsafe(32)
         with self._lock:
             self._bootstrap = (_digest(token), self._clock() + 120)
+            self._bootstrap_failures = 0
         return token
 
     def exchange(self, bootstrap: str) -> SessionTokens:
         with self._lock:
             pending = self._bootstrap
-            if pending is None or self._clock() >= pending[1] or not _matches(bootstrap, pending[0]):
+            if pending is None or self._clock() >= pending[1]:
+                raise AppError(ErrorCode.UNAUTHORIZED)
+            if not _matches(bootstrap, pending[0]):
+                self._bootstrap_failures += 1
+                if self._bootstrap_failures >= 5:
+                    self._bootstrap = None
                 raise AppError(ErrorCode.UNAUTHORIZED)
             self._bootstrap = None
             tokens = SessionTokens(secrets.token_urlsafe(32), secrets.token_urlsafe(32))

@@ -4,7 +4,7 @@ import asyncio
 import logging
 import sqlite3
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
@@ -75,6 +75,7 @@ class Receipt:
     run_id: ScanId
     profile_version: VersionId
     state: str
+    joined: bool = field(default=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -134,7 +135,7 @@ class ScanCoordinator:
                 if worker is not None and not worker.done():
                     if inputs or not live or version != current:
                         raise AppError(ErrorCode.CONFLICT)
-                    return Receipt(ScanId(active_id), current, state)
+                    return Receipt(ScanId(active_id), current, state, joined=True)
                 # The single app coordinator lost its worker, e.g. storage was
                 # unavailable during cleanup. Retire and replace the row atomically.
                 self._record(principal, ScanId(active_id), "interrupted")
