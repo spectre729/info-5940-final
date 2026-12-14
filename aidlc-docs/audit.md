@@ -1101,3 +1101,9 @@ any Git submission.
 **Context**: B3 review fixes are in the local working tree. GitHub review threads and CI have not been updated by this work.
 
 ---
+
+## B5 implementation for parallel review
+**Timestamp**: 2026-12-14T15:45:12Z
+**User input**: Don requested taking on B5 while B4 proceeds.
+**AI response**: Reused B2's validated arrangement output. Added server-held previews, explicit accept/reject, source-preserving display, version and concurrent-decision checks, and job-specific storage with an audited write. Ran 103 local tests and replayed the five proposal and three decision cases from PR #15 with a synthetic provider.
+**Pending**: Cross-part review, B4 selected-listing integration, B6 browser wiring, and the live integrated test.

@@ -16,6 +16,7 @@ from app.contracts.types import AppError, ErrorCode, OperationId
 
 AUDITED_ACTIONS = frozenset((
     "confirm_profile", "delete_profile", "set_listing_status", "configure_delivery", "send_delivery",
+    "accept_arrangement",
 ))
 
 

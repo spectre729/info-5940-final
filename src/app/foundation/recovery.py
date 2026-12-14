@@ -132,6 +132,10 @@ class BackupManager:
 
         store.upgrade_delivery_schema(ensure_verified_backup)
 
+    def upgrade_bullet_schema(self, store: Store) -> None:
+        """Verify a recovery copy before enabling B5 on an existing B3 store."""
+        store.upgrade_bullet_schema(lambda: self.verify(self.backup(store).id))
+
     def backup(self, store: Store, *, now: datetime | None = None) -> BackupManifest:
         volume = self.ledger.volume
         _require_independent(store.volume, volume)
