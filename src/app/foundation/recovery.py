@@ -125,6 +125,10 @@ class BackupManager:
         self._key = integrity_key
         self.ledger = ledger
 
+    def upgrade_discovery_schema(self, store: Store) -> None:
+        """Verify the pre-discovery snapshot before adding the B4 tables."""
+        store.upgrade_discovery_schema(lambda: self.verify(self.backup(store).id))
+
     def upgrade_delivery_schema(self, store: Store) -> None:
         """Back up an existing v1 store before enabling its delivery tables."""
         def ensure_verified_backup() -> None:

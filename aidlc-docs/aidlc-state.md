@@ -4,11 +4,11 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Code Generation. P4 and B2 are Done. [B3 is implemented locally and awaits cross-part review.](construction/plans/job-application-agent-code-generation-plan.md#b3-implementation-evidence-and-b4-handoff)
+- Current stage: U01 Code Generation. P4, B2 and B4 are Done. [B3 merged. Its delivery interface is verified for B4. Human review remains unrecorded.](construction/plans/job-application-agent-code-generation-plan.md#b3-implementation-evidence-and-b4-handoff)
 - Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State
-- Existing application code: B1 foundation, B2 profile service and model gateway, and B3 delivery service and SMTP transport.
+- Existing application code: B1 foundation, B2 profile service and model gateway, B3 delivery service and SMTP transport, and B4 discovery and shortlist services on main.
 - Proposed build system/language: Python 3.12 with uv; FastAPI local application per completed technical environment, input baseline accepted in Question 10.
 - Reverse Engineering needed: No.
 - Workspace root: /Users/dchen/Code/info-5940-final
@@ -42,7 +42,11 @@
 All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction explicitly supplied in chat. Requirements-level coverage recorded in requirements-extension-compliance.md. No runtime compliance claimed. All Inception stage approvals recorded; future Construction retains its separate design/code/test gates.
 
 ## Next Step
-Review the [B3 delivery handoff](construction/plans/job-application-agent-code-generation-plan.md#b3-implementation-evidence-and-b4-handoff) for B4. Don coordinates the remaining U01 work. P4 preparation merged in [PR #10](https://github.com/spectre729/info-5940-final/pull/10). All 49 criteria await T1. B2 merged in [PR #13](https://github.com/spectre729/info-5940-final/pull/13) with [review fixes and CI evidence](construction/plans/job-application-agent-code-generation-plan.md#b2-follow-up-on-pr-13). The [fixture decision](construction/plans/b1-handoff-questions.md) accepts the [second-laptop evidence](construction/plans/job-application-agent-code-generation-plan.md#b1-implementation-evidence) for this interface only. Verify operating-system safeguards during local integration.
+B4 is Done. [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged as `9c88eda` after Alyssa’s cross-part review, as confirmed by Yiyang. The [B4 handoff](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff) records CI and resolution of all ten review threads.
+
+B5 is in progress. Don Seo implemented the service in [PR #17](https://github.com/spectre729/info-5940-final/pull/17). The [next steps](construction/plans/job-application-agent-code-generation-plan.md#b5-integration-status) are to reconcile the audit and handoff, rerun checks and complete review. Yiyang reviews US-12 acceptance. B6 and T1 remain pending.
+
+**Prior handoffs.** See the [B3 delivery handoff](construction/plans/job-application-agent-code-generation-plan.md#b3-implementation-evidence-and-b4-handoff). Don coordinates the remaining U01 work. P4 preparation merged in [PR #10](https://github.com/spectre729/info-5940-final/pull/10). All 49 criteria await T1. B2 merged in [PR #13](https://github.com/spectre729/info-5940-final/pull/13) with [review fixes and CI evidence](construction/plans/job-application-agent-code-generation-plan.md#b2-follow-up-on-pr-13). The [fixture decision](construction/plans/b1-handoff-questions.md) accepts the [second-laptop evidence](construction/plans/job-application-agent-code-generation-plan.md#b1-implementation-evidence) for this interface only. Verify operating-system safeguards during local integration.
 
 ## Input Document Templates
 - inputs/vision.md: whole-team review recorded on 2026-11-24. Approval reference in audit.md: Requirements Analysis - vision team review recorded, 2026-11-24T21:18:06Z. Confirmed name AI Job Application Agent, OpenAI gpt-6.1-terra, Adzuna, USAJOBS, pasted LinkedIn jobs, four-hour refresh, and user-reviewed bullet arrangement. README was not edited.

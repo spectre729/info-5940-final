@@ -15,6 +15,7 @@ from typing import Iterator, Protocol
 from app.contracts.types import AppError, ErrorCode, OperationId
 
 AUDITED_ACTIONS = frozenset((
+    "scan_failed", "scan_partial", "scan_interrupted",
     "confirm_profile", "delete_profile", "set_listing_status", "configure_delivery", "send_delivery",
     "accept_arrangement",
 ))
@@ -29,10 +30,15 @@ class AuditEvent:
     version: str
     before_version: str | None = None
     after_version: str | None = None
+    level: str | None = None
 
     def encode(self) -> bytes:
         """Serialize redacted identifiers, preserving the original wire format on replay."""
         fields = asdict(self)
+        if self.level is None:
+            del fields["level"]
+        elif self.level not in ("warning", "error"):
+            raise AppError(ErrorCode.VALIDATION)
         version_fields = ("before_version", "after_version")
         if self.before_version is None and self.after_version is None:
             for name in version_fields:

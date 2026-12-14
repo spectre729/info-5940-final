@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from threading import Lock
@@ -42,6 +43,9 @@ class DeliveryItem:
     stale: bool = False
 
 
+MAX_RESULT_BYTES = 262_144
+
+
 @dataclass(frozen=True, slots=True)
 class ScanResult:
     run_id: ScanId
@@ -49,6 +53,14 @@ class ScanResult:
     profile_version: VersionId
     status: ScanStatus
     items: tuple[DeliveryItem, ...]
+
+    def encoded_items(self) -> bytes:
+        # Escape isolated surrogates so B3 can retain an unencodable result
+        # locally and reject it before SMTP. Count valid text as UTF-8.
+        payload = [asdict(item) for item in self.items]
+        return json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode(
+            "utf-8", errors="backslashreplace",
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -74,22 +86,34 @@ class DeliveryService:
         self._transport = transport
         self._email_lock = Lock()
 
-    def save_result(self, principal: Principal, result: ScanResult) -> None:
-        """Idempotently persist an immutable in-app result keyed by the scan run."""
+    def save_result(
+        self, principal: Principal, result: ScanResult, *,
+        on_insert: Callable[[sqlite3.Connection, VersionId], None] | None = None,
+    ) -> None:
+        """Publish a new result and its optional local scan records atomically."""
         _validate_result(result)
-        items = json.dumps([asdict(item) for item in result.items], separators=(",", ":"))
-        if len(items.encode()) > 262_144:
+        encoded = result.encoded_items()
+        if len(encoded) > MAX_RESULT_BYTES:
             raise AppError(ErrorCode.VALIDATION)
-        record = (result.profile_id, result.profile_version, result.status, items)
-        with self._store.profile_transaction(principal, result.profile_id) as (db, _):
+        record = (result.profile_id, result.profile_version, result.status, encoded.decode("utf-8"))
+        with self._store.profile_transaction(principal, result.profile_id) as (db, current_version):
             existing = db.execute(
                 "SELECT profile_id, profile_version, status, items FROM scan_results WHERE run_id = ?",
                 (result.run_id,),
             ).fetchone()
             if existing is None:
                 db.execute("INSERT INTO scan_results VALUES (?, ?, ?, ?, ?)", (result.run_id, *record))
-            elif existing != record:
+                if on_insert is not None:
+                    on_insert(db, current_version)
+            elif existing[:3] != record[:3]:
                 raise AppError(ErrorCode.CONFLICT)
+            else:
+                try:
+                    stored = json.loads(existing[3])
+                except (ValueError, TypeError, RecursionError):
+                    raise AppError(ErrorCode.UNAVAILABLE) from None
+                if stored != [asdict(item) for item in result.items]:
+                    raise AppError(ErrorCode.CONFLICT)
 
     def in_app_result(self, principal: Principal, profile_id: ProfileId, run_id: ScanId) -> ScanResult:
         with self._store.profile_transaction(principal, profile_id) as (db, _):

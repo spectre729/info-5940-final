@@ -1102,8 +1102,101 @@ any Git submission.
 
 ---
 
+## U01 Code Generation — B4 ownership and handoff verification
+
+**Timestamp**: 2026-12-14T15:34:38Z
+**User Input**: "Please sync the local repository with the latest `origin/main`, preserve existing work, and create a new personal branch for B4. I (Yiyang Cheng, yc3259) am taking over Dennis’s B4 responsibilities. Update all relevant ownership and handoff records accordingly, while keeping Alyssa’s responsibilities unchanged. Verify the B3 handoff and proceed with B4 implementation, strictly following the approved U01 plan and AI-DLC workflow. Complete all required tests and documentation, then stop for my review before committing, pushing, or opening a PR.  "
+**AI Response**: Resumed U01 at step 5. With a clean checkout, fast-forwarded main from c76b94d to d258de2 (PR #16) and created yiyang/b4-discovery-shortlist. Verify the B3 interface using synthetic tests, update current assignments, and implement Yiyang’s B4 scope with the existing confirmed-profile, model and delivery boundaries.
+**Context**: Yiyang Cheng (yc3259) takes over Dennis’s B4 responsibilities. Alyssa retains fit explanations and evidence review. Live email remains deferred. No teammate approval, stage advance or Git submission is inferred.
+
+---
+
+## U01 Code Generation — B4 service implementation and local review handoff
+
+**Timestamp**: 2026-12-14T15:52:56Z
+**AI Response**: Verified the merged B3 interface at d258de2 ([PR #16](https://github.com/spectre729/info-5940-final/pull/16), 99 passing Linux tests and dependency check on the B3 revision). All 13 B3 delivery tests passed separately with Windows substitutes. Updated the current B4 assignment and linked the [step 5 evidence](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff). Implemented configured searches, paste and fixture ingestion, scheduling and restart recovery, freshness and identity rules, saved decisions, and integration with B2 validation and B3 delivery. Added a verified-backup upgrade from v2, atomic publication, redacted failure events and synthetic regression tests.
+**Validation**: The initial Windows tests hit Unix import, file sync and sandbox hard-link limits. Used scoped substitutes and real temporary hard links for restore. Corrected a missing test import found during the Windows rerun. The final focused run passed 109 tests including 38 scan tests and three freshness and identity properties. An overlapping Windows regression run passed 134 tests. Four existing modules still fail native collection without fcntl. Six Unix-specific access and collector tests and Linux CI on this revision remain unverified. The lock check passed. The dependency audit reported no known vulnerabilities among audited packages and skipped the unpublished local project. No live API, model or mail calls were tested.
+**Context**: Continuation of Yiyang’s recorded B4 request. Main and origin/main still point to d258de2. Changes remain local on yiyang/b4-discovery-shortlist for Yiyang’s review. Alyssa retains fit explanations and evidence review. B3 cross-part human review and live Gmail checks remain unrecorded. No formal approval, T1 result, Git submission or stage change.
+
+---
+
+## U01 Code Generation — B4 compatibility follow-up for PR #17
+
+**Timestamp**: 2026-12-14T15:53:22Z
+**User Input**: "Don has already implemented B5 in PR #17. Review its interface and integration requirements, ensure B4 produces compatible validated Listing objects with stable IDs, and include B4–B5 integration tests where feasible. Do not modify Don’s B5 implementation without coordination."
+**AI Response**: Inspect Don’s open [PR #17](https://github.com/spectre729/info-5940-final/pull/17) at 6def86e and test the B4 producer against that interface in isolation. Keep changes on the B4 side.
+**Context**: This is an integration check within U01 step 5. No B5 edits, merge, remote submission or stage approval authorized.
+
+---
+
+## U01 Code Generation — B4 and B5 interface verification
+
+**Timestamp**: 2026-12-14T15:57:20Z
+**AI Response**: Added ScanCoordinator.selected_listing to resolve the authenticated profile, run and stored listing ID. B4 uses the canonical ID and the same validated B2 Listing details for explanations and bullet proposals. Unknown or unrelated IDs, unauthorized access and outdated profile versions are rejected. Changed the unsubmitted B4 migration to discovery_v1.sql so it leaves core v3 to PR #17. Added tests and documented the [selected job contract](construction/plans/job-application-agent-code-generation-plan.md#selected-job-for-b5).
+**Validation**: At B3 base d258de2 the focused run passed 111 and the overlapping regression run passed 136. Both skipped three cases requiring B5. In isolated temporary source and test copies with [PR #17](https://github.com/spectre729/info-5940-final/pull/17) at 6def86efea9e5af91716d4341eb6e89ac8dfbbf4, 47 focused and 143 overlapping regression tests passed, including all three cross-service cases. The same Windows and synthetic-provider limitations apply. Both upgrade orders worked. An offline comparison found overlapping handoff and audit edits to reconcile when both branches land.
+**Context**: Don’s implementation remains unchanged. PR #17 is open. No shared-stage advancement, human approval, commit, push or PR creation. B4 awaits Yiyang’s review.
+
+---
+
+## U01 Code Generation — B4 pre-submission fixes
+
+**Timestamp**: 2026-12-14T16:03:11Z
+**User Input**: "Fix two independently reproduced B4 issues before submission. First, prevent queued fit evaluations from exhausting their model timeout before execution by bounding concurrency appropriately. Second, isolate malformed listing records so valid listings from the same source remain available with accurate partial-result reporting. Add regression tests for both cases, rerun the existing B4 and B4–B5 integration suites, and update the AI-DLC evidence. Once all applicable tests pass, commit, push, and open a PR against main for review. Preserve Don’s B5 implementation and do not merge yet."
+**AI Response**: Reproduce both issues using synthetic regressions, correct the queue and listing-validation behavior, and rerun the B4 and isolated B4–B5 checks against Don’s PR #17 at 6def86e. Submit the validated B4 branch for review only after the applicable tests pass.
+**Context**: U01 step 5. Yiyang authorizes the commit, push and review PR against main. No merge, B5 edit or formal stage advance.
+
+---
+
+## U01 Code Generation — B4 regression evidence and submission authorization
+
+**Timestamp**: 2026-12-14T16:06:06Z
+**AI Response**: Reproduced both reported issues in five failing synthetic cases before changing the implementation. Limited B4 to two fit workers, moved the gateway deadline inside the shared capacity guard, isolated Adzuna and USAJOBS validation by row and retained valid rows with rejected counts. Partial batches preserve the prior complete cache and success time. An entirely invalid response can fall back to labeled stale data. A valid empty response remains successful.
+**Validation**: All five regressions passed after the fixes. On Windows with the documented substitutes, the focused B4 run passed 116 tests and the overlapping broader run passed 141. Each skipped the three B5-dependent cases. In temporary combined copies against Don’s unmodified PR #17 at 6def86e, 52 focused and 148 overlapping broader tests passed with no skips. See [step 5 evidence](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff). Linux CI, live providers, browser integration, Alyssa’s evidence review and T1 are separate from these results.
+**Context**: Prepare the validated changes on yiyang/b4-discovery-shortlist for the authorized commit, push and review PR against main. Leave the PR open. No merge or change to formal U01 status.
+
+---
+
+## U01 Code Generation — PR #18 review intake
+
+**Timestamp**: 2026-12-14T16:36:37Z
+**User Input**: "Review all 10 unresolved CodeRabbit findings (6 Major and 4 Minor) on PR #18. Verify and fix every valid issue, add regression tests, preserve B2, B3 and B5 compatibility, and rerun the full applicable test suites, including combined B4–B5 integration tests. Follow AI-DLC, update the relevant records, commit and push fixes to the existing PR #18 branch. Request another CodeRabbit review and monitor CI. Report any remaining issues or findings you disagree with. Do not merge yet."
+**AI Response**: Read all ten open inline threads on [PR #18](https://github.com/spectre729/info-5940-final/pull/18) at ddfc1af. Verify the six Major and four Minor findings with synthetic cases. Check B2 deadlines, B3 delivery replay and Don’s unmodified B5 at 6def86e before publishing fixes to the same branch.
+**Context**: U01 step 5 continues. The original Linux job passed 147 tests with three B5-dependent skips and reported no known package vulnerabilities. Yiyang authorized a follow-up commit, push and CodeRabbit review request. No merge or stage approval.
+
+---
+
+## U01 Code Generation — PR #18 fixes and regression results
+
+**Timestamp**: 2026-12-14T16:42:03Z
+**AI Response**: Verified all ten CodeRabbit findings against ddfc1af. The [review record](construction/plans/job-application-agent-code-generation-plan.md#pr-18-review-fixes) links each thread to the change and checks. Fixed incompatible joins, stranded rows, delivery shutdown, publication-time age, international payload sizing and legacy replay, restart timing, extraction queue deadlines, fallback ownership and technical-token boundaries. Strengthened the failed-upgrade assertion. Preserved B3’s local retention of unencodable results instead of rejecting those results at publication. Kept the byte cap and retained full links in the B4 report when the digest needs to omit them.
+**Validation**: Before correction, 12 targeted cases failed and three passed. The long-link extension also failed before compact digest handling. After the fixes the focused and broader B4 runs passed 131 and 156 tests with three B5-dependent skips each. Temporary combinations of B4 and unmodified B5 at 6def86e passed 67 and 163 respectively, using common base d258de2 and the documented Windows substitutes. Runs overlap. No live providers, mail or T1 acceptance checks were exercised.
+**Context**: Publish the fixes to the existing PR #18 branch and request CodeRabbit review. The Linux job and reviewer decisions are tracked on GitHub. The PR remains open and U01 remains in Code Generation.
+
+---
+
+## U01 Code Generation — B4 merge and B5 handoff status
+
+**Timestamp**: 2026-12-14T16:58:06Z
+**User Input**: "Alyssa has completed the B4 cross-part review. Verify and resolve the remaining CodeRabbit threads with supporting evidence, confirm all required CI checks pass, and merge PR #18 into main. Sync the local repository with the latest main, immediately update the team handoff and relevant AI-DLC records to mark B4 as Done and reflect B5’s actual progress, and publish these documentation updates to GitHub. Preserve other team members’ work and confirm the final merge and synchronization status."
+**AI Response**: Yiyang confirmed Alyssa Cohen completed the B4 cross-part review. No separate GitHub approval from Alyssa was visible. Verified six previously resolved threads, reran eight targeted tests on 8e4ccd9 and posted evidence for [shutdown](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916757701), [international results](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758088), [extraction timeout](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758489) and [fallback aliases](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916758816). All eight tests passed on Windows with the documented substitutes. Verified all ten threads resolved. [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49338354365/job/151826336154) passed 162 tests with three B5-dependent skips and found no known dependency vulnerabilities. The separate CodeRabbit check was skipped. GitHub showed a clean merge gate.
+**Outcome**: [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged into main at 2026-12-14T16:56:36Z as [9c88eda](https://github.com/spectre729/info-5940-final/commit/9c88edaf9b927f0277143a5df90937a8776d1f57). Fast-forwarded local main and prepared the documentation update from that merge. B4 is Done. Don’s [PR #17](https://github.com/spectre729/info-5940-final/pull/17) remains open at 6def86e. Its earlier Linux job passed 103 tests. A merge simulation against 9c88eda found conflicts only in the audit and team handoff. Preserve both histories during reconciliation. No changes were made to Don’s branch.
+**Context**: U01 Code Generation continues under Don’s coordination. B5 integration, B6, formal code approval and T1 remain open.
+
+---
+
 ## B5 implementation for parallel review
 **Timestamp**: 2026-12-14T15:45:12Z
 **User input**: Don requested taking on B5 while B4 proceeds.
 **AI response**: Reused B2's validated arrangement output. Added server-held previews, explicit accept/reject, source-preserving display, version and concurrent-decision checks, and job-specific storage with an audited write. Ran 103 local tests and replayed the five proposal and three decision cases from PR #15 with a synthetic provider.
 **Pending**: Cross-part review, B4 selected-listing integration, B6 browser wiring, and the live integrated test.
+
+---
+
+## U01 Code Generation — B5 takeover and integration
+
+**Timestamp**: 2026-12-14T17:13:43Z
+**User Input**: "I explicitly authorize you to merge PR #19 and take over all remaining B5 work on my behalf (Yiyang Cheng, yc3259), including modifying and pushing to Don’s existing branch `don/b5-reviewed-bullets` and updating PR #17. Sync with the latest main, resolve all conflicts while preserving existing contributions and audit history, complete any outstanding B5 implementation, verify US-12 acceptance criteria, and run the full regression and B4–B5 integration suites. Address all valid review findings and follow the AI-DLC workflow. Once CI passes and the required cross-part review is complete, you are authorized to merge PR #17. Finally, update and publish the team handoff and all relevant AI-DLC records, mark B5 as Done, update B6 readiness, and synchronize local and remote main. You are also authorized to create and merge any necessary documentation-only follow-up PRs. Do not force-push or overwrite teammates’ work.  "
+**AI Response**: Verified the clean documentation gate and merged [PR #19](https://github.com/spectre729/info-5940-final/pull/19) into main as 3097399. Fast-forwarded local main. Integrated that base into Don’s existing B5 branch at 6def86e with a normal merge. Retained the main audit prefix and Don’s original B5 entry verbatim. Kept B4 Done and recorded Yiyang Cheng (yc3259) as responsible for remaining work on [PR #17](https://github.com/spectre729/info-5940-final/pull/17).
+**Context**: Step 6 of U01 Code Generation. No review or inline findings were present on PR #17 at intake. The B4 review does not establish B5 review. Verify US-12 with synthetic data and keep the merge conditional on CI and cross-part review.
+
+---

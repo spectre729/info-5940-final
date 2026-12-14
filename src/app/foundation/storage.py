@@ -89,8 +89,32 @@ class Store:
                         (migrations / "003_bullets.sql").read_text(), "COMMIT;",
                     ))
                 )
+                # Fresh database only. Existing stores use the backup-gated upgrade below.
+                self._install_discovery(db)
             if db.execute("PRAGMA user_version").fetchone()[0] not in SUPPORTED_SNAPSHOT_VERSIONS:
                 raise AppError(ErrorCode.UNAVAILABLE)
+
+    @staticmethod
+    def _install_discovery(db: sqlite3.Connection) -> None:
+        migration = Path(__file__).with_name("migrations") / "discovery_v1.sql"
+        db.executescript("\n".join(("BEGIN IMMEDIATE;", migration.read_text(), "COMMIT;")))
+
+    def upgrade_discovery_schema(self, ensure_verified_backup: Callable[[], None]) -> None:
+        """Verify a backup before adding discovery to a delivery-ready store."""
+        with self._lock, self._connect() as db:
+            (version,) = db.execute("PRAGMA user_version").fetchone()
+            if version < 2 or version not in SUPPORTED_SNAPSHOT_VERSIONS:
+                raise AppError(ErrorCode.UNAVAILABLE)
+            tables = db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name IN ('discovery_runs','discovery_keys','discovery_cache')"
+            ).fetchall()
+            if len(tables) == 3:
+                return
+            if tables:
+                raise AppError(ErrorCode.UNAVAILABLE)
+            ensure_verified_backup()
+            self._install_discovery(db)
 
     def upgrade_delivery_schema(self, ensure_verified_backup: Callable[[], None]) -> None:
         """Upgrade a v1 database only after its recovery service verifies a backup."""
