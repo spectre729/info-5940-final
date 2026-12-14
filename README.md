@@ -83,6 +83,7 @@ Choose this part to keep the written product consistent and to explain it at the
 
 - Keep the README, the vision, and the requirements consistent when the team changes a decision.
 - Check each Construction unit against the user stories and acceptance criteria.
+- Yiyang Cheng (yc3259) leads B2, the confirmed profile and model gateway, including import, review decisions, versioned claims and model-output validation. Dennis Chen reviews the gateway and storage interfaces.
 - Write the demo script for the path from profile setup to a reviewed shortlist.
 - Outline and help record the team presentation, including why an LLM fits, what the product does, and what was left out.
 - If the team later adds them, write the stories for networking, recruiter or hiring-manager discovery, and interview or assessment tracking.
@@ -102,12 +103,12 @@ Choose this part to own the stack, model setup, job retrieval, storage, scheduli
 
 ### Part 4 — Profile, matching quality, and evaluation
 
-Choose this part to own the candidate profile, the explanations, the review screens, and the evaluation.
+This part covers profile requirements, matching quality, review screens and evaluation. Yiyang owns the B2 implementation under Part 2.
 
 - Keep the profile fields specific: education, skills, projects, experience, preferences, and the source of each claim.
 - Specify which extracted claims the user confirms before they are used, and how several resumes become one reviewed profile.
 - With Part 2, record whether recombining existing resume bullets for a selected job is inside the user-reviewed product. Automated resume rewriting stays outside the MVP unless the whole team changes that decision.
-- Implement resume and pasted-text extraction, with validation of the structured model output.
+- Supply synthetic profile examples and expected outcomes for B2 integration and evaluation.
 - Implement the profile review and correction screen.
 - Implement fit explanations that cite listing evidence and profile claims, and that surface gaps and unknowns.
 - Implement the shortlist review screen, including its empty and error states.

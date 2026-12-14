@@ -4,6 +4,8 @@ Status: Generated under approved U01/five-module plan; approved in chat; see aud
 
 ## Story ownership
 
+**Construction handoff.** Yiyang Cheng (yc3259) leads B2 for US-01 through US-03 and the M02 gateway contribution to US-08. M03 retains primary responsibility for US-08. See the [U01 plan](../../construction/plans/job-application-agent-code-generation-plan.md) for implementation assignments.
+
 | Story | Title | Unit | Primary module | Supporting modules |
 |---|---|---|---|---|
 | US-01 | Import my background | U01 | M02 | M05,M01 |

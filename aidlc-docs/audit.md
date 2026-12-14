@@ -937,3 +937,75 @@ any Git submission.
 **Context**: B1 follow-up. Production checkpoint placement and recovery still need clean-laptop verification.
 
 ---
+
+## U01 Code Generation · B2 takeover and B1 interface check
+
+**Timestamp**: 2026-12-14T04:20:04Z
+**User Input**: "Safely sync my local repository with the latest origin/main while preserving existing work, then create a dedicated branch named yiyang/b2-profile-gateway. I am taking over B2 from Alyssa. Update all relevant B2 ownership records to Yiyang Cheng (yc3259), preserving historical records and other team assignments. Complete the pending B1 second-laptop handoff verification, then proceed with B2 — Confirmed Profile and Model Gateway according to the approved U01 code generation plan. Strictly follow AI-DLC, maintain the audit and progress records, implement the required functionality and tests, and involve me at applicable decision points. Do not commit, push, or create a PR without my approval."
+**AI Response**: Resumed the approved G1 sequence. Fast-forwarded main from bec2010 to 942a953 and created yiyang/b2-profile-gateway. The prior work on yiyang-cheng remains at 66e9952. Yiyang Cheng (yc3259) assumes step 3 from Alyssa Cohen (ac2726). Dennis reviews the ports. The locked Windows setup succeeded. Native B1 integration collection stopped on fcntl. A temporary two-process check using the existing synthetic profile and the real SQLite Store retained the profile, evidence and saved decision with OS test doubles. The source of the requested Alyssa fixture is unverified.
+**Decision prompt**: Which source-linked claim should count for the B1 interface handoff? A) Use the checked-in B1 synthetic claim with the documented Windows test boundary. B) Supply the agreed Alyssa fixture or its location. C) Other (describe the handoff requirement).
+**Context**: The code generation plan specifies a source-linked example from Alyssa before B2. The team handoff, current assignments and decision request are recorded locally. No team approval inferred.
+
+---
+
+## U01 Code Generation — B1 evidence follow-up
+
+**Timestamp**: 2026-12-14T04:23:47Z
+**AI Response**: Both contract tests passed without substitutions. The four foundation restart tests passed in a separate process with temporary Windows substitutes for Unix operations and synthetic storage boundaries. The full native suite remains blocked at collection. Checked local documentation links, historical audit prefix and diff whitespace. No application or test source was changed.
+**Context**: Question 1 remains unanswered. The restart result establishes persistence for the checked-in example only. The B1 handoff and U01 step 3 remain open pending the fixture decision. No submission was made.
+
+---
+
+## U01 Code Generation — B1 fixture decision and step 3 start
+
+**Timestamp**: 2026-12-14T04:36:42Z
+**User Input**: "Done. Q1: A. I accept the existing synthetic claim and documented Windows verification results for proceeding with B2. Preserve the verification limitations in the audit and proceed with B2 implementation and testing according to the approved AI-DLC plan. Do not commit or push without my approval."
+**AI Response**: Q1 A is explicit and consistent with the request. The answer field was empty on disk, so the chat answer is transcribed there. Yiyang accepts the checked-in example for this interface handoff. Attribution to Alyssa remains unverified. Native Windows collection stops at fcntl. The two-process SQLite check and four restart tests used test doubles for platform boundaries, with two native contract tests passing separately. No OS safeguards, recovery drill or live integration are inferred.
+**Context**: Proceed with approved step 3 (US-01–03, US-08), preserving Dennis’s interface review and Don’s coordination. No Git submission authorized.
+
+---
+
+## U01 Code Generation — Step 3 implementation and local verification
+
+**Timestamp**: 2026-12-14T04:45:46Z
+**AI Response**: Created the six planned B2 source, fixture and test files on yiyang/b2-profile-gateway. Marked step 3 and its US-01–03 and US-08 service contributions implemented in the shared plan. Updated the handoff and state. Implemented source-linked drafts, explicit decisions, expected-version confirmation via ProfileStore, confirmed-only model inputs, validation of citations, tool intents and bullet IDs, and an explicitly injected Gemini trial adapter. No provider was selected for the team. The rule for identifying conflicting claims relies on shared single-valued fact keys. Text overlap checks do not establish semantic fit.
+**Verification**: Windows 11, CPython 3.12.15. The final targeted run of python -m pytest -q tests/unit tests/property --hypothesis-show-statistics passed 42 tests, including two B1 contract tests. Seed 3259 produced 35 passing edit histories and 12 passing audit-retry examples. A temporary two-process B2 check on actual SQLite retained the corrected profile and original evidence and excluded rejected SQL text from the explanation request. The check used the previously documented Windows substitutes and a synthetic model. Native full pytest collection still fails in test_access, test_foundation_restart and test_restore because fcntl is unavailable. No live model or private data was used. Source parsing, fixture JSON, local document links, plan sequence, prior audit prefix, empty staging area and git diff whitespace checks passed.
+**Context**: Dennis’s interface review, a full run on a supported Unix host, provider confirmation, live synthetic evaluation and later integrated acceptance remain open. No B3 work, deployment, T1 result or formal U01 stage approval. No commit, push or PR.
+
+---
+
+## U01 Code Generation — B2 joint review and conditional submission
+
+**Timestamp**: 2026-12-14T04:54:10Z
+**User Input**: "Dennis Chen and I jointly reviewed B2 and identified three reproducible issues. (1) Preserve fact_key or equivalent conflict metadata across persistence and profile edits to prevent contradictory claims, such as graduation years 2026 and 2027, from being confirmed together. (2) Restrict resume arrangements to eligible, confirmed original resume bullets and reject ordinary claims such as graduation dates. (3) Fix shared-term validation so C++ and C# cannot incorrectly match through the shared letter “C”. Add regression tests for all three issues, verify B1 compatibility, and rerun all relevant tests. Follow AI-DLC and accurately document our joint review and fixes. I authorize you to commit, push, create a PR targeting main, and merge it once all required tests, CI checks, and repository review requirements are satisfied. No additional approval from me is needed. Do not bypass branch protections or fabricate approvals. Verify the merge and report the PR link and final status."
+**AI Response**: Resumed step 3 on yiyang/b2-profile-gateway. Reproduce the three reported defects, fix the profile and gateway boundaries, verify B1 compatibility and submit for cross-part review. Check the PR revision, required reviews and CI before any merge.
+**Context**: Yiyang Cheng reports joint review with Dennis Chen. This records findings on the earlier local implementation. No reviewer approval of the fixes or formal stage approval is inferred.
+
+---
+
+## U01 Code Generation — B2 review corrections and pre-submission verification
+
+**Timestamp**: 2026-12-14T04:57:15Z
+**AI Response**: Reproduced all three findings before changes (seven failing cases and four passing controls). Preserved normalized fact keys and original-bullet eligibility in confirmed claims, B1 JSON and subsequent edits. Omitted default fields when encoding to preserve B1 audit fingerprints. Restricted arrangement inputs and returned IDs to unchanged, source-verified resume bullets. Kept plus and hash within technical tokens for evidence checks.
+**Verification**: All 13 focused regressions passed. The expanded unit and property run passed 55 tests, including the two B1 contract tests, legacy JSON and pending receipt replay. Seed 3259 generated 35 passing profile histories and 12 passing retry cases. The separate B1 restart subset passed four tests alongside the same two contract tests. The two-process profile and explanation smoke check also passed. Both used previously documented Windows substitutes. Full pytest on Windows stopped at collection in the B1 access, restart and restore modules due to fcntl. No live provider call, T1 acceptance or platform assurance is claimed.
+**Context**: Preparing the authorized B2 branch for a PR to main. Repository review and Unix CI results must be verified on GitHub before merge. No formal U01 approval or advance to B3.
+
+---
+
+## U01 Code Generation — PR 13 review follow-up
+
+**Timestamp**: 2026-12-14T05:15:21Z
+**User Input**: "CodeRabbit has completed its review of PR #13 and identified three actionable issues. Verify and fix all three, including quadratic whitespace matching, incomplete multiline resume bullet extraction, and normalized fact_key length validation. Add regression tests, follow AI-DLC requirements, and push the fixes to the existing PR. Address the review comments, wait for CI and CodeRabbit to complete again, and report any remaining issues before merging."
+**AI Response**: Verified the three inline findings against 6094791 on PR 13. Plan to reproduce each finding, correct import preprocessing, rerun focused and compatibility tests, push to the same head and verify CI and review status.
+**Context**: The earlier Linux CI run on 6094791 passed 73 tests and the dependency audit. CodeRabbit reported three actionable issues in a COMMENTED review. Dennis's cross-part PR review is still requested. This remains U01 step 3.
+
+---
+
+## U01 Code Generation — PR 13 import regressions
+
+**Timestamp**: 2026-12-14T05:17:16Z
+**AI Response**: Reproduced all three CodeRabbit findings on 6094791. Six regression cases failed and seven controls passed before the fixes. Replaced overlapping regex matching with direct marker checks and grouped indented continuation lines before eligibility checks. Verbatim line endings and spacing are preserved. Normalized fact keys now pass the same 100-character bound as B1 before draft retention.
+**Verification**: All 13 focused cases and the 68-test unit and property run passed on Windows. The old 58,000-space input took about 11.3 CPU seconds in the regression test. The replacement passed the one-second CPU ceiling. The separate four B1 restart tests with two contract tests and the two-process smoke check passed under the previously documented Windows substitutions.
+**Context**: Submit the revision to the existing PR for Linux CI, CodeRabbit and cross-part review. No new approval, merge or U01 stage transition recorded.
+
+---

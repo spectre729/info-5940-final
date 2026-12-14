@@ -113,7 +113,7 @@ class Store:
         self, principal: Principal, profile: ProfileVersion, *,
         expected_version: VersionId | None, operation_id: OperationId,
     ) -> ProfileVersion:
-        data = json.dumps(asdict(profile), separators=(",", ":"), sort_keys=True)
+        data = _encode_profile(profile)
         _validate_profile(profile, data)
         event = AuditEvent(
             operation_id, principal.id, "confirm_profile", profile.profile_id, profile.id,
@@ -264,12 +264,28 @@ class Store:
             source.backup(target, pages=64)
 
 
+def _encode_profile(profile: ProfileVersion) -> str:
+    # B1 fingerprints the exact JSON for pending operations. Keep legacy bytes
+    # when a claim has no B2 metadata, including during receipt reconciliation.
+    snapshot = asdict(profile)
+    for claim in snapshot["claims"]:
+        if claim["fact_key"] is None:
+            del claim["fact_key"]
+        if claim["is_resume_bullet"] is False:
+            del claim["is_resume_bullet"]
+    return json.dumps(snapshot, separators=(",", ":"), sort_keys=True)
+
+
 def _validate_profile(profile: ProfileVersion, data: str) -> None:
     claim_ids = {claim.id for claim in profile.claims}
     if (
         len(data.encode()) > 1_048_576
         or len(claim_ids) != len(profile.claims)
         or any(not claim.id or not claim.text.strip() or not claim.evidence for claim in profile.claims)
+        or any(type(c.is_resume_bullet) is not bool for c in profile.claims)
+        or any(c.fact_key is not None and (
+            not isinstance(c.fact_key, str) or not c.fact_key.strip() or len(c.fact_key) > 100
+        ) for c in profile.claims)
         or any(not e.id or not e.source_ref.strip() or not e.excerpt.strip() for c in profile.claims for e in c.evidence)
     ):
         raise AppError(ErrorCode.VALIDATION)
@@ -281,6 +297,8 @@ def _decode_profile(data: str) -> ProfileVersion:
         ConfirmedClaim(
             ClaimId(claim["id"]), claim["text"],
             tuple(Evidence(EvidenceId(e["id"]), e["source_ref"], e["excerpt"]) for e in claim["evidence"]),
+            fact_key=claim.get("fact_key"),
+            is_resume_bullet=claim.get("is_resume_bullet", False),
         )
         for claim in profile["claims"]
     )

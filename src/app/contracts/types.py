@@ -54,6 +54,8 @@ class ConfirmedClaim:
     id: ClaimId
     text: str
     evidence: tuple[Evidence, ...]
+    fact_key: str | None = None
+    is_resume_bullet: bool = False
 
 
 @dataclass(frozen=True, slots=True)
