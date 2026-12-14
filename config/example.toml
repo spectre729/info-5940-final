@@ -1,0 +1,16 @@
+[server]
+host = "127.0.0.1"
+port = 8443
+workers = 1
+
+[dependencies]
+source_timeout_seconds = 15
+model_timeout_seconds = 45
+max_transient_retries = 1
+
+[backup]
+interval_hours = 12
+keep_daily_copies = 7
+
+# Provision encrypted primary and independent recovery storage, a trusted local
+# certificate, and a protected audit socket before serving private requests.
