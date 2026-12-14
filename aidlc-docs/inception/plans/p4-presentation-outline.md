@@ -1,6 +1,6 @@
 # Presentation outline · AI Job Application Agent
 
-**Recording part 1 · 6:00 target · Yiyang Cheng (yc3259) · Checkpoint 3 review draft**
+**Recording part 1 · 6:00 target · Yiyang Cheng (yc3259) · Checkpoint 3 · [Approved for rehearsal in Q7](p4-product-review-questions.md#question-7)**
 
 Record one video on a team laptop. Give the presentation first, then begin the separately timed [product demo](p4-demo-script.md). The six segments below cover the product and its LLM integration, the comparison with the original vision, and the team’s experience with AI-DLC. [Final project brief, Step 6](../../../project-final-description.pdf)
 

@@ -1,6 +1,6 @@
 # P4 acceptance checklist
 
-**Yiyang Cheng (yc3259) · Checkpoint 1 · Awaiting individual document approval**
+**Yiyang Cheng (yc3259) · Checkpoint 1 · [Approved for team review in Q5](p4-product-review-questions.md#question-5)**
 
 At G1, use this checklist to check code-plan coverage. At T1, use each criterion ID to record what happened on the integrated build. All 49 criteria start as **Not run**. Both approved personas apply throughout: P-01, the student seeking internships, and P-02, the recent graduate seeking entry-level roles. Use P-02 for the recording and retain P-01 in the fixture coverage. [Personas](../user-stories/personas.md) · [Approved stories and requirement coverage](../user-stories/stories.md)
 
