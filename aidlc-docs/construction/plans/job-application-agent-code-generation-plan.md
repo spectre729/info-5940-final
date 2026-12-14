@@ -12,8 +12,8 @@ Read the [functional design](../job-application-agent/functional-design/business
 - [x] **2. B1 · Dennis — foundation (US-09, US-13–17).** Create src/app/foundation/{access,storage,audit,recovery}.py, src/app/foundation/migrations/001_initial.sql and tests/integration/{test_foundation_restart,test_restore,test_access}.py. Own encrypted storage, revision checks, user decisions, protected audit, backup manifest and deletion state. Verify clean failure on missing keys and denied private access. See the B1 handoff below for local evidence and pending deployment checks.
 - [x] **3. B2 · Yiyang Cheng (yc3259), Dennis reviews ports (US-01–03, US-08).** Create src/app/profile/service.py, src/app/model_gateway/{client,validation}.py, tests/unit/test_profile.py, tests/property/test_confirmed_profile.py and tests/fixtures/profile.json. Import, correct and confirm versioned claims with source references; validate model output and reject unconfirmed IDs.
 - [x] **4. B3 · Dennis (US-10–11).** Implement the delivery service and TLS SMTP transport, with synthetic integration tests. Persist in-app results, capture consent and prevent duplicate attempts on uncertain outcomes. Add the delivery schema migration and support verified upgrades from B2.
-- [ ] **5. B4 · Yiyang Cheng (yc3259) and Alyssa Cohen (ac2726) (US-04–10, US-15, US-17).** Create src/app/discovery/{sources,scan,scheduler}.py, src/app/shortlist/{ranking,explanations,decisions}.py, tests/fixtures/listings.json, tests/property/test_freshness.py and tests/integration/test_scan.py. Integrate adapters, pasted inputs, partial results, tie-breaks, startup recovery, deduplication and cited explanations.
-- [ ] **6. B5 · Alyssa, Yiyang reviews (US-12).** Create src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
+- [x] **5. B4 · Yiyang Cheng (yc3259) and Alyssa Cohen (ac2726) (US-04–10, US-15, US-17).** Create src/app/discovery/{sources,scan,scheduler}.py, src/app/shortlist/{ranking,explanations,decisions}.py, tests/fixtures/listings.json, tests/property/test_freshness.py and tests/integration/test_scan.py. Integrate adapters, pasted inputs, partial results, tie-breaks, startup recovery, deduplication and cited explanations.
+- [ ] **6. B5 · Don Seo implements, Yiyang reviews (US-12).** [PR #17](https://github.com/spectre729/info-5940-final/pull/17) contains src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. See [integration status](#b5-integration-status). Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
 - [ ] **7. B6 · Alyssa and Dennis, Yiyang reviews (US-01–18).** Create src/app/main.py, src/app/web/routes.py, src/app/templates/{profile,shortlist,job,settings}.html, src/app/static/app.css and tests/integration/test_browser_journey.py. Wire the authenticated flow, including loading, empty, stale, failed and partial states.
 - [ ] **8. Code review and T1 · all four.** Add tests/property/test_saved_state.py and tests/integration/test_fixture_journey.py. Update README.md with real setup commands. Create aidlc-docs/construction/job-application-agent/code/code-summary.md and aidlc-docs/construction/build-and-test/{build-instructions,unit-test-instructions,build-and-test-summary}.md. Review actual generated code before approval. Run the P4 criteria and record failures, corrections and reruns; clearly separate fixture replay and live evidence.
 
@@ -28,11 +28,11 @@ Yiyang Cheng (yc3259) takes over Dennis’s B4 scope. Alyssa Cohen retains fit e
 - [x] Resolve an authorized, version-checked B2 `Listing` from B4 and exercise it with Don’s unmodified B5 service in isolation.
 - [x] Reproduce both reported B4 faults and verify the fixes against the B4 and B4–B5 suites.
 - [x] Verify and address all six Major and four Minor [PR #18 findings](#pr-18-review-fixes). Rerun B4 and the isolated B4–B5 suites.
-- [ ] Alyssa’s fit and evidence review and shared integration sign-off remain outstanding.
+- [x] Record Alyssa’s B4 cross-part review, verify the ten resolved threads and merge [PR #18](https://github.com/spectre729/info-5940-final/pull/18). Shared U01 sign-off remains with the team.
 
 ### B4 service handoff
 
-Yiyang’s step 5 changes are ready for cross-part review. The joint step stays open for Alyssa’s fit and evidence work. Don implemented B5 independently in [PR #17](https://github.com/spectre729/info-5940-final/pull/17). B6 wiring remains open.
+**Done.** On December 14, 2026, [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged into main as [9c88eda](https://github.com/spectre729/info-5940-final/commit/9c88edaf9b927f0277143a5df90937a8776d1f57). Yiyang confirmed Alyssa Cohen’s cross-part review. The [audit](../../audit.md#u01-code-generation--b4-merge-and-b5-handoff-status) records the evidence for the four remaining threads and the eight passing regression checks. All ten threads were resolved. [Linux CI on 8e4ccd9](https://github.com/spectre729/info-5940-final/actions/runs/49338354365/job/151826336154) passed 162 tests, skipped three B5-dependent cases and reported no known dependency vulnerabilities. B6 browser wiring remains open.
 
 | Story and requirement | Caller contract and evidence |
 | --- | --- |
@@ -67,6 +67,14 @@ On December 14, 2026, the team branch was at `ddfc1af`. The initial targeted run
 | Minor · [Token boundaries](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317513) and [migration proof](https://github.com/spectre729/info-5940-final/pull/18#discussion_r4916317533) | Preserve C++ and C# across detail boundaries. Reject a C-only citation and accept the full term. If a single token exceeds 4,000 characters, keep factual text and withhold interpretation. Check that all three discovery tables are absent immediately after failed backup verification. |
 
 **Follow-up verification.** On Windows with the substitutes described above, 131 focused and 156 broader tests passed. Both runs skipped the three B5-dependent cases. The isolated combination with Don’s unchanged `6def86e` on the common base `d258de2` passed 67 focused and 163 broader tests without skips. Counts overlap. The [PR checks](https://github.com/spectre729/info-5940-final/pull/18/checks) cover native Linux and the dependency audit. CodeRabbit resolution, cross-part approval and T1 remain separate from local verification.
+
+### B5 integration status
+
+Don Seo took over B5 implementation in [PR #17](https://github.com/spectre729/info-5940-final/pull/17). Yiyang retains US-12 acceptance review. As of the B4 merge, B5 was open at `6def86e` and absent from main.
+
+- [x] Implement original-bullet previews, explicit accept/reject, version checks, restart persistence and a backup-gated upgrade on Don’s branch. [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49325901895/job/151781503976) passed 103 tests on the pre-B4 base. The isolated run with B4 passed 163, including all three B5-dependent cases.
+- [ ] Reconcile `aidlc-docs/audit.md` and `aidlc-docs/inception/plans/prototype-team-handoff.md` with current main. Preserve both audit additions, B4 completion and Don’s B5 implementation record. These were the only conflicts in a merge simulation against `9c88eda`.
+- [ ] Rerun CI on the integrated branch, complete cross-part review and merge B5 through its own PR. B6 connects the browser journey and T1 records acceptance results.
 
 ### Selected job for B5
 
