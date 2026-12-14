@@ -33,6 +33,8 @@ Status: Generated under the approved monolith decomposition plan; approved in ch
 
 ### M03: Discovery and shortlist
 
+**Construction handoff.** Yiyang Cheng (yc3259) took over Dennis’s B4 adapters, scan coordination, scheduling, freshness, deduplication and saved decisions. Alyssa retains fit explanations and evidence review. The area and owner fields below record the original Inception plan.
+
 - Components: C04, C05, C07.
 - Responsibility area: Part 3 primary for adapters/scans; Part 4 for fit/evidence evaluation.
 - Individual owner: Unassigned until team claim.
