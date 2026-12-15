@@ -138,7 +138,10 @@ def main() -> int:
     try:
         with args.config.open("rb") as stream:
             smtp = load(stream)["smtp"]
-        if not isinstance(smtp, dict) or smtp.keys() - {"host", "port", "sender", "username"}:
+        if (
+            not isinstance(smtp, dict) or smtp.keys() - {"enabled", "host", "port", "sender", "username"}
+            or type(smtp.get("enabled", False)) is not bool
+        ):
             raise ValueError
         username = smtp.get("username")
         if username is not None and (

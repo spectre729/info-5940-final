@@ -1,0 +1,37 @@
+<template id="results-template">
+  <div class="row headline">
+    <div><h2 id="page-title">Job matches</h2><div id="last" class="meta"></div></div>
+    <div class="actions" id="scan-actions">
+      <button id="paste" data-testid="paste"><i data-icon="plus"></i>Add job</button>
+    </div>
+  </div>
+  <div id="outcome"></div>
+  <div class="split">
+    <section id="results" aria-label="Listings">
+      <div class="search">
+        <i data-icon="search"></i><input id="search" data-testid="search" type="search" aria-label="Search jobs" placeholder="Search jobs, companies, locations">
+        <button id="filters" data-testid="filters" class="quiet icon" aria-label="Filter jobs" title="Filter jobs"><i data-icon="filter"></i></button>
+      </div>
+      <div id="groups" class="row"></div>
+      <div id="cards"></div>
+    </section>
+    <article id="job" aria-label="Selected job" tabindex="-1"></article>
+  </div>
+</template>
+<template id="paste-template">
+  <form id="add-job" data-testid="add-job">
+    <label>Job title (optional)<input id="title" data-testid="title" maxlength="300"></label>
+    <label>Job description<textarea id="description" data-testid="description" rows="6" required maxlength="30000" placeholder="Paste the listing text, including requirements"></textarea></label>
+    <label>Source URL (optional)<input id="url" data-testid="url" type="url" maxlength="2048" placeholder="https://…"></label>
+    <p>Only the pasted text is evaluated. Links are never fetched. This scan replaces the current results. Tracked jobs stay available.</p>
+    <button id="evaluate" data-testid="evaluate" class="primary">Evaluate job</button>
+  </form>
+</template>
+<template id="filter-template">
+  <form id="filter-form" data-testid="filter-form">
+    <label>Posting age<select id="age" data-testid="age"><option value="">Any age</option><option value="fresh">Fresh · 72 hours or less</option><option value="older">Older</option><option value="unknown">Unknown</option></select></label>
+    <label>Work arrangement<select id="work" data-testid="work"><option value="">Any arrangement</option><option>remote</option><option>hybrid</option><option>onsite</option><option>unknown</option></select></label>
+    <label>Source<select id="source" data-testid="source"><option value="">All sources</option></select></label>
+    <div class="actions"><button id="apply-filter" data-testid="apply-filter" class="primary">Apply filters</button><button type="button" data-testid="reset" id="reset-filters">Reset</button></div>
+  </form>
+</template>

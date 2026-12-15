@@ -44,11 +44,12 @@ class Gemini:
     """Opt-in adapter for the team's trial. Use synthetic inputs until team clearance."""
 
     def __init__(self, model: str, credential: Callable[[], bytes], *,
-                 transport: httpx.AsyncBaseTransport | None = None):
+                 transport: httpx.AsyncBaseTransport | None = None, retry: bool = True):
         require(isinstance(model, str) and bool(re.fullmatch(r"gemini-[a-z0-9.-]{1,80}", model)))
         self._url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
         self._credential = credential
         self._transport = transport
+        self._retry = retry
 
     async def generate(self, instruction: str, data: str) -> bytes:
         payload = {
@@ -57,7 +58,7 @@ class Gemini:
             "generationConfig": {"responseMimeType": "application/json", "maxOutputTokens": 8192},
         }
         key = self._credential()
-        if not isinstance(key, bytes) or not re.fullmatch(rb"[A-Za-z0-9_-]{1,256}", key):
+        if not isinstance(key, bytes) or not re.fullmatch(rb"(?:AQ\.)?[A-Za-z0-9_-]{1,256}", key):
             raise AppError(ErrorCode.UNAVAILABLE)
         async with httpx.AsyncClient(
             transport=self._transport, timeout=TIMEOUT, trust_env=False, follow_redirects=False,
@@ -79,7 +80,7 @@ class Gemini:
                     failure = ErrorCode.TIMEOUT
                 except (httpx.ConnectError, httpx.ReadError):
                     failure = ErrorCode.UNAVAILABLE
-                if attempt or delay is None or delay >= TIMEOUT:
+                if not self._retry or attempt or delay is None or delay >= TIMEOUT:
                     raise AppError(failure)
                 await asyncio.sleep(delay)
         raise AppError(ErrorCode.UNAVAILABLE)

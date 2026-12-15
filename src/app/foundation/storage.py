@@ -167,6 +167,17 @@ class Store:
                 raise AppError(ErrorCode.NOT_FOUND)
             return _decode_profile(row[1])
 
+    def active_profile_id(self, principal: Principal) -> ProfileId | None:
+        """Find the local user's current profile after reopening the store."""
+        with self._lock, self._connect() as db:
+            for (value,) in db.execute(
+                "SELECT id FROM profiles WHERE owner = ? ORDER BY rowid DESC", (principal.id,),
+            ):
+                profile_id = ProfileId(value)
+                if not self.deletions.contains(principal, profile_id):
+                    return profile_id
+        return None
+
     @contextmanager
     def profile_transaction(
         self, principal: Principal, profile_id: ProfileId,
