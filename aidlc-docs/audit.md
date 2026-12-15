@@ -1494,3 +1494,39 @@ any Git submission.
 **Submission**: Proceed directly with the authorized local commit, push of `yiyang/b6-frontend-integration` and open PR against main. No assumption of CI success, independent approval, merge, additional live testing or formal stage progression.
 
 ---
+
+## U01 Step 7 · Selection defect
+
+**Timestamp**: 2026-12-15T01:01:57Z
+
+**User Input**: Fix the confirmed job selection bug in jobs.js around line 254. The non-job notice inside the cards container causes `node.firstChild.setAttribute is not a function`, preventing job switching and leaving details stuck on Loading. Ensure selection logic processes only actual job cards. Add regression tests for switching between multiple jobs when no recommendations exist, rapid navigation and detail loading. Follow AI-DLC, update the relevant records and relaunch the browser for my review. Do not consume additional API calls.
+
+**AI Response**: Scoped correction to existing B6 selection behavior. Reproduce with offline fixtures, restrict selection updates to rendered card controls, verify delayed responses and loading recovery, then reopen the authenticated interface without a provider request. No change to product scope or formal stage.
+
+---
+
+## U01 Step 7.M6 · Selection fix verification
+
+**Timestamp**: 2026-12-15T01:05:56Z
+
+**AI Response**: Reproduced the original exception in offline Chrome. Registered only rendered job controls and verified multiple selections, pending detail navigation, failure fallback, filtering and mobile focus. Manual, earlier mock, locked and standard browser journeys passed. Refreshed the authenticated Chrome application in place to preserve the current session. The 33-record protected history and cumulative dispatch counts matched before and after reload. No provider requests, Git publication or change to the shared stage.
+
+---
+
+## U01 Step 7 · Selection fix publication
+
+**Timestamp**: 2026-12-15T01:08:35Z
+
+**User Input**: Commit and push the verified job selection and loading bug fix, related regression tests, and AI-DLC updates to the existing PR #21. Preserve unrelated local changes, verify GitHub CI passes, and confirm the updated commit. Do not merge yet.
+
+**AI Response**: Confirmed the open PR head matches the checkout base. Isolate the card controls and regression coverage from unpublished manual-mode work. Use the PR's existing offline sample fixture for independent reproduction and verification. Limit publication to the fix, its regression tests and supporting workflow records. Leave the PR open and verify CI on the pushed revision.
+
+---
+
+## U01 Step 7.M6 · Isolated regression check
+
+**Timestamp**: 2026-12-15T01:11:16Z
+
+**AI Response**: The standard offline mock now uses Sample Search and saved decisions to reach an empty recommendation list. The regression failed before the selection change and passed with it. The locked preview passed. A separate browser journey hit a mocked health-route race at line 415 on both the original PR code and isolated patch after its posting checks passed. Keep that independent test harness change local. GitHub checks remain pending at preparation time.
+
+---

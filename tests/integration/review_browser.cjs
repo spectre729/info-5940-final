@@ -12,6 +12,74 @@ const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.ven
 const args = mock ? ['tests/integration/test_windows_review.py'] : ['-m', 'app.windows_review', readiness ? '--readiness' : '--locked-preview'];
 const server = spawn(python, args, { stdio: ['ignore','pipe','pipe'], windowsHide: true });
 let browser;
+// The no-recommendations notice shares the list with the job cards.
+async function selectionRegression(page, id, errors) {
+  const cards = id('select-job');
+  const content = page.locator('#tab-content');
+  await page.getByText('No new supported matches.', {exact:false}).waitFor();
+  assert(await cards.count() >= 3);
+  const title = index => cards.nth(index).locator('strong').innerText();
+  async function selected(index) {
+    assert.deepEqual(errors, []);
+    assert.equal(await page.locator('#job-title').innerText(), await title(index));
+    assert.equal(await page.locator('#cards .card.active').count(), 1);
+    assert.equal(await page.locator('#cards [aria-current=true]').count(), 1);
+    assert.equal(await cards.nth(index).getAttribute('aria-current'), 'true');
+  }
+
+  await selected(0);
+  for (const index of [1, 2, 0]) {
+    await cards.nth(index).click();
+    await selected(index);
+    await id('description-tab').click();
+    await content.locator('.verbatim').waitFor();
+    assert(!(await content.innerText()).includes('Loading'));
+  }
+  const firstText = await content.locator('.verbatim').innerText();
+  const path = '**/api/scans/sample/listings/*';
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(path, async route => {
+    await held;
+    await route.fulfill({json:{details:['Delayed second job']}});
+  }, {times:1});
+  await cards.nth(1).click();
+  const delayed = page.waitForRequest(path);
+  await id('description-tab').click();
+  const request = await delayed;
+  try {
+    await content.getByText('Loading…').waitFor();
+    await cards.nth(2).click();
+    await cards.nth(0).click();
+    await id('description-tab').click();
+    await content.locator('.verbatim').waitFor();
+    assert.equal(await content.locator('.verbatim').innerText(), firstText);
+  } finally {
+    release();
+  }
+  await (await request.response()).finished();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await selected(0);
+  assert.equal(await content.locator('.verbatim').innerText(), firstText);
+  await page.route(path, route => route.fulfill({status:503, json:{code:'unavailable'}}), {times:1});
+  await cards.nth(2).click();
+  await id('description-tab').click();
+  await content.getByText(/Showing saved evidence/).waitFor();
+  await selected(2);
+  assert(!(await content.innerText()).includes('Loading'));
+  await id('search').fill('nonexistent-filter');
+  assert.equal(await cards.count(), 0);
+  assert.equal(await page.locator('#job').innerText(), '');
+  await id('search').fill('');
+  await selected(0);
+  await page.setViewportSize({width:390,height:844});
+  await cards.nth(1).click();
+  await selected(1);
+  await id('back').click();
+  assert(await cards.nth(1).evaluate(node => node === document.activeElement));
+  console.log('Card selection passed: no matches, rapid switching, late details, failure fallback, filters and mobile focus');
+}
+
 async function run() {
   const lines = createInterface({ input: server.stdout })[Symbol.asyncIterator]();
   const cert = new X509Certificate(Buffer.from((await lines.next()).value, 'hex'));
@@ -57,6 +125,23 @@ async function run() {
   await id('job-status').selectOption('saved');
   await page.getByText('Job marked saved.', {exact:false}).waitFor();
   assert.equal(posts, 0);
+  if (mock) {
+    // Clear all recommendations using the ordinary offline sample controls.
+    await id('keywords').fill('');
+    await id('location').fill('');
+    await id('scan').click();
+    await page.waitForFunction(() => !document.querySelector('#workspace').inert);
+    const count = await id('save-card').count();
+    assert(count >= 3);
+    for (let i = 0; i < count; i++) {
+      await id('save-card').first().click();
+      await page.waitForFunction(() => !document.querySelector('#workspace').inert);
+    }
+    await id('show-all').click();
+    await selectionRegression(page, id, errors);
+    assert.equal(posts, 0);
+    await page.setViewportSize({width:1280,height:850});
+  }
   await id('settings').click();
   await page.getByText('Developer Settings').waitFor();
   await page.getByText('Adzuna only · Synthetic candidate').waitFor();

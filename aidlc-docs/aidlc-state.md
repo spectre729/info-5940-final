@@ -104,3 +104,7 @@ December 14, 2026 · Yiyang approved [the Discover redesign and B6 submission](c
 ## B6 ready for cross-part review
 
 December 14, 2026 · [Discover implementation and offline evidence](construction/job-application-agent/code/b6-browser-review.md#discover-redesign-and-team-handoff) supersede the prior manual preview gate. Yiyang authorized direct PR submission. Dennis's backend is retained. No provider test, grant change or independent approval. B6 awaits cross-part review. Don coordinates U01 Code Generation and the later formal stages.
+
+### B6 selection fix · December 14, 2026
+
+Local Step 7.M6 [card selection regression](construction/job-application-agent/code/b6-browser-review.md#card-selection-regression--december-14-2026) passed. The authenticated browser was refreshed for Yiyang's review. No additional provider usage, publication or formal stage change.

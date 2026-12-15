@@ -208,3 +208,13 @@ December 14, 2026 · Yiyang Cheng (yc3259) integrated the [approved Discover flo
 - User approval covers the redesign and PR submission. Independent cross-part review, merge, T1 and formal stage progression are separate. Roll back the application revision if necessary while retaining protected receipts, counters and local data. Never reprovision a grant as part of rollback.
 
 A subsequent repeated browser run exposed a race between the test harness's catch-all route and its local fault injection during reload. Limited the offline context guard to external requests, leaving local requests to the targeted test handlers. Both consecutive full Chrome reruns and the locked and mocked review drivers passed. No live provider traffic. The staged change set was checked locally against the protected provider values without printing them.
+
+## Card selection regression · December 14, 2026
+
+The empty recommendation notice is prepended after initial selection. On later clicks the old loop treated its text node as a button and threw after invalidating the previous details request. The resulting stale response could no longer clear Loading. The offline manual Chrome scenario reproduced the setAttribute exception before the fix.
+
+In `src/app/static/jobs.js`, each render now registers only the actual card and its open button for each visible entry. Selection and mobile focus use these references. Rendering clears the registry, including when filtering removes every card. The existing selection token still rejects obsolete detail responses.
+
+### PR 21 regression
+
+Run `node tests/integration/review_browser.cjs --mock` with the existing offline browser prerequisites. Save the supported sample jobs and switch to All jobs. The regression checks three different cards, a late response, a failed detail request, filter clearing and mobile focus restoration. In an isolated copy of the PR, this scenario failed on the original selection loop and passed with the fix. The locked preview also passed. No live credentials or external provider requests are required.

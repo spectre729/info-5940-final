@@ -218,6 +218,7 @@ export async function jobs(ctx) {
   }
   $('#filters').onclick = openFilters;
   $('#search').oninput = () => render();
+  const cardControls = new Map();
   const list = $('#cards'),
     article = $('#job');
 
@@ -239,15 +240,16 @@ export async function jobs(ctx) {
   }
   function back() {
     main.classList.remove('reading');
-    list.querySelector('[aria-current=true]')?.focus();
+    cardControls.get(selected)?.open.focus();
   }
   function select(entry, explicit = false) {
     selected = entry;
     const id = ++selection;
-    for (const node of list.children) {
-      const active = node.entry === entry;
+    // Notices and empty states share the list but never participate in selection.
+    for (const [job, { node, open }] of cardControls) {
+      const active = job === entry;
       node.classList.toggle('active', active);
-      node.firstChild.setAttribute('aria-current', String(active));
+      open.setAttribute('aria-current', String(active));
     }
     if (explicit && mobile.matches) {
       main.classList.add('reading');
@@ -295,6 +297,7 @@ export async function jobs(ctx) {
       );
       $('#groups').replaceChildren(...controls);
     }
+    cardControls.clear();
     list.replaceChildren();
     main.classList.remove('reading');
     for (const entry of matches) {
@@ -326,7 +329,7 @@ export async function jobs(ctx) {
         credit.rel = 'noopener noreferrer';
         node.append(credit);
       }
-      node.entry = entry;
+      cardControls.set(entry, { node, open });
       list.append(node);
     }
     select(matches.includes(selected) ? selected : matches[0]);

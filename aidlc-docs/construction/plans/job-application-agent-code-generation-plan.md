@@ -301,3 +301,7 @@ December 14, 2026 · [Yiyang's approval](../../audit.md) authorizes implementati
 - [x] **7.D4 · Handoff.** Update the design, evidence, handoff, state and append-only audit.
 
 **Authorized submission.** Commit the B6 changes, push the personal branch and open a PR for cross-part review. Leave it open. GitHub records the actual publication and checks. No formal advancement.
+
+## B6 card selection maintenance
+
+- [x] **7.M6** Repair B6 card selection in the presence of explanatory notices. Reproduce offline with no recommendations, exercise rapid switching during a pending detail request, verify the latest details, accessible selection and recovery, then reopen Chrome without provider use.
