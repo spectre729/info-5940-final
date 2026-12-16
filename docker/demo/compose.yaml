@@ -1,0 +1,47 @@
+name: info5940-demo
+
+x-runtime: &runtime
+  image: info5940-demo:local
+  build:
+    context: ../..
+    dockerfile: docker/demo/Dockerfile
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  app:
+    <<: *runtime
+    command: [serve]
+    depends_on:
+      - receiver
+    ports:
+      - "127.0.0.1:8443:8443"
+    tmpfs:
+      - /run/demo-app:uid=10001,gid=10000,mode=0700
+    volumes:
+      - app-state:/var/lib/demo
+      - receiver-socket:/run/demo-receiver:ro
+    secrets:
+      - tls_cert
+      - tls_key
+
+  receiver:
+    <<: *runtime
+    command: [receiver]
+    user: "10002:10000"
+    network_mode: none
+    volumes:
+      - receiver-journal:/var/lib/receiver
+      - receiver-socket:/run/demo-receiver
+
+volumes:
+  app-state:
+  receiver-journal:
+  receiver-socket:
+
+secrets:
+  tls_cert:
+    file: ${DEMO_TLS_CERT:?Set DEMO_TLS_CERT to an absolute PEM path}
+  tls_key:
+    file: ${DEMO_TLS_KEY:?Set DEMO_TLS_KEY to an absolute PEM path}

@@ -1183,3 +1183,1123 @@ any Git submission.
 **Context**: U01 Code Generation continues under Don’s coordination. B5 integration, B6, formal code approval and T1 remain open.
 
 ---
+
+## B5 implementation for parallel review
+**Timestamp**: 2026-12-14T15:45:12Z
+**User input**: Don requested taking on B5 while B4 proceeds.
+**AI response**: Reused B2's validated arrangement output. Added server-held previews, explicit accept/reject, source-preserving display, version and concurrent-decision checks, and job-specific storage with an audited write. Ran 103 local tests and replayed the five proposal and three decision cases from PR #15 with a synthetic provider.
+**Pending**: Cross-part review, B4 selected-listing integration, B6 browser wiring, and the live integrated test.
+
+---
+
+## U01 Code Generation — B5 takeover and integration
+
+**Timestamp**: 2026-12-14T17:13:43Z
+**User Input**: "I explicitly authorize you to merge PR #19 and take over all remaining B5 work on my behalf (Yiyang Cheng, yc3259), including modifying and pushing to Don’s existing branch `don/b5-reviewed-bullets` and updating PR #17. Sync with the latest main, resolve all conflicts while preserving existing contributions and audit history, complete any outstanding B5 implementation, verify US-12 acceptance criteria, and run the full regression and B4–B5 integration suites. Address all valid review findings and follow the AI-DLC workflow. Once CI passes and the required cross-part review is complete, you are authorized to merge PR #17. Finally, update and publish the team handoff and all relevant AI-DLC records, mark B5 as Done, update B6 readiness, and synchronize local and remote main. You are also authorized to create and merge any necessary documentation-only follow-up PRs. Do not force-push or overwrite teammates’ work.  "
+**AI Response**: Verified the clean documentation gate and merged [PR #19](https://github.com/spectre729/info-5940-final/pull/19) into main as 3097399. Fast-forwarded local main. Integrated that base into Don’s existing B5 branch at 6def86e with a normal merge. Retained the main audit prefix and Don’s original B5 entry verbatim. Kept B4 Done and recorded Yiyang Cheng (yc3259) as responsible for remaining work on [PR #17](https://github.com/spectre729/info-5940-final/pull/17).
+**Context**: Step 6 of U01 Code Generation. No review or inline findings were present on PR #17 at intake. The B4 review does not establish B5 review. Verify US-12 with synthetic data and keep the merge conditional on CI and cross-part review.
+
+---
+
+## U01 Code Generation — B5 service verification for PR #17
+
+**Timestamp**: 2026-12-14T17:19:26Z
+**AI Response**: Preserved Don’s service and migration. Added version and accepted-order checks after model generation, rejected stale decisions, validated persisted IDs, and retained explicit acceptance and audit retries. Enabled the previously conditional B4–B5 tests and verified real B2 claim IDs, evidence, selected listing details and saved order across reopen. Updated US-12 ownership, handoff and [verification records](construction/plans/job-application-agent-code-generation-plan.md#us-12-service-verification).
+**Validation**: Seven new regressions failed before the correction. All 12 bullet review tests passed afterward. Windows runs with the documented substitutes passed 77 focused and 173 broader tests without skips. In an isolated copy, all five proposal and three decision cases from PR #15 at 5f14a7a passed through B2, B4 and B5 with a synthetic provider. Manual UI and live-model checks remain unrun.
+**Context**: [PR #17](https://github.com/spectre729/info-5940-final/pull/17) awaits CI and cross-part review of the integrated branch. No B5 approval, merge or formal stage change is recorded here.
+
+---
+
+## U01 Code Generation — B5 completion and B6 readiness
+
+**Timestamp**: 2026-12-14T17:29:18Z
+**User Input**: "Select Option C. The group has completed the independent cross-part review of the integrated B5 implementation and approved it with no outstanding findings. Record this confirmation in the AI-DLC documentation. I explicitly authorize merging PR #17 into main after verifying all required checks pass. Then mark B5 as Done, update B6 readiness, synchronize all relevant handoff documents, audit records and implementation progress, and create and merge any necessary documentation-only follow-up PRs. Finally, synchronize local and remote main and confirm completion. Do not begin B6 yet."
+**AI Response**: Recorded [Option C](construction/plans/b5-cross-part-review-questions.md#question-1). Yiyang Cheng (yc3259) confirmed the group's independent cross-part approval of integrated B5 with no outstanding findings. No individual reviewers or parts were specified and no separate GitHub approval was recorded.
+**Validation**: [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49346310553/job/151854998601) passed all 179 tests on `93c0f5e`, including B4–B5 integration. The dependency audit found no known vulnerabilities. GitHub listed no additional required checks, blocking reviews or unresolved threads. CodeRabbit was skipped. [PR #17](https://github.com/spectre729/info-5940-final/pull/17) merged into main as `12bfd00` at 2026-12-14T17:26:42Z. Local main fast-forwarded to that merge.
+**Context**: Updated the handoff, state and U01 code plan for B5 Done and B6 Ready. Don Seo's original service and Yiyang's integration remain in history. B6 has not started. US-12 verification covers the service only. Browser checks, T1 acceptance and formal U01 approval remain open.
+
+---
+
+## U01 Code Generation — B6 backend and delivery integration
+**Timestamp**: 2026-12-14T18:37:35Z
+**User Input**: "ok, let's work on the backend and delivery services"
+**AI Response**: Wired B1–B5 into a loopback HTTPS app with session cookies, same-origin and CSRF checks, bounded requests and redacted errors. Added profile, scan, shortlist, bullet review and delivery endpoints. Verified default-off consent, mock SMTP, fixture isolation, restart and deletion through HTTP. The first full run exposed a receipt equality regression. Corrected it and verified all 184 tests in a fresh locked install. Replaced the account address in the tracked config example with placeholders.
+**Context**: Dennis’s B6 backend work is ready for screen integration. Cross-part review, integrated browser acceptance, real laptop safeguards, and T1 remain open. Live Gmail remains deferred.
+
+---
+
+## U01 Code Generation — B6 frontend handoff and session recovery
+
+**Timestamp**: 2026-12-14T19:40:23Z
+**User Input**: "I am taking over Alyssa’s B6 frontend responsibilities. Sync the latest `origin/main` and Dennis’s `dennis` branch locally, preserve existing work, and create a new personal branch for B6 frontend integration. Update the team handoff and AI-DLC ownership records to reflect Yiyang Cheng (yc3259) as the frontend lead while preserving Dennis’s contributions. Complete all remaining B6 frontend work, including a polished, responsive GUI, authenticated navigation, profile management, job recommendations, listing details, bullet arrangement, settings, and all required application states. Integrate Dennis’s existing backend APIs, verify Windows compatibility where feasible, and run comprehensive browser, integration, and regression tests. Strictly follow the approved AI-DLC plan, update all relevant documentation and progress records, and provide a working local browser preview for my review before committing, pushing, or opening a PR.  "
+**AI Response**: Welcome back to the AI Job Application Agent. Continuing Construction, U01 Code Generation step 7 as requested. Loaded the shared state, approved plan, rule details, enabled extensions, prior artifacts, code and tests. B5 is Done. Dennis's B6 HTTP integration at `f3241ee` includes main `ea85368`. Created `yiyang/b6-frontend-integration` from the synchronized local dennis branch without changing either shared branch.
+**Context**: Yiyang takes over B6 screens from Alyssa. Preserve Dennis's backend, connect the authenticated screens, verify the browser journey and report local limitations before Git submission. No new plan, formal stage approval or T1 execution.
+
+---
+
+## U01 Code Generation — B6 local browser validation and review request
+
+**Timestamp**: 2026-12-14T19:58:48Z
+**AI Response**: Implemented the step 7 frontend on Dennis Chen’s backend and recorded Yiyang Cheng (yc3259) as frontend lead. Added read-only tracked listing history and latest scan and model-mode indicators. Verified the signed-in synthetic Chrome preview on loopback port 8765 and an anonymous profile denial. GitHub main and dennis still matched the local base branches. No staging, commit, push or PR.
+**Validation**: The [browser review](construction/job-application-agent/code/b6-browser-review.md) distinguishes browser fault injection from real API interactions. Corrected scan completion feedback, modal timing and a reset control that masked the native form method. The Chrome journey passed. Native Windows collection stopped on fcntl. Initial backup and recovery failures were resolved in the test environment by using writable file sync handles and native NTFS operations. The portable suite passed 183 tests with six Unix-only exclusions and one deprecation warning. Offline lock verification passed. Production storage, recovery telemetry, live services and native Unix checks remain unverified here.
+**Review prompt**: [Question 1](construction/job-application-agent/code/b6-browser-review.md#question-1) asks for local preview feedback. Await Yiyang’s review before any Git submission. Independent cross-part review, U01 code approval, step 8 and T1 remain open.
+
+---
+
+## U01 Code Generation — B6 posting access decision and impact assessment
+
+**Timestamp**: 2026-12-14T20:16:51Z
+**User Input**: "I approve Option B because it provides a complete and transparent user journey while remaining within our approved MVP scope. Include copy-link functionality and clearly distinguish synthetic postings from real external destinations. Follow AI-DLC v1.0.1 to update the affected design documents and code-generation plan, assess upstream requirements and user stories, and record this decision and its rationale in the audit trail. Present the revised design for approval before modifying any code"
+**Current State**: U01 Code Generation, step 7. The existing B6 preview is under local review on `yiyang/b6-frontend-integration`. This entry is recorded now because the previous assessment was read-only.
+**Prior review request (quoted for context)**: "Do not update any documents or code yet. During my B6 frontend review, I noticed that users cannot easily access the original job posting or proceed to the employer’s application page. Review the existing requirements, user stories, frontend design and implementation under AI-DLC v1.0.1. Assess the gap, distinguish synthetic preview limitations from actual product behavior, and recommend improvements that support a complete user journey. Wait for my decision before making changes."
+**AI Response**: The current detail tab buries the source link. The preview supplies fictional jobs and restricts navigation to loopback. A provider URL identifies the source and may lead through a redirect. It does not certify a direct application endpoint.
+**User Confirmation**: Yiyang Cheng (yc3259) selected Option B to complete the journey transparently within the MVP, adding copy-link behavior and explicit synthetic labeling. The direction is approved. The revised design and implementation are pending.
+**Impact Assessment**: Refine the existing B6 interaction and verification plan under the AI-DLC v1.0.1 change procedure. Preserve all approved scope, stories, acceptance criteria, ownership, API contracts and review gates. No Inception restart, stage advancement or code change.
+
+---
+
+## U01 Code Generation — B6 revised design presented for approval
+
+**Timestamp**: 2026-12-14T20:18:32Z
+**Action Taken**: Proposed persistent posting and Copy link actions, explicit source and initial host labels, manual copy fallback, preserved review context, local-only samples and separate Applied decisions. Proposed HTTPS-only external actions as a reviewable restriction on the existing HTTP/HTTPS behavior. No employer endpoint is assumed.
+**Artifacts Affected**: Updated frontend-components.md, business-rules.md, business-logic-model.md, the [U01 code-generation plan](construction/plans/job-application-agent-code-generation-plan.md#b6-posting-revision), state and handoff. Added a dedicated design question. Retained the initial B6 implementation evidence separately.
+**Validation**: Local links, table structure, plan checkboxes and the prior audit prefix were checked. Only Markdown changed. All 18 stories and 49 pending criteria are intact. No runtime tests were run for this design review.
+**Approval prompt**: [Question 1](construction/plans/b6-posting-design-questions.md#question-1) — Do you approve the proposed B6 design and authorize local implementation and testing of the posting and copy-link changes?
+**Context**: Awaiting Yiyang’s decision. No application or test edits, Git submission, formal U01 approval or T1 execution.
+
+---
+
+## U01 Code Generation — B6 posting design approval and implementation start
+
+**Timestamp**: 2026-12-14T20:20:28Z
+**User Input**: "Option A — I approve the revised B6 design and Step 7 amendment, including HTTPS-only external navigation and copying, because they improve usability and source transparency while preserving user control over applications. Record my approval and rationale in the AI-DLC audit trail. Regenerate only the affected files, run all applicable browser and regression tests, update the implementation evidence and handoff records, and launch the revised authenticated Chrome preview for my review. Do not commit, push, open a PR, or advance the formal AI-DLC stage yet."
+**AI Response**: Recorded Yiyang Cheng’s explicit Option A answer to [Question 1](construction/plans/b6-posting-design-questions.md#question-1). The decision approves the revised B6 design and step 7 amendment because a visible destination and HTTPS-only copying improve source transparency and usability while leaving application decisions with the user.
+**Context**: Continue U01 Code Generation on the personal branch. Limit edits to the affected frontend, tests and records. Return a local authenticated preview for review. No Git submission, team code approval or T1 execution.
+
+---
+
+## U01 Code Generation — B6 posting revision and authenticated review preview
+
+**Timestamp**: 2026-12-14T20:27:58Z
+**AI Response**: Implemented the approved source and copy controls in Discover and Saved jobs, local-only preview and fixture dialogs, and saved-text fallback. Preserved Dennis's backend, the authentication implementation and explicit user decisions. Verified the new Chrome window on loopback HTTPS port 8768 showing Sign out, Job matches and View sample posting. The earlier preview was left running.
+**Validation**: [Step 7 evidence](construction/job-application-agent/code/b6-browser-review.md#posting-revision-evidence) records two consecutive successful Chrome runs after correcting a logout test timing issue. Each covered 448 generated URL combinations and one intercepted new-tab navigation. Used simulated source data and clipboard outcomes. No live employer or system clipboard interaction. Portable Windows regression passed 185 tests with six Unix-specific cases excluded and one TestClient deprecation warning. A separate overlapping 136-test run passed. Lock and compatibility checks passed. No known vulnerabilities were reported in audited dependencies. The local unpublished package was skipped.
+**Review prompt**: [Local preview feedback](construction/job-application-agent/code/b6-browser-review.md#question-1) remains pending from Yiyang. Design approval covers the implementation only. No commit, push, PR, team stage change or T1 execution. All 49 criteria remain pending.
+
+---
+
+## U01 Code Generation · B6 Windows live review request
+
+**Timestamp**: 2026-12-14T20:59:44Z
+
+**Context**: The preceding read-only assessment identified Windows platform dependencies and an isolated synthetic launcher. No documentation was changed during that assessment. This entry records the follow-up decision now, without backdating.
+
+**User Input**: I approve Option B and authorize using our team-provided API credentials for real job search testing. Securely configure GEMINI_API_KEY, USAJOBS_API_KEY, USAJOBS_EMAIL, ADZUNA_API_KEY and ADZUNA_APP_ID outside the repository. Never expose credentials in logs, documentation, screenshots, commits or GitHub. Follow AI-DLC v1.0.1, update the affected design documents and implementation plan, record my decision and rationale, and present the revised plan for approval before coding. Once approved, implement real Adzuna and USAJOBS searches, live Gemini-powered recommendations, clickable original job posting links and manual Applied status tracking. Preserve the existing synthetic preview and authentication safeguards. Gemini has a limited free allowance of 25 calls. Enforce a strict initial budget of four external API calls in total: one Adzuna call, one USAJOBS call and two Gemini calls, including failed requests. Disable automatic retries, scheduled scans, background API calls and paid usage. Persist the usage counter across refreshes and restarts, display remaining calls in the UI, and never reset or exceed these limits without my explicit approval. I will personally perform the live testing through the web interface on my local Windows laptop. Launch the authenticated browser interface with a synthetic candidate profile, provide clear testing instructions, and wait for me to manually trigger the live search. Do not consume any API calls before my manual action. Record actual usage and test results afterward. Do not commit, push, open a PR or advance the formal AI-DLC stage until I approve.
+
+[Five credential assignments intentionally omitted to protect the team. No values or account identifiers recorded.]
+
+**Decision and rationale**: Yiyang Cheng (yc3259) chose Option B to review real job sources and grounded explanations on Windows while retaining the synthetic fallback and controlling cost. Only Yiyang may initiate the live run. Treat 25 as the reported free Gemini allowance, never as authorization to spend it. The maximum is one Adzuna, one USAJOBS and two Gemini attempts, including failures. No autonomous activity, paid use or budget reset.
+
+**AI Response**: Verified the current U01 Step 7 context and enabled Security, Resiliency and full Property-Based Testing extensions. Stored the five supplied values outside Git with Windows current-user protection, verified the encrypted round trip and restricted ACL, and removed the temporary protected transfer key. No provider requests were made. Billing, key validity and live results remain unverified. The requested live allowance remains unspent. No runtime ledger has been provisioned. Application code and the synthetic preview remain unchanged.
+
+**Impact**: Proposed a Windows-specific launch, persistent allowance, manual-only discovery, read-only candidate and explicit fit selection. Preserve US-09 manual decisions and HTTPS-only access. Retain FR-04 for the regular product. No edits to approved requirements, 18 stories or 49 criteria. No stage change, acceptance or Git action.
+
+---
+
+## U01 Code Generation · Step 7 plan approval prompt
+
+**Timestamp**: 2026-12-14T20:59:44Z
+
+**AI Response**: Submitted the [Windows design and sequence](construction/plans/job-application-agent-code-generation-plan.md#b6-windows-live-review) for [Question 1](construction/plans/b6-windows-live-review-questions.md#question-1). Do you approve the revised design and implementation sequence for local coding, offline verification and preparation of the authenticated interface?
+
+**Status**: Awaiting Yiyang's explicit response. Selecting Option B did not approve implementation or initiate a provider request.
+
+---
+
+## U01 Code Generation · B6 Windows review approval
+
+**Timestamp**: 2026-12-14T21:02:39Z
+
+**User Input**: Option A — I approve the revised design and implementation steps 7.L1–7.L7 because they enable real job discovery while protecting our limited API quota and preserving the synthetic preview. Follow AI-DLC v1.0.1, record my approval, implement the changes locally, and complete all offline verification. Prepare and launch the authenticated Windows browser interface for my personal testing. Strictly enforce the four-call budget, prohibit paid usage, and do not make any provider requests until I manually trigger the search through the GUI. Clearly report any remaining configuration or free-tier verification blockers. Do not commit, push, open a PR or advance the formal stage yet.
+
+
+**AI Response**: Yiyang Cheng (yc3259) approved [Question 1, option A](construction/plans/b6-windows-live-review-questions.md#question-1) for steps 7.L1–7.L7. Real discovery must preserve the limited shared quota and separate synthetic preview. Implement locally and verify offline only. Reserve the live action for Yiyang in the GUI. Block dispatch without free-only evidence and Windows safeguards. No Git submission or formal stage transition.
+
+---
+
+## U01 Code Generation · Windows review implementation and offline verification
+
+**Timestamp**: 2026-12-14T21:16:09Z
+
+**AI Response**: Implemented the local review path and isolated browser controls under Yiyang's prior approval. [Evidence and limitations](construction/job-application-agent/code/b6-browser-review.md#manual-windows-review-evidence) include 196 passing portable tests, six Unix-only exclusions, one warning, browser tests using synthetic responses and the authenticated locked Chrome window. Fixed a duplicate test basename and strict timestamp deserialization found during offline checks. Recovery passed outside the sandbox after an NTFS hard-link denial. No live credentials were used for testing. No external API calls, paid activity, live grant initialization or reset. The personal test remains pending. Prior synthetic preview retained.
+
+**Blockers**: Windows bundle owner differs from the expected current user even though access grants are restricted. Trusted deployment TLS, protected independent receiver and ledger, storage and recovery verification, free-only access, account capacity and approved data use remain unverified. No privilege or billing changes.
+
+---
+
+## U01 Code Generation · Teammate reproducibility clarification
+
+**Timestamp**: 2026-12-14T21:16:09Z
+
+**User Input**: Additional requirement clarification: The final product must be reproducible and independently runnable by every teammate after cloning the GitHub repository on their own laptop. Windows DPAPI encryption is acceptable, but credentials and configuration must not depend on my specific computer or user account. Provide a reusable credential setup process, platform-appropriate secure storage, clear Windows and macOS setup instructions, and a complete README covering installation, configuration, startup, authentication and testing. Preserve the four-call restriction for my initial live test while designing configurable, explicitly authorized usage budgets for future users. Do not automatically grant additional API calls or assume separate computers have independent provider quotas. Preserve both synthetic and live modes. Assess these requirements through AI-DLC v1.0.1, identify any necessary design revisions, and present them for approval before implementing additional changes.
+
+**AI Response**: Kept the new scope at design only. [Impact assessment](construction/job-application-agent/infrastructure-design/portable-review-proposal.md) addresses reproducible installation, secure enrollment, operating system differences, shared quotas, independent verification and README coverage. Only previously approved Windows work and offline verification proceeded. No new platform implementation, README edits, grants, Git actions or formal stage changes.
+
+**Approval prompt**: Do you approve the proposed Windows and macOS setup, README and shared-budget design in steps 7.P1–7.P5? See the [plan](construction/plans/job-application-agent-code-generation-plan.md#b6-teammate-reproducibility) and [Question 1](construction/plans/b6-portable-review-questions.md#question-1). Awaiting explicit approval.
+
+---
+
+## U01 Code Generation · Windows provider confirmation and manual test authorization
+
+**Timestamp**: 2026-12-14T21:18:59Z
+
+**User Input**: Dennis has confirmed that Gemini billing is disabled, sufficient free quota remains, and both Adzuna and USAJOBS have free-only access. Record this team confirmation in the AI-DLC audit trail. I authorize you to complete the remaining Windows prerequisites, configure the protected authorization and usage ledger, verify applicable data-use requirements, and enable the actual live interface. Preserve all security safeguards and enforce the strict four-call budget of one Adzuna, one USAJOBS and two Gemini requests. Do not make any API calls automatically. Launch the authenticated live browser interface and wait for me to personally initiate the search. If any blockers remain, explain exactly what is required to resolve them. Do not commit, push or open a PR yet.
+
+
+**AI Response**: Yiyang Cheng reports Dennis Chen's confirmation that Gemini billing is disabled, sufficient free quota remains and both job sources have free-only access. This is team testimony, with no account or provider probe by the agent. Retain the single Windows authorization for one Adzuna, one USAJOBS and two Gemini attempts, including failures. No automatic trigger, retries, resets or paid use. Verify the remaining Windows and provider-use prerequisites before permitting any dispatch. Preserve the separate portability decision, shared stage and Git gates.
+
+---
+
+## U01 Code Generation · Windows activation blocked
+
+**Timestamp**: 2026-12-14T21:24:10Z
+
+**AI Response**: Corrected the credential bundle owner and repaired ACL validation without widening permissions. Sealed the team-confirmed free access and manual 1/1/2 ceiling under current-user protection outside Git. Prepared encrypted TLS materials and launched the authenticated readiness screen with a pinned certificate. Observed a failed default trust check and no verified independent encrypted storage or protected collector. The public terms review also identified restrictions on credential sharing, academic evaluation and disclosure of listing data to the unpaid model. See [evidence and remaining prerequisites](construction/job-application-agent/code/b6-browser-review.md#december-14-windows-activation-check).
+
+**Verification**: 12 focused tests passed and 197 portable regression tests passed, with six Unix-specific exclusions and one warning. No real provider requests or live data transmission. No active grant or usage ledger was created. No billing, disk encryption, system trust, remote Git or formal workflow changes. Retain the independent synthetic preview. No live testing result recorded.
+
+---
+
+## U01 Code Generation · Adzuna-only Windows demonstration
+
+**Timestamp**: 2026-12-14T21:30:06Z
+
+**User Input**: Adzuna’s evaluation period and permitted academic use have been confirmed. Record this confirmation and temporarily disable USAJOBS. Prioritize completing a successful end-to-end live demonstration on my Windows laptop using real Adzuna job listings, Gemini-powered matching, clickable original posting links and manual Applied status tracking. Follow AI-DLC v1.0.1 and resolve all remaining technical blockers. Reassess unnecessary production-level infrastructure requirements for an isolated academic demonstration using synthetic candidate data, and propose any required design revisions for approval. Preserve authentication, credential protection, HTTPS and the existing synthetic preview. Enforce a maximum of one Adzuna call and two Gemini calls, including failures, with no automatic retries, background requests or paid usage. Complete comprehensive offline testing first, then launch the authenticated live interface with the search button enabled once all applicable requirements are satisfied. I will personally initiate the live search through the GUI. Do not consume API calls before my manual action. Record actual results and remaining limitations afterward. Do not commit, push or open a PR yet.
+
+**AI Response**: Yiyang Cheng confirms the Adzuna evaluation period and permitted academic use. This is user-supplied confirmation, with no provider check by the agent. Temporarily disable USAJOBS for the Windows review and reduce the same initial authorization to one Adzuna attempt and up to two Gemini attempts for distinct listings. Failures count. No automatic use, paid requests, retries, resets, additional grants or Git submission. Reassess infrastructure only for this isolated demonstration. Present any necessary design variance before applying it. Preserve the synthetic preview and pending portability decision.
+
+---
+
+## U01 Code Generation · Adzuna-only verification and proposed scope adjustment
+
+**Timestamp**: 2026-12-14T21:35:50Z
+
+**AI Response**: Applied the requested source restriction, protected reduced limits and manual-only review changes. The earlier funding record was retained as history. Zero live requests, active grants or budget resets. [Offline evidence](construction/job-application-agent/code/b6-browser-review.md#adzuna-only-offline-review) records 15 focused tests, 200 portable tests with six exclusions and one warning, intercepted browser checks, and the restored synthetic and locked readiness windows.
+
+**Impact assessment**: The academic candidate has no private input or upload path. A limited device-loss recovery scope and dedicated pinned HTTPS session are proposed in place of the original independent-volume and OS trust requirements for this demonstration only. Preserve access controls, encrypted records, independent protected receipts and no automatic spending. No changes to the formal stage, existing product baseline, portability approval or remote repository.
+
+**Approval prompt**: Do you approve the isolated academic launcher and its narrower recovery scope for your one Windows demonstration? See [Question 1](construction/plans/b6-academic-demo-questions.md#question-1) and the [proposed steps](construction/plans/job-application-agent-code-generation-plan.md#isolated-academic-launch). Awaiting explicit approval. Only Yiyang may initiate the live search after the gates pass.
+
+---
+
+## U01 Code Generation · Isolated academic Windows review approved
+
+**Timestamp**: 2026-12-14T21:40:26Z
+
+**User Input**: Option A — I explicitly approve the isolated academic demonstration design and implementation steps 7.A1–7.A4, including the reduced disaster-recovery scope for this synthetic candidate demonstration. Record my approval and rationale under AI-DLC v1.0.1. Proceed with implementation, offline verification, protected budget provisioning and actual live interface activation. Complete all authorized prerequisites and launch the authenticated live search interface with the search button enabled once verification passes. Do not stop at another read-only readiness screen. Preserve the strict budget of one Adzuna call, two Gemini calls and zero USAJOBS calls. I will personally initiate the live search through the GUI. Do not make any provider requests automatically, reset the budget, commit, push or open a PR. If genuinely blocked, identify the exact unresolved technical requirement and actionable solution.
+
+**AI Response**: Recorded Yiyang Cheng's [Option A approval](construction/plans/b6-academic-demo-questions.md#question-1) of 7.A1–7.A4. The one-off academic review uses a fixed synthetic candidate, with loss of disposable results accepted on device failure. Preserve authentication, scoped certificate verification, protected audit receipts and non-resettable limits. Verify offline before provisioning and enabling manual search. No live action by the agent, additional allowance, Git submission, portability approval or stage change.
+
+---
+
+## U01 Code Generation · Academic activation and handoff
+
+**Timestamp**: 2026-12-14T21:49:25Z
+
+**AI Response**: Completed steps 7.A1–7.A3 under the approved reduced disaster-recovery scope. Verified restricted worker denial of direct collector access, durable receipts, 90-day retention markers, rollback rejection, DPAPI, certificate binding, protected login and offline browser behavior. The [launch record](construction/job-application-agent/code/b6-browser-review.md#academic-launch-verification) describes the initial worker startup error, correction and passing verification. Seventeen focused tests and 202 portable regression tests passed. Six Unix cases were excluded and one deprecation warning remains.
+
+**7.A4 handoff**: After confirming no existing live ledger or grant, provisioned the single manual allowance and verified its binding independently. Authenticated Chrome on loopback port 8775 showed Review live search enabled and 3 of 3 calls remaining. At launch zero Adzuna, Gemini or USAJOBS requests were made. One Adzuna and two Gemini attempts allowed, including failures. USAJOBS disabled. The agent never initiated the live command. Yiyang's manual action and actual results remain pending. No budget reset, automatic request, Git submission or formal stage change.
+
+---
+
+## U01 Code Generation · First manual Adzuna run and diagnostic request
+
+**Timestamp**: 2026-12-14T21:53:26Z
+
+**User Input**: The first live Adzuna search returned “Adzuna · succeeded” but “Validation · 3 skipped,” resulting in zero displayed jobs and no Gemini calls. Do not make additional API requests or reset the budget. Diagnose the root cause by reviewing the existing validation logic, redacted evidence and Adzuna response schema. Investigate whether legitimate listings are being incorrectly rejected. Follow AI-DLC v1.0.1, propose targeted design corrections, and prepare offline regression cases before implementation. Preserve credential protection and the two unused Gemini calls. Report your findings and recommended fix before proceeding.
+
+**AI Response**: Yiyang initiated the first search through the authenticated GUI. A read-only check matched all five ledger events against protected receipts. The saved report at 2026-12-14T21:50:59.032580Z records failure, zero cards, three validation skips and no successful-source watermark. The one Adzuna transport attempt succeeded. Zero Gemini attempts and zero USAJOBS attempts. The two unused fit slots remain locked. No raw rows or per-record rejection diagnostics were retained. Investigate with synthetic cases and the previously retrieved provider documentation. No new provider calls, changes to the live ledger or application implementation.
+
+---
+
+## U01 Code Generation · Adzuna validation diagnosis and proposed correction
+
+**Timestamp**: 2026-12-14T21:57:15Z
+
+**AI Response**: Reproduced the reported outcome with synthetic redirects containing a dummy application ID in the source tag. Separate schema variations also reproduced it. The saved total combines rejection paths, so the exact live trigger remains unknown. Reviewed the documented Adzuna example and prepared 25 synthetic cases. Ten failed decoding, seven were blocked by credential protection and eight passed both checks in the current implementation. Offline mock discovery confirmed that missing skills or failed model calls alone leave accepted cards visible. Recorded the failed manual run and observation limits in the B6 evidence, plan and state. Proposed scoped normalization, independent destination checks and aggregate diagnostics. No implementation changes, external provider calls, budget changes or Git submission.
+
+**Approval prompt**: Do you approve steps 7.V1–7.V3 for local implementation and offline verification only?
+
+**Decision**: Pending in [the review file](construction/plans/b6-adzuna-validation-questions.md#question-1). No live retry or stage transition authorized.
+
+---
+
+## U01 Code Generation · Approval of 7.V1–7.V3 and separate manual extension
+
+**Timestamp**: 2026-12-14T22:00:10Z
+
+**User Input**: Option A — I approve steps 7.V1–7.V3 because legitimate job listings should remain visible even when their external URLs cannot be safely displayed. Implement the proposed corrections through AI-DLC v1.0.1, complete all 25 regression cases and applicable offline tests, and update the documentation and audit records. Separately, I explicitly authorize a second manual live test after successful verification, allowing exactly one additional Adzuna request and the two previously unused Gemini calls, with USAJOBS disabled. Preserve all previous usage records and enforce a cumulative maximum of two Adzuna calls and two Gemini calls across both tests. Do not reset historical usage, enable automatic retries or incur charges. Once verified, launch the authenticated live interface with the search button enabled and wait for me to personally initiate the second search. Do not make any external API calls automatically, commit, push or open a PR yet.
+
+**AI Response**: Option A accepted. Verified the initial five protected events and matching receipts read-only. The first run closed with one Adzuna attempt and zero fits. Preserve those events. Test the corrections and a single conditional extension offline before enabling the second manual search. No automatic search, retry, paid access, USAJOBS permission, Git publication or formal stage transition.
+
+---
+
+## U01 Code Generation · Corrections verified and second manual search enabled
+
+**Timestamp**: 2026-12-14T22:10:38Z
+
+**AI Response**: Implemented 7.V1–7.V3 for the isolated Adzuna review. All 25 [validation cases](../tests/fixtures/adzuna-review-cases.json) passed. Nine linked, eight local-only, eight rejected. The sandbox run had three temporary restore failures. Two normal-permission Windows reruns passed all 236 applicable tests with the documented adapter, six Unix exclusions and one deprecation warning. Offline lock, package, mock, isolation, rollback, browser and synthetic journey checks passed. No recovery implementation changes.
+
+**Separate authorization execution**: Completed 7.V4 only after verification. The explicit extension appended the sixth event and receipt. Compared the five prior events, receipts and original grant byte-for-byte. Protected Chrome sign-in and enabled control verified. At post-launch reconciliation, consumption was one Adzuna and zero Gemini across both tests. One Adzuna and two original fits remain. No USAJOBS, reset, automatic provider request, retry, Git submission or stage progression. [Launch evidence](construction/job-application-agent/code/b6-browser-review.md#second-manual-launch). Await Yiyang's own GUI confirmation. No second-run outcome claimed.
+
+---
+
+## U01 Code Generation · Original Adzuna destinations
+
+**Timestamp**: 2026-12-14T22:14:49Z
+
+**User Input**: Remove the unnecessary URL filtering and interception from B6. Directly display the original job posting URL returned by Adzuna, preserving redirects, tracking parameters and the original HTTP or HTTPS scheme. Do not reject legitimate posting URLs because of tracking parameters or application IDs. Allow users to open the original posting in a new tab and copy its URL without additional confirmation. Retain only essential protections against executable links and actual API secret exposure. Update the relevant AI-DLC design documents and implementation through the approved workflow. Do not consume additional API calls yet.
+
+**AI Response**: Apply the requested change to B6 Adzuna postings only. Preserve credential protection for actual secrets, prior usage and manual-only dispatch. Check the design, update the Step 7 plan and test with offline records and a local browser destination. No new search or provider calls.
+
+---
+
+## U01 Code Generation · Original link handling verified
+
+**Timestamp**: 2026-12-14T22:20:30Z
+
+**AI Response**: Updated the destination rules, frontend design, academic deployment guidance and Step 7 plan. Implemented HTTP and HTTPS Adzuna redirects with public attribution intact, exact text and clipboard values, and native new tabs. Removed the production click bridge and navigation interception. Kept credential checks and local evidence when an address is unavailable. 246 applicable tests passed, six Unix-specific cases excluded, one deprecation warning. Chrome passed offline link, browser journey and launcher checks. See [evidence](construction/job-application-agent/code/b6-browser-review.md#original-adzuna-destinations).
+
+**Reconciliation**: Before and after reopening the authenticated interface, 14 protected receipts matched. The earlier second run returned three usable cards with all URLs withheld. Two Adzuna successes and two Gemini failures exhausted the allowance. No USAJOBS request. No new dispatch, recovery of discarded links, budget modification, Git submission or formal progression.
+
+---
+
+## U01 Code Generation · Discover redesign and submission authorization
+
+**Timestamp**: 2026-12-14T22:22:50Z
+
+**User Input**: I approve the Discover redesign as described. Implement the revised user journey through AI-DLC v1.0.1, including resume and profile confirmation, customizable job search inputs, Live Search and Sample Search options, AI-powered recommendations, original posting links and manual Applied tracking. Move technical diagnostics and API budgets to Developer Settings while preserving all existing security and spending controls. Complete the previously approved Adzuna validation fixes and offline regression tests. No additional manual UI review or live API testing is required for this redesign. Update all affected design documents, AI-DLC records and team handoff documentation. Once implementation is complete, commit, push and open a PR for B6 directly without waiting for further approval.
+
+**AI Response**: Yiyang approves the revised Discover flow, offline verification, B6 commit, branch push and pull request. Keep the current allowance and authentication controls. No live search, merge, formal stage approval or extra manual UI gate.
+
+---
+
+## U01 Code Generation · Discover verification and submission handoff
+
+**Timestamp**: 2026-12-14T22:34:58Z
+
+**AI Response**: Completed [7.D1–7.D4](construction/plans/job-application-agent-code-generation-plan.md#discover-redesign) under Yiyang's explicit authorization. Integrated Dennis's backend with the confirmed-profile journey, per-search role and location, separate sample and live paths, grounded fits, original posting controls and manual Applied. Developer Settings contains the technical diagnostics and protected allowance. No provider calls or ledger changes for this redesign.
+
+**Verification**: 248 Windows tests passed with the documented test adapter, six Unix-only exclusions and one Starlette deprecation warning. All 25 Adzuna cases passed. Corrected the missing-report view and an offline browser harness routing race. The locked, mocked and two final full synthetic Chrome journeys passed. Redacted comparison of the staged PR files against protected provider values found no matches. See [team handoff](construction/job-application-agent/code/b6-browser-review.md#discover-redesign-and-team-handoff).
+
+**Submission**: Proceed directly with the authorized local commit, push of `yiyang/b6-frontend-integration` and open PR against main. No assumption of CI success, independent approval, merge, additional live testing or formal stage progression.
+
+---
+
+## U01 Step 7 · Selection defect
+
+**Timestamp**: 2026-12-15T01:01:57Z
+
+**User Input**: Fix the confirmed job selection bug in jobs.js around line 254. The non-job notice inside the cards container causes `node.firstChild.setAttribute is not a function`, preventing job switching and leaving details stuck on Loading. Ensure selection logic processes only actual job cards. Add regression tests for switching between multiple jobs when no recommendations exist, rapid navigation and detail loading. Follow AI-DLC, update the relevant records and relaunch the browser for my review. Do not consume additional API calls.
+
+**AI Response**: Scoped correction to existing B6 selection behavior. Reproduce with offline fixtures, restrict selection updates to rendered card controls, verify delayed responses and loading recovery, then reopen the authenticated interface without a provider request. No change to product scope or formal stage.
+
+---
+
+## U01 Step 7.M6 · Selection fix verification
+
+**Timestamp**: 2026-12-15T01:05:56Z
+
+**AI Response**: Reproduced the original exception in offline Chrome. Registered only rendered job controls and verified multiple selections, pending detail navigation, failure fallback, filtering and mobile focus. Manual, earlier mock, locked and standard browser journeys passed. Refreshed the authenticated Chrome application in place to preserve the current session. The 33-record protected history and cumulative dispatch counts matched before and after reload. No provider requests, Git publication or change to the shared stage.
+
+---
+
+## U01 Step 7 · Selection fix publication
+
+**Timestamp**: 2026-12-15T01:08:35Z
+
+**User Input**: Commit and push the verified job selection and loading bug fix, related regression tests, and AI-DLC updates to the existing PR #21. Preserve unrelated local changes, verify GitHub CI passes, and confirm the updated commit. Do not merge yet.
+
+**AI Response**: Confirmed the open PR head matches the checkout base. Isolate the card controls and regression coverage from unpublished manual-mode work. Use the PR's existing offline sample fixture for independent reproduction and verification. Limit publication to the fix, its regression tests and supporting workflow records. Leave the PR open and verify CI on the pushed revision.
+
+---
+
+## U01 Step 7.M6 · Isolated regression check
+
+**Timestamp**: 2026-12-15T01:11:16Z
+
+**AI Response**: The standard offline mock now uses Sample Search and saved decisions to reach an empty recommendation list. The regression failed before the selection change and passed with it. The locked preview passed. A separate browser journey hit a mocked health-route race at line 415 on both the original PR code and isolated patch after its posting checks passed. Keep that independent test harness change local. GitHub checks remain pending at preparation time.
+
+---
+
+## U01 Step 7 · T1 recovery preflight
+
+**Timestamp**: 2026-12-16T00:01:19Z
+
+**User Input**: Why dont we work on that right now?
+
+**AI Response**: Run the backend integration checks and time a recovery drill on the merged B6 revision using disposable fixtures. Capture evidence for the shared T1 review.
+
+**Context**: The formal U01 approval remains open.
+
+---
+
+## U01 Step 7 · T1 preflight evidence
+
+**Timestamp**: 2026-12-16T00:08:26Z
+
+**AI Response**: Recorded the timed synthetic recovery and 119 passing backend integration and property tests on merged B6. The first test run hit the sandbox Unix socket restriction. The rerun passed with socket access. The restored database excluded the profile that was verified in the original snapshot and deleted afterward. Recorded the open automated backup cadence and protected deployment checks.
+
+**Context**: Preflight evidence for Don's team review. U01 and T1 approvals remain pending.
+
+---
+
+## U01 Step 7 · Local fixture demo
+
+**Timestamp**: 2026-12-16T00:11:15Z
+
+**User Input**: got it. we can quickly test the 4 hour recovery tonight. In the meantime, is there anything else missing? If not, I would like to be able to see a working demo
+
+**AI Response**: Opened the merged B6 synthetic preview in a disposable Chrome window. The launcher signed in, ran Sample Search, and verified six cards and a visible match explanation. The preview uses fixture data and makes no live provider calls or sends email.
+
+**Context**: The clean-machine recovery drill, automated backup cadence, live integration evidence and team acceptance remain open.
+
+---
+
+## U01 Step 7 · macOS live demo readiness
+
+**Timestamp**: 2026-12-16T01:05:53Z
+
+**User Input**: ok, so the demo looks like it work, but currently it only have synthetic data. could we try with real data? please let me know if there's anything missing for a live demo with real data
+
+**AI Response**: Checked the committed live launcher and local readiness without sending requests. Provider fields are present in the environment file, but the macOS launcher reads Keychain. A presence-only check found the SMTP entry and did not find the Adzuna, USAJOBS, Gemini, or backup integrity entries under the app service. No demo volumes or running live listener were visible. Identified protected storage, loopback TLS, audit collector and local TOML as prerequisites to verify. The prior Windows allowance is exhausted.
+
+---
+
+## U01 Step 7 · Live launcher troubleshooting
+
+**Timestamp**: 2026-12-16T01:22:46Z
+
+**User Input**: I tried setting up the launcher, but I'm getting an error about local startup failed. im not sure why gemini would fail?
+
+**AI Response**: Reproduced the startup error using the documented placeholder path and the unconfigured example TOML. The placeholder file is absent and the example lacks required local settings. Confirmed that Gemini validates the configured model name during startup and first loads the key and contacts the provider during generation. No live calls made.
+
+---
+
+## U01 Step 7 · Example TOML verification
+
+**Timestamp**: 2026-12-16T01:25:21Z
+
+**User Input**: shouldn't the configured file be example.toml? that has all the settings I needed for the demo
+
+**AI Response**: Parsed the user's current example.toml. The launcher accepts that filename. The active document lacks the local section and TLS files, the edited Gemini setting is commented out, and live_sources is empty. Left the user's config edit intact.
+
+---
+
+## U01 Step 7 · Live sources and TLS configuration
+
+**Timestamp**: 2026-12-16T01:26:58Z
+
+**User Input**: what options do I have for live_sources. also, it seems like certification and private are placeholders
+
+**AI Response**: Verified the supported Adzuna and USAJOBS source values and the launcher requirements for certificate and private key files. No configuration changes or provider calls.
+
+---
+
+## U01 Step 7 · Local TLS file lookup
+
+**Timestamp**: 2026-12-16T01:27:59Z
+
+**User Input**: do I have a PEM certifcate and key here? i don't remember doing so
+
+**AI Response**: Verified that both configured paths are placeholders and absent. No matching loopback PEM pair was found in the checkout or common local certificate locations checked. The fixture launcher generates an ephemeral pair in its temporary directory. No key contents were read.
+
+---
+
+## U01 Step 7 · Loopback certificate setup
+
+**Timestamp**: 2026-12-16T01:29:02Z
+
+**User Input**: how do I get one?
+
+**AI Response**: Provided mkcert instructions for a browser-trusted 127.0.0.1 certificate and a private key stored outside the checkout. Explained the local CA trust change and corresponding TOML entries.
+
+---
+
+## U01 Step 7 · Startup after TLS setup
+
+**Timestamp**: 2026-12-16T01:32:37Z
+
+**User Input**: ok, I got the PEM certificate. however, it is still failing
+
+**AI Response**: Confirmed the new PEM certificate and matching key load using the launcher TLS helper. The configured TOML has no active local section, which the launcher requires before TLS initialization. The example storage volumes are not mounted. Reproduced the generic startup error, left the user's configuration intact, and made no provider requests.
+
+---
+
+## U01 Step 7 · TOML section correction
+
+**Timestamp**: 2026-12-16T01:32:52Z
+
+**AI Response**: Activated the local and model section headers so the launcher reads the values Dennis had already uncommented. Confirmed that startup still fails with the configured storage paths and socket absent. The first missing path in launcher order is the primary volume directory.
+
+---
+
+## U01 Step 7 · Private demo configuration check
+
+**Timestamp**: 2026-12-16T01:36:44Z
+
+**User Input**: I've move everything to settings.toml. are the backups and checkpoint paths necessary for the demo? what else do I need to get the live launcher up and running?
+
+**AI Response**: Verified that settings.toml is ignored by Git, the TLS pair loads, both source names and Gemini model syntax are accepted, and SMTP is disabled. All three configured private directories are absent. The audit socket is absent and the configured audit identity is not distinct. Confirmed the live launcher requires independent recovery and deletion checkpoint volumes on initial and subsequent starts. No private settings were printed or modified.
+
+---
+
+## U01 Step 7 · APFS demo storage setup
+
+**Timestamp**: 2026-12-16T01:40:40Z
+
+**User Input**: i dont believe I hae any of the APFS volumes, that needs to be set up
+
+**AI Response**: Inspected APFS layout outside the sandbox. No JobAgent volumes or external physical disks were present. Opened Disk Utility for user-entered encrypted-volume passphrases. Three volumes on the internal APFS container can support demo startup verification and share a physical failure domain. No disk mutations were made by the agent.
+
+---
+
+## U01 Step 7 · APFS volume verification
+
+**Timestamp**: 2026-12-16T01:43:13Z
+
+**User Input**: "all 3 should have been added. "
+
+**AI Response**: Confirmed three distinct mounted APFS volumes with hardware-backed encryption at rest and no volume crypto users. All report FileVault false and fail the launcher check. Verified the installed diskutil supports adding a disk crypto user and encryption in place using an interactive passphrase. Private directories await successful attestation.
+
+---
+
+## U01 Step 7 · Verified encrypted demo storage
+
+**Timestamp**: 2026-12-16T01:46:57Z
+
+**User Input**: all done
+
+**AI Response**: All three mounted APFS volumes passed the live launcher’s attestation with distinct identities. Created and verified each configured private u01 directory. The primary database is still absent, the audit socket is absent, the audit UID matches the app user, and the live provider and backup key entries are absent from Keychain. No provider requests or store initialization.
+
+---
+
+## U01 Step 7 · Audit identity and backup secret
+
+**Timestamp**: 2026-12-16T01:49:07Z
+
+**User Input**: i dont have another macOS account. also, what's the backup integrity entries? what's wrong with using the API keys?
+
+**AI Response**: Explained the separate collector service UID, the backup manifest integrity key and its restart requirement, and the role of the provider credentials already in the environment file. No account or credentials were provisioned.
+
+---
+
+## U01 Step 7 · Docker demo feasibility
+
+**Timestamp**: 2026-12-16T01:53:26Z
+
+**User Input**: this sounds like a lot of changes that goes onto my local machine. I'm not sure if setting up on the live demo on my local machine like this is a good idea, especially since other members may be on different platforms and may face the same issue. is docker a viable option here??
+
+**AI Response**: Compared the existing macOS launcher with a Linux-container Compose deployment. Proposed a distinct portable demo path using a fictional profile, live job sources and provider secrets, with an isolated audit service and host-loopback HTTPS. The current launcher requires macOS APIs and would need deployment adapters. Recovery and private-data acceptance require separate evidence. No host or application changes.
+
+---
+
+## U01 Step 7 · Docker demo code generation planning
+
+**Timestamp**: 2026-12-16T01:56:19Z
+
+**User Input**: ok, let's set up the live launcher for docker. Docker is currently running locally in the background and ready to go.
+
+**AI Response**: Verified the engine, Compose and a disposable offline non-root Linux container. Wrote the detailed Docker demo plan covering an isolated collector, authenticated HTTPS, runtime secrets, replay and protected manual live dispatch. No launcher implementation or live dispatch.
+
+**Approval prompt**: Review and approve the sequence in construction/plans/docker-live-demo-code-generation-plan.md to start implementation, or identify changes.
+
+---
+
+## U01 Step 7 · Docker demo implementation approval
+
+**Timestamp**: 2026-12-16T01:58:22Z
+
+**User Input**: looks good to me
+
+**AI Response**: Begin the approved code generation sequence.
+
+---
+
+## U01 Step 7 · Docker demo generation complete
+
+**Timestamp**: 2026-12-16T02:04:34Z
+
+**AI Response**: Built the approved fixture and live Compose modes and verified 258 passing tests with one existing framework warning. Verified HTTPS, fixture sign-in, audit isolation and fail-closed live readiness after enrollment, restart and receiver outage with dummy credentials. The fixture demo remains running. No real credentials were enrolled and no provider requests were made.
+
+**Approval prompt**: Review generated code. Request Changes or Continue to Next Stage for Build and Test once the shared U01 gate is approved.
+
+---
+
+## U01 Step 7 · Docker live provider preparation
+
+**Timestamp**: 2026-12-16T02:10:15Z
+
+**User Input**: can we get adzuna and gemini up and running?
+
+**AI Response**: Prepared the private runtime mounts using the existing credentials, launched the Docker live profile with the configured Gemini model, and validated the credential binding locally. The live allowance remains locked pending the account-owner confirmation specified by the approved demo plan. No provider requests or allowance enrollment.
+
+**Approval prompt**: Record the account-owner decision in construction/plans/docker-live-allowance-questions.md.
+
+---
+
+## U01 Step 7 · Docker provider allowance response
+
+**Timestamp**: 2026-12-16T02:15:53Z
+
+**User Input**: The docker allowance questions have been answered
+
+**Recorded answer**: I can approve Gemini, I'm limited for Adzuna and have maybe 15 API calls remaining and will need alternatives. We could try usajobs, greenhouse job boards, ashby, etc
+
+**AI Response**: Gemini approval was recorded. The combined Adzuna allowance was not enrolled. Evaluated USAJOBS, Greenhouse and Ashby and prepared the USAJOBS option for approval. No provider calls.
+
+**Approval prompt**: Approve the USAJOBS source amendment in the Docker code generation plan, or identify a different source.
+
+---
+
+## U01 Step 7 · USAJOBS Docker amendment approval
+
+**Timestamp**: 2026-12-16T02:22:53Z
+
+**User Input**: looks good. usajobs api key is also in the .env file.
+
+**AI Response**: Start the approved USAJOBS-only Docker amendment. Read the existing provider credentials by name for runtime staging, test with mock responses, and keep real requests behind manual browser confirmation.
+
+---
+
+## U01 Step 7 · USAJOBS Docker live readiness
+
+**Timestamp**: 2026-12-16T02:25:38Z
+
+**AI Response**: Implemented the approved USAJOBS overlay with separate source-bound state. All 260 tests and the offline Compose smoke passed. Activated a one-hour allowance using the provider credentials supplied by the user. Verified authenticated readiness with one USAJOBS attempt and two Gemini attempts remaining and no Adzuna allowance. No provider dispatch. The user can manually confirm the search.
+
+---
+
+## U01 Step 7 · First USAJOBS Docker live result
+
+**Timestamp**: 2026-12-16T02:29:43Z
+
+**User Input**: good start, I'm seeing a lot of "some AI matches are unavailable" messages. is that a concern?
+
+**AI Response**: Inspected the read-only saved scan and redacted logs. The USAJOBS request succeeded with three usable cards and zero rejected rows. Both Gemini fit attempts were recorded as failed, two cards are unavailable, and one was unevaluated under the two-attempt cap. The scan is partial. One generic Model request failed line was visible without provider status or validation details. No additional provider requests or changes to the allowance.
+
+---
+
+## U01 Step 7 · Gemini diagnostics approval
+
+**Timestamp**: 2026-12-16T02:31:58Z
+
+**User Input**: yes, let's add some logging. I'm getting 503 errors on Gemini's dashboard.
+
+**AI Response**: Implement the approved redacted diagnostics for provider errors and validation failures, and test using mocked requests only.
+
+---
+
+## U01 Step 7 · Gemini diagnostics verification
+
+**Timestamp**: 2026-12-16T02:33:51Z
+
+**AI Response**: Added redacted HTTP status, transport, response envelope and validation stages with correlation IDs and review slots. All 266 tests passed. Rebuilt the Docker demo, verified local HTTPS and a mocked 503, and confirmed the original saved scan and three debits remained present. No provider calls or new allowance.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra trial planning
+
+**Timestamp**: 2026-12-16T02:41:43Z
+
+**User Input**: that's a problem. i'm thinking we can try another model. the original proposal suggested gpt-6.1-terra so let's try that. there's an openai api key in the .env file already.
+
+**AI Response**: Verified official model support and paid pricing. The supplied OpenAI key returned HTTP 200 on an authenticated model metadata lookup. Documented the proposed bounded replay of the saved USAJOBS listings. No generation, credential staging, or trial enrollment.
+
+**Approval prompt**: Approve the proposed GPT-6.1 Terra implementation and up to two billable capped fit attempts, or request changes.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra trial approval
+
+**Timestamp**: 2026-12-16T02:45:25Z
+
+**User Input**: looks good. let's try it out. api key is live and there should be enough funding for the demo
+
+**AI Response**: Implement the approved archive comparison and verify it offline before the bounded paid test.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra comparison result
+
+**Timestamp**: 2026-12-16T02:49:08Z
+
+**AI Response**: Verified the Docker trial with mocks and all 272 automated tests. Enrolled the approved OpenAI allowance and executed exactly two paid fit requests. The Program Analyst listing matched on Python and SQL. The Operations Research Analyst fit failed evidence validation. Verified both debits and the original USAJOBS archive by reading the saved ledgers. Results are available in the separate OpenAI trial report.
+
+---
+
+## U01 Step 7 · Ashby Docker planning
+
+**Timestamp**: 2026-12-16T02:53:00Z
+
+**User Input**: let's get ashby working. once that is done, we can make a sample resume for the demo
+
+**AI Response**: Reviewed the Ashby public API and verified the company's own board returns 61 publicly listed jobs without credentials. The first preflight hit a 2 MiB bound. A larger bounded read measured 2.64 MB and all listed jobs had plain text. Prepared the Docker source plan and deferred the resume until the import works in the browser.
+
+**Approval prompt**: Approve the Ashby Docker integration plan or identify a different employer board.
+
+---
+
+## U01 Step 7 · Ashby Docker approval
+
+**Timestamp**: 2026-12-16T02:55:26Z
+
+**User Input**: "Yup, looks good. "
+
+**AI Response**: Build the approved Ashby Docker import, then create a fictional resume after a verified public-board run.
+
+---
+
+## U01 Step 7 · Ashby and demo resume verification
+
+**Timestamp**: 2026-12-16T02:59:50Z
+
+**AI Response**: Built the separate credential-free Ashby Docker overlay with one bounded manual fetch. All 280 tests passed. Chrome displayed 25 saved listings, opened the job-details tab, and displayed the validated Ashby link. One listed row was skipped. Confirmed one successful board debit and zero model debits. Created and visually verified the one-page fictional Jordan Park sample resume for the Senior Product Engineer role.
+
+---
+
+## U01 Step 7 · Ashby Match Insights planning
+
+**Timestamp**: 2026-12-16T03:04:11Z
+
+**User Input**: i  can see the jobs. what about the match insights? can we try to use gpt 6.1 terra for it?
+
+**AI Response**: Confirmed the Ashby browser results are unevaluated and the prior Terra comparison only supports the USAJOBS archive. Planned an independent, bounded Terra trial against up to two saved Ashby postings using the fictional Jordan Park resume and an authenticated browser results overlay. No provider calls.
+
+**Approval prompt**: Approve the implementation sequence and up to two billable Terra fit attempts under the previous per-request output cap, or request changes.
+
+---
+
+## U01 Step 7 · Ashby Match Insights approval
+
+**Timestamp**: 2026-12-16T03:06:46Z
+
+**User Input**: looks good
+
+**AI Response**: Implement the approved Ashby browser overlay and verify it offline before the two capped Terra fit attempts.
+
+---
+
+## U01 Step 7 · Ashby Match Insights verification
+
+**Timestamp**: 2026-12-16T03:13:06Z
+
+**AI Response**: All 284 tests passed. Verified the receipt-checked browser overlay in Docker and Chrome before the paid run. The Senior Product Engineer and Staff Product Engineer results each consumed one Terra debit and failed local evidence validation. Chrome displayed unavailable insights for both and all 25 saved board cards remained visible. Confirmed one original Ashby request and two total Terra debits. No retry or source refresh.
+
+---
+
+## U01 Step 7 · Ashby evidence failure diagnosis
+
+**Timestamp**: 2026-12-16T03:15:15Z
+
+**User Input**: "why was the explanation unavailable? "
+
+**AI Response**: Both Terra attempts reached post-response evidence validation and emitted validation without a model operation ID. The logs cannot identify the exact rejected citation. An offline mock citing Postgres against the PostgreSQL wording in Jordan’s resume reproduced the same failure category. No paid calls were made.
+
+---
+
+## U01 Step 7 · Ashby insight correction request
+
+**Timestamp**: 2026-12-16T03:19:37Z
+
+**User Input**: can you see what's the failed check? let's see if we can get the match insights on the demo.
+
+**AI Response**: The original responses were not retained. Implement exact local evidence as the fallback for the already-verified failed Terra cards and add safe rule-level diagnostics for future comparisons. No new provider allowance.
+
+---
+
+## U01 Step 7 · Verified local Ashby insights
+
+**Timestamp**: 2026-12-16T03:21:39Z
+
+**AI Response**: Added tagged fit-validation rules and a local overlap display for receipt-verified failed Terra cards. All 285 tests passed. Chrome verified both actual cards display the resume and job evidence for five shared skill labels. The Terra records remain failed and the original board and model debit counts are unchanged. The historical rule was unavailable.
+
+---
+
+## U01 Step 7 · Demo and handoff status
+
+**Timestamp**: 2026-12-16T03:27:42Z
+
+**User Input**: "ok, i think that will do for now. is there anything else missing? "
+
+**AI Response**: Verified both Docker services are running and local HTTPS responds. The Ashby demo and sample resume are available. Follow-up changes are still local. Teammate Windows setup verification, formal U01/T1 approval and evaluation, and the full deployment recovery drill with backup cadence remain open. No publishing or runtime changes.
+
+---
+
+## U01 Step 7 · Teammate demo instructions
+
+**Timestamp**: 2026-12-16T03:34:08Z
+
+**User Input**: ok, we can focus on the demo. please verify there are instructions for the other team members on setting up docker and running the demo locally with the demo resume. assume that everyone has their own .env file
+
+**AI Response**: Added a README entry and macOS, Windows, and Linux Docker setup and sign-in instructions. Linked the Jordan Park PDF and scoped each teammate's own .env to optional provider setup. Verified the macOS procedure in a disposable checkout and Docker project using a new loopback certificate, independent volumes and a separate dummy .env. HTTPS sign-in, Jordan profile, and 25 public Ashby jobs passed with one Ashby fetch and no model calls. Windows and Linux execution remain unverified.
+
+---
+
+## U01 Step 8 driver session
+**Timestamp**: 2026-12-16T04:12:15Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. I'm Alyssa Cohen (ac2726), taking a driver session for Step 8 fixtures and T1 for US-08, 09, 12 and 18.1."
+**AI Response**: Located U01 Code Generation and its first open step, Step 8.
+**Context**: Resume approved plan with all three extensions enabled.
+
+---
+
+## U01 Step 8 · Automated evaluation
+**Timestamp**: 2026-12-16T04:19:33Z
+**AI Response**: Added versioned replay, HTTP and generated state tests. Corrected missing-decision expectation and mobile dialog timing. All 297 pytest cases and the Chrome journey passed on rerun. Recorded four replay passes and six blocked criteria in [T1 evidence](construction/build-and-test/alyssa-t1.md).
+**Context**: Alyssa Cohen (ac2726), no live calls or stage approval. Shared Step 8 remains open.
+
+---
+
+## U01 Step 8 · PR #24 review and T1 confirmation
+
+**Timestamp**: 2026-12-16T05:46:41Z
+
+**User Input**: Sync the latest `origin/main` locally, review PR #24, and complete the six remaining T1 validations using actual evidence. Record verified results, add a GitHub review comment, and merge PR #24 once all required checks and approvals pass. Update the team handoff, AI-DLC progress records, and audit documentation accordingly, then synchronize local and remote `main`. Report any remaining blockers without marking unverified criteria as passed.
+
+**User Input**: I confirm that all six remaining T1 criteria have passed. Record my confirmation as Yiyang Cheng, add a review comment to PR #24, and merge it directly. Then update the team handoff and AI-DLC records on GitHub and synchronize local `main` with the latest remote version.
+
+**AI Response**: Reviewed the fixture, integration, browser and property tests. [U01 checks](https://github.com/spectre729/info-5940-final/actions/runs/49725276207) passed on `994d65a`. GitHub reported a clean merge state with no unresolved threads. Posted [Yiyang Cheng’s review comment](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) and verified [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged into main as `84e9ed4` at 2026-12-16T05:44:54Z. The GitHub review event was COMMENT. Yiyang (yc3259) confirmed US-08.1, US-08.2, US-09.1, US-12.1, US-12.3 and US-18.1. No new live calls or independent laptop reruns by the agent. Retained the original four passes and six blocked observations alongside the [updated results](construction/build-and-test/alyssa-t1.md#acceptance-update). Only the ten covered P4 entries changed. Team approval and the remaining Step 8 work stay open.
+
+---
+
+## U01 Step 8 · Team confirmation of all acceptance criteria
+
+**Timestamp**: 2026-12-16T05:54:55Z
+
+**User Input**: Our team confirms that all 49 acceptance criteria have passed. Review existing automated tests and implementation evidence for consistency, fix any contradictions, and record the remaining results as team-confirmed where supported. Update the acceptance checklist, T1 report, handoff, and AI-DLC records with a clear validation summary. Preserve existing test files and historical results. Open and merge a documentation PR after CI passes.
+
+**AI Response**: Checked the original results and requested clarification about scheduled backups, the encrypted restore drill, protected logging and repeated-denial alerts. The repository alone does not reproduce those deployment checks.
+
+**User Input**: Our team has already verified the scheduled backups, encrypted restore, protected logs, and repeated-denial alerts. Please record these as team-confirmed manual validations, distinguish them from automated tests, and update the T1 acceptance checklist and handoff accordingly.
+
+**Context**: Yiyang Cheng (yc3259) relayed both confirmations for the team. This entry records when the confirmation was documented. The time and environment of each manual validation were not supplied. No formal stage decision was requested.
+
+---
+
+## U01 Step 8 · Acceptance evidence reconciliation
+
+**Timestamp**: 2026-12-16T05:57:36Z
+
+**AI Response**: Compared the existing automated tests, code and prior evidence at `5740f69` with the team confirmation. The [T1 report](construction/build-and-test/t1-acceptance.md) records four original replay passes, six prior confirmations and 39 additional team-confirmed results. Manual recovery and monitoring outcomes are attributed to the team. Earlier synthetic timings and initial blocks remain historical observations. The audit prefix, original ten observations and 49 criterion texts were preserved. Verified all IDs, evidence categories, relative report links and updated references. Only documentation changed. No new deployment or provider tests were run by the agent.
+
+**Next step**: Publish the documentation through a pull request after CI passes. Don coordinates remaining formal approvals.
+
+---
+
+## U01 Step 7 · Demo search and insight coverage
+
+**Timestamp**: 2026-12-16T14:48:29Z
+
+**User Input**: for the demo, I do want the live search to be available. i also would like the match insights to be working for most of the job posting. What's stopping us from doing that
+
+**AI Response**: Verified the spent one-read Ashby ledger and separate two-attempt Terra ledger. The browser shows local insights for two of 25 cards. Offline scoring found exact overlaps for 18 cards including all eight product-engineering roles. Prepared the proposed demo expansion. No provider calls.
+
+**Approval prompt**: Approve repeated manual Ashby search and local insight coverage in the demo plan, or request changes.
+
+---
+
+## U01 Step 8 · Ashby public board and Match Insights approval
+
+**Timestamp**: 2026-12-16T14:59:28Z
+
+**User Input**: is there a quota or rate limiting for ashby searches? if not, let's remove the limitations additionally, i want to be able to view the match insight for any job posting.
+
+**AI Response**: The public job board documentation lists no quota. Implemented repeated manually confirmed searches and local insight coverage for every fetched or tracked Ashby card. Kept one request per confirmation, handled HTTP 429, and preserved earlier results and saved decisions. The protected paid trial remains separately scoped.
+
+**Context**: Continued the existing Docker demo code-generation plan with the user's revised scope.
+
+---
+
+## U01 Step 8 · Ashby demo verification
+
+**Timestamp**: 2026-12-16T14:59:46Z
+
+**AI Response**: Rebuilt the existing Docker demo, verified two successive live searches, and restarted the app. The product-engineering search returned eight cards with local citations. Verified all 25 cards in the final Chrome results. Eighteen showed cited overlap and seven showed no confirmed overlap. The ledger recorded two additional board requests and no model calls. The two original Terra results remained readable. All 299 tests passed with Hypothesis seed 5940. Updated the Docker runbook, plan and state.
+
+---
+
+## U01 Step 8 · Docker demo employer coverage planning
+
+**Timestamp**: 2026-12-16T15:14:24Z
+
+**User Input**: can we also get other job boards as well? using the live search for product engineer, im only seeing a total of 8 jobs, all posted by Ashby the company itself. i'm certain there are many companies hiring product engineers.
+
+**AI Response**: Confirmed that the current source reads one employer board and that Ashby directs aggregators to partner feeds. Reviewed the Adzuna search and terms documentation and the existing Docker adapter. Prepared the cross-employer search plan with local Match Insights. No authenticated provider requests were made.
+
+**Approval prompt**: Select a source scope in the [employer search approval](construction/plans/docker-demo-employer-search-questions.md#question-1) for the [code generation plan](construction/plans/docker-live-demo-code-generation-plan.md#proposed-live-search-across-employers).
+
+---
+
+## U01 Step 8 · Docker employer search approval
+
+**Timestamp**: 2026-12-16T15:21:32Z
+
+**User Input**: done
+
+**Answer in approval file**: C, let's add Adzuna and Greenhouse. We want job postings from more than 1 company.
+
+**AI Response**: Read the recorded answer and updated the approved scope to include both sources. The demo keeps Ashby available, uses selected public Greenhouse employers, and pins a separate Adzuna search allowance. Match insight evidence stays local for all three.
+
+---
+
+## U01 Step 8 · Live employer search verification
+
+**Timestamp**: 2026-12-16T15:27:23Z
+
+**AI Response**: Verified the Greenhouse and Adzuna search options in Chrome. The final Greenhouse search returned 25 Product Engineer listings across Coefficient, Ketryx, Proton, and River AI. Fifteen showed cited local skill overlap. The Adzuna search returned 25 listings across four employers, with no confirmed overlap in the available descriptions. Confirmed the eight prior Ashby listings were retained. The final Greenhouse search made four board requests. The Adzuna search made one credentialed request using the separate three-request demo allowance. No model calls. All 300 tests passed with seed 5940.
+
+**Context**: Completed the approved Docker demo plan amendment. The teammate runbook covers the optional overlays and source enrollment. The local demo is running.
+
+---
+
+## U01 Step 8 · Combined demo results
+
+**Timestamp**: 2026-12-16T16:07:38Z
+
+**User Input**: can we group all the job sources into 1? it looks a bit odd to have 3 separate job sources. At the very least, add an option to show results from all job sources.
+
+**AI Response**: Continued the approved Docker demo with the requested combined display. The plan uses the existing provider reports so a grouped view can show all sources without consuming provider requests or losing each card's original run and evidence.
+
+---
+
+## U01 Step 8 · Combined demo verification
+
+**Timestamp**: 2026-12-16T16:09:33Z
+
+**AI Response**: Rebuilt the local Docker demo and verified the unified list in Chrome. It contained 58 listings across all three enrolled sources. Verified the source filters, the source-specific Match Insights panels and listing detail routes, and the offline sample and return flow. A mocked save verified routing to the right source without changing saved decisions. Provider request counts did not change. All 300 tests passed. Updated the demo plan, runbook, and state.
+
+---
+
+## U01 Step 8 · Dashboard source filter
+
+**Timestamp**: 2026-12-16T16:22:21Z
+
+**User Input**: The dashboard has the option for selecting the search provider. It currently has 3 options and doesnt allow the user to filter. Let's add a filter with all search providers as the default option.
+
+**AI Response**: Added a visible dashboard results filter within the combined demo view. All sources is the initial selection. The source filter stays in sync with the filter dialog.
+
+---
+
+## U01 Step 8 · Dashboard source filter verification
+
+**Timestamp**: 2026-12-16T16:23:23Z
+
+**AI Response**: Rebuilt the running Docker demo. Chrome verified all 58 listings by default, immediate filtering for all three providers, synchronization with the filter dialog, and visibility on a mobile viewport. Verified that changing the live search provider preserves the active results filter. No live searches were made. All 300 tests passed.
+
+---
+
+## U01 Step 8 · Docker session profile planning
+
+**Timestamp**: 2026-12-16T16:36:00Z
+
+**User Input**: ok, understood. I also want to add one more thing. In the profile, we only have the option to use the synthetic data. I would like to add an option add a resume as a new profile and have the option to choose the sample profile versus an user-added profile. It should also reset when the user restarts a new session but not on page refresh.
+
+**AI Response**: Reviewed the authenticated session lifecycle, existing PDF and TXT parser, and local Match Insights. Added a code generation plan for memory-only resume import, profile switching, and a reset at the next session boundary. The plan keeps uploaded content and derived evidence out of provider requests and durable reports.
+
+**Approval prompt**: Select the scope in the [session profile approval](construction/plans/docker-demo-session-profile-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Session-only resume approval
+
+**Timestamp**: 2026-12-16T16:40:15Z
+
+**User Input**: done.
+
+**Answer in approval file**: Let's go with answer choice A since that is what I asked for. choice b is jut what we have been doing already.
+
+**AI Response**: Proceeded with the approved session-only PDF and TXT upload, profile switching, and local Match Insights plan.
+
+---
+
+## U01 Step 8 · Session resume verification
+
+**Timestamp**: 2026-12-16T16:45:19Z
+
+**AI Response**: Verified fictional PDF and TXT uploads in the Docker browser. The preview and active selection survived refresh, the active resume appeared in a second tab, and Match Insights cited the uploaded resume while preserving existing public results. Sign-out and app restart reset the profile. The browser dispatched no live searches. The integration and generated lifecycle tests cover expiry, invalid imports, stale sessions and drafts, and absence of private excerpts in the durable ledger. All 303 tests passed.
+
+---
+
+## U01 Step 8 · User-story coverage review
+
+**Timestamp**: 2026-12-16T16:58:43Z
+
+**User Input**: can you review the user stories and see if we are missing anything?
+
+**AI Response**: Reviewed all 18 stories against the T1 report, current Docker demo evidence, code paths, and rehearsal script. The recorded 49 acceptance passes stand. Identified a demo-script mismatch, remaining cross-platform and keyboard evidence, combined-view deduplication and partial-board preservation gaps, and native deployment evidence gaps around backup scheduling, alert visibility, and live Gmail delivery. Formal code generation and Build and Test approvals remain open. No product changes or provider runs.
+
+---
+
+## U01 Step 8 · LLM demo feature planning
+
+**Timestamp**: 2026-12-16T17:02:32Z
+
+**User Input**: the current docker demo doesn't show evidence of some of the features. can we add them?
+
+**AI Response**: Identified the full-app model-assisted extraction, grounded fit, and bullet arrangement paths and reviewed the synthetic validation fixtures. Proposed a clearly labeled Docker replay for all three and an optional credential-backed live fit on fictional inputs. Kept the uploaded-resume path local. No model requests or application changes.
+
+**Approval prompt**: Select the scope in the [LLM demo approval](construction/plans/docker-demo-llm-features-questions.md#question-1).
+
+---
+
+## U01 Step 8 · LLM demo approval
+
+**Timestamp**: 2026-12-16T17:19:04Z
+
+**User Input**: done
+
+**Answer in approval file**: Let's go with A
+
+**AI Response**: Implemented the approved synthetic model replay for claim extraction and review, fit validation, and bullet arrangement, plus a separately enrolled one-request live fit option for fixed fictional inputs. The replay uses the existing validators and retains state only for the active session.
+
+---
+
+## U01 Step 8 · LLM walkthrough verification
+
+**Timestamp**: 2026-12-16T17:21:49Z
+
+**AI Response**: Rebuilt the local Docker demo and verified the Model replay page in Chrome. The fictional example shows source-backed claim correction and rejection, fit citations and a rejected citation, original bullet sources, and accepted and rejected orders. Refresh preserved the replay and a new sign-in reset it. The optional overlay passed Compose validation and mocked provider tests covered fixed fictional inputs, valid and invalid output, and a one-request independent allowance. No live model requests were made. All 307 tests passed with seed 5940.
+
+---
+
+## U01 Step 8 · Full-app Docker deployment planning
+
+**Timestamp**: 2026-12-16T17:53:26Z
+
+**User Input**: i see what the problem is now. the demo that we have been working was not correct. I needed to use the full app on docker. can we move the full app to docker?
+
+**AI Response**: Confirmed the desired Docker target is the full Backend and browser workflow. Reviewed the native dependencies for Keychain, TLS, encrypted storage, and the audit collector. Added a deployment plan and a decision between a disposable full-app evaluation first or encrypted persistence in the initial deployment. No runtime or data changes.
+
+**Approval prompt**: Record the initial deployment scope in the [full app Docker approval](construction/plans/docker-full-app-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Full app Docker persistence approval
+
+**Timestamp**: 2026-12-16T18:04:39Z
+
+**User Input**: done, i've chosen choice B
+
+**Answer in approval file**: B
+
+**AI Response**: Continued the approved full-app deployment with persistent encrypted storage and recovery. Verified the three existing unlocked APFS volumes and chose fresh Docker-only paths on them. Reused the native backend, data and recovery services, and separate collector process. Started the full workflow in synthetic mode on port 8444. No native data was migrated.
+
+---
+
+## U01 Step 8 · Full-app Docker recovery verification
+
+**Timestamp**: 2026-12-16T18:07:45Z
+
+**AI Response**: Verified the running full app on port 8444 in Chrome. The synthetic journey exercised resume import and correction, sample and pasted search, fit evidence, saved status, original-bullet arrangement, delivery settings, CSRF, and deletion. The encrypted backup restored the test profile, saved job, and accepted order in a fresh slot. Collector loss blocked an audited write without changing its saved status. A separate restore of the same snapshot after deletion kept the test profile deleted. The encrypted audit directory is distinct from app data. Returned the full app to the active slot after testing. All 308 tests passed and the opt-in live Compose configuration validated. No live job, model, or SMTP requests were made.
+
+---
+
+## U01 Step 8 · Live activation and grouped resume review
+
+**Timestamp**: 2026-12-16T18:16:58Z
+
+**User Input**: ok, i think we can bring in live API calls for this. additionally, when confirming the claims, it seems to do this line by line. is it possible to do this by section or by experience? it looks like some of the bullet points were split in half
+
+**AI Response**: Enabled live Gemini, Adzuna, and USAJOBS on the full Docker app with manual searches to avoid an automatic scan of the existing profile. One fictional request to each job provider returned three usable listings each. One Gemini extraction returned one validated claim and preserved the complete two-line test bullet after the prompt change. No stored profile text was sent by the smoke test. All 308 tests passed. Prepared the proposed grouped review with complete bullet preservation and individual decisions.
+
+**Approval prompt**: Select the grouped review scope in the [resume review approval](construction/plans/docker-grouped-resume-review-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Grouped resume review approval
+
+**Timestamp**: 2026-12-16T18:22:12Z
+
+**User Input**: done
+
+**Answer in approval file**: A
+
+**AI Response**: Implemented source-based grouping and group acceptance for pending non-conflicting claims. Combined model fragments into one exact original bullet when they resolve unambiguously to the same source bullet. Retained individual choices, conflict validation, and the confirmed profile boundary.
+
+---
+
+## U01 Step 8 · Grouped resume review verification
+
+**Timestamp**: 2026-12-16T18:27:08Z
+
+**AI Response**: Verified 312 tests with seed 5940. A disposable Chrome fixture confirmed exact wrapped text, separate experience groups, group acceptance, conflict exclusion, retained individual rejection, and draft discard. A first fictional live Docker import reached Gemini and failed output schema validation. The extraction prompt now states the exact response fields. The rebuilt Docker app accepted three claims from the next fictional import and displayed two groups and a complete wrapped bullet. The fictional draft was discarded. The full app remains healthy in live mode with manual searches. Updated the runbook, execution checklist, and workflow state.
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra switch plan
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: gemini doesnt seem to be working. let's switch to gpt 6.1 terra like the demo
+
+**AI Response**: Reviewed the brownfield Docker wiring and the approved demo trial. The full app uses Gemini for all four gateway tasks. The demo's Terra adapter is fixed to the fit schema and its OpenAI secret file is present. Documented a full-app provider change with per-task schemas, manual activation, and a fictional live check. Implementation awaits the repository's AI-DLC code generation plan approval.
+
+**Approval prompt**: Select the scope in the [full Docker app OpenAI switch approval](construction/plans/docker-full-app-openai-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra approval
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: done
+
+**Answer in approval file**: A
+
+**AI Response**: Began the approved full-app switch, including activation with manual scans and fictional live extraction and fit verification. The shared Responses API transport now receives the gateway schema for each task. The restricted trial retains its 512-token fit limit and receipt accounting.
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra activation
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Activated the full Docker app with GPT-6.1 Terra and manual scans. Both provider overlays validated and Docker is healthy. All 316 tests passed with Hypothesis seed 5940. One fictional live extraction returned four validated claims. The first fictional fit response failed the exact shared-term rule. Clarified the existing fit prompt and rebuilt. One fit retry then returned two validated citations. The three live requests used only repository-owned fictional resume and job content. Updated the runbook and completed the provider-switch checklist.
+
+---
+
+## U01 Step 8 · Accept all resume claims
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: can we add an "accept all" function
+
+**AI Response**: Applying the existing grouped resume review rules to a draft-wide action. Pending non-conflicting claims are eligible. Individual decisions, conflict resolution, and explicit confirmation remain part of the workflow.
+
+---
+
+## U01 Step 8 · Accept all resume claims verification
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Chrome verified draft-wide acceptance across sources, preserved correction and rejection decisions, and blocked confirmation until conflicts were resolved. All 316 tests passed. Rebuilt the full Docker app with GPT-6.1 Terra and manual scans and verified that local HTTPS serves the new control and handler. The browser journey used fictional data and made zero model requests.
+
+---
+
+## U01 Step 8 · Quick job summary
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: ok, it looks good. one last thing that I would like to add is a quick summary explaining the role and if it's a good fit for the user or not. let's turn that into a button. save the details on why it's a good fit for now, we can assume that the details are in the match insights
+
+**AI Response**: Adding a quick summary view using saved listing text and the existing validated fit assessment. Match Insights remains the place for supporting details.
+
+---
+
+## U01 Step 8 · Quick job summary verification
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Chrome verified the role excerpt, fit labels, excerpt bound, older-profile handling, and retained Match Insights evidence. The browser journey used fictional data. The full suite passed 316 tests. Rebuilt the full Docker app with GPT-6.1 Terra and manual scans and verified the new button in the JavaScript served over local HTTPS. Updated the coordination plan, state, and runbook.
+
+---

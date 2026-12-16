@@ -1,0 +1,10 @@
+services:
+  app:
+    environment:
+      FULL_SMTP_CONFIG: ${FULL_SMTP_CONFIG:?Set SMTP in local settings and use the host launcher}
+    secrets:
+      - smtp_password
+
+secrets:
+  smtp_password:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/smtp_password

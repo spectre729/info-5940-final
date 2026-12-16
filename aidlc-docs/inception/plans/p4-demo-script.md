@@ -4,6 +4,14 @@
 
 **The decision on screen:** A recent graduate has found an entry-level role. Does the posting give them enough reason to save it, and which original resume bullet would they lead with? Begin directly after the [presentation](p4-presentation-outline.md). The times below include narration, clicks, model latency and time to read the evidence.
 
+### Run the full app in Docker
+
+Use the [full-app Docker deployment](../../construction/job-application-agent/code/docker-full-app.md) on port 8444 for the workflow below. The verified synthetic configuration runs the full profile, fit, and bullet review services with replayed model responses. Label those responses as replay in the recording. Enable the configured live model explicitly before showing a live model call, and identify the mode and outcome on screen.
+
+### Docker walkthrough option
+
+Use **Discover** to show live public listings and their source labels. Describe **Match Insights** there as local skill overlap. Then open **Model replay** and introduce the fictional reporting analyst case. Replay extraction, inspect a source, correct the campus showcase claim, reject the availability claim, and keep both technical bullets. Confirm and replay the fit. Open both citations and show the unconfirmed Tableau requirement and unknown work authorization. Run the rejected response to show validation. Replay the bullet order, reject it, then request it again and accept it. Label all three actions as synthetic model responses validated by the running app. If the optional live request is available and approved, label it as a live attempt and report its actual outcome separately. [Docker runbook](../../construction/job-application-agent/code/docker-live-demo.md#6-demonstrate-the-model-workflows)
+
 ### Before the take
 
 - Rehearse on the integrated build on a teammate’s laptop. Start signed in to a disposable account with email off. Queue Alyssa’s versioned synthetic resumes, pasted profile and listing text. Pick a corrected claim that genuinely supports a phrase in the chosen listing. Verify the posting is silent on work authorization. Keep the exact claim and listing phrase on the presenter’s cue sheet.

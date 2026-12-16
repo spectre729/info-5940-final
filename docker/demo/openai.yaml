@@ -1,0 +1,21 @@
+services:
+  openai-trial:
+    profiles: [openai-trial]
+    image: info5940-demo:local
+    entrypoint: ["/opt/job-agent/.venv/bin/python", "-m", "app.openai_trial"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    volumes:
+      - app-state:/var/lib/demo:ro
+      - receiver-socket:/run/demo-receiver:ro
+      - openai-state:/var/lib/openai
+    secrets:
+      - openai_api_key
+
+volumes:
+  openai-state:
+
+secrets:
+  openai_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/openai_api_key

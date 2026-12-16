@@ -13,9 +13,67 @@ Read the [functional design](../job-application-agent/functional-design/business
 - [x] **3. B2 · Yiyang Cheng (yc3259), Dennis reviews ports (US-01–03, US-08).** Create src/app/profile/service.py, src/app/model_gateway/{client,validation}.py, tests/unit/test_profile.py, tests/property/test_confirmed_profile.py and tests/fixtures/profile.json. Import, correct and confirm versioned claims with source references; validate model output and reject unconfirmed IDs.
 - [x] **4. B3 · Dennis (US-10–11).** Implement the delivery service and TLS SMTP transport, with synthetic integration tests. Persist in-app results, capture consent and prevent duplicate attempts on uncertain outcomes. Add the delivery schema migration and support verified upgrades from B2.
 - [x] **5. B4 · Yiyang Cheng (yc3259) and Alyssa Cohen (ac2726) (US-04–10, US-15, US-17).** Create src/app/discovery/{sources,scan,scheduler}.py, src/app/shortlist/{ranking,explanations,decisions}.py, tests/fixtures/listings.json, tests/property/test_freshness.py and tests/integration/test_scan.py. Integrate adapters, pasted inputs, partial results, tie-breaks, startup recovery, deduplication and cited explanations.
-- [ ] **6. B5 · Don Seo implements, Yiyang reviews (US-12).** [PR #17](https://github.com/spectre729/info-5940-final/pull/17) contains src/app/bullets/service.py and tests/property/test_bullet_arrangement.py. See [integration status](#b5-integration-status). Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
-- [ ] **7. B6 · Alyssa and Dennis, Yiyang reviews (US-01–18).** Create src/app/main.py, src/app/web/routes.py, src/app/templates/{profile,shortlist,job,settings}.html, src/app/static/app.css and tests/integration/test_browser_journey.py. Wire the authenticated flow, including loading, empty, stale, failed and partial states.
+- [x] **6. B5 · Done.** Don Seo built the initial service. Yiyang Cheng (yc3259) completed integration and US-12 service verification. [PR #17](https://github.com/spectre729/info-5940-final/pull/17) merged as `12bfd00`. See [integration status](#b5-integration-status). Accept only unique existing confirmed IDs, preserve original wording, save only after acceptance.
+- [x] **7. B6 · Yiyang Cheng (yc3259) leads frontend, Dennis Chen leads backend and delivery (US-01–18).** Dennis's [B6 API handoff](#b6-backend-and-delivery-handoff) and Yiyang’s [screens and browser verification](../job-application-agent/code/b6-browser-review.md) are implemented locally. The [posting revision](#b6-posting-revision) is implemented locally. See [browser evidence](../job-application-agent/code/b6-browser-review.md#posting-revision-evidence). [PR #21](https://github.com/spectre729/info-5940-final/pull/21) merged as `ba73f9e`. Formal code approval remains open.
 - [ ] **8. Code review and T1 · all four.** Add tests/property/test_saved_state.py and tests/integration/test_fixture_journey.py. Update README.md with real setup commands. Create aidlc-docs/construction/job-application-agent/code/code-summary.md and aidlc-docs/construction/build-and-test/{build-instructions,unit-test-instructions,build-and-test-summary}.md. Review actual generated code before approval. Run the P4 criteria and record failures, corrections and reruns; clearly separate fixture replay and live evidence.
+
+### Step 8 · Alyssa Cohen (ac2726)
+
+- [x] Add versioned synthetic cases, integrated replay and generated saved-state checks for US-08, US-09, US-12 and US-18.1.
+- [x] Record [ten automated observations and reruns](../build-and-test/alyssa-t1.md) separately from formal acceptance.
+- [x] [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed the six remaining results on December 16, including the in-app explanation and fresh-laptop replay. See the [ten results](../build-and-test/alyssa-t1.md#acceptance-update). The ten results remain the original evaluation subset.
+
+### Step 8 · T1 acceptance reconciliation
+
+- [x] Record [49 passes across 18 stories](../build-and-test/t1-acceptance.md) on December 16. Yiyang relayed the team's confirmation of the other 39 criteria. The team separately confirmed the recovery and monitoring checks as manual validations.
+- [ ] Finish the remaining Step 8 documentation and formal team reviews. Preserve the prototype and deployment distinctions when presenting the results.
+
+## B6 posting revision
+
+**Approved amendment to step 7 · December 14, 2026.** Yiyang selected Option B with Copy link. Yiyang approved the design and local implementation in Option A. Dennis's [HTTP contract](#b6-backend-and-delivery-handoff) already carries the selected observation through the report or tracked card. The new controls use that data without a second source lookup or a new application URL field.
+
+### Upstream assessment
+
+The [requirements](../../inception/requirements/requirements.md), [stories](../../inception/user-stories/stories.md) and [acceptance checklist](../../inception/plans/p4-acceptance-checklist.md) remain unchanged. Both personas need to evaluate jobs and decide independently whether to apply. Copy link and the local sample view are B6 usability refinements. They add no acceptance criteria to the approved 49 across 18 stories.
+
+| Existing coverage | Impact of the proposal |
+|---|---|
+| FR-03, US-04.1–2 and US-05.1–2 | Expose the stored source or local evidence. Continue requiring actual pasted text. No new retrieval, URL discovery or LinkedIn automation. |
+| FR-05/06/10, US-07, US-08, US-13.1 and US-15.2–3 | Keep freshness, source, evidence and uncertainty visible with stale, partial and unavailable results. |
+| FR-07, US-09.1–3 | Retain decisions across scans. Opening and copying do not set Applied or change revisions. |
+| FR-09, US-12.1–3 | Preserve the selected listing and accepted original bullets across navigation. No proposal is accepted implicitly. |
+| NFR-05–09, US-14, US-17 and US-18.1–3 | Maintain keyboard access, explicit replay labels, existing access controls, redaction, generated tests, independent review and rollback evidence. |
+
+Automatic applications, outreach, employer URL discovery, new provider contracts and additional storage remain outside this amendment. US-01–03, US-06, US-10–11 and US-16 retain their existing scope. No changes to the unit map, dependency lock, team assignments or formal stage approvals.
+
+### Execution order
+
+- [x] 7.1 Assess the existing preview and upstream coverage. Prepare the [screen design](../job-application-agent/functional-design/frontend-components.md#b6-posting-access), [interaction flow](../job-application-agent/functional-design/business-logic-model.md#b6-source-inspection-and-return) and [rules](../job-application-agent/functional-design/business-rules.md#b6-destination-rules).
+- [x] 7.2 Yiyang [approved the revised design and step 7 amendment](b6-posting-design-questions.md#question-1), including HTTPS-only posting links and copying.
+- [x] 7.3 Implement shared destination selection and persistent header actions in the existing job and shortlist templates, static modules and CSS. Preserve selected state, keyboard navigation and stable test selectors in Discover and Saved jobs.
+- [x] 7.4 Add the local sample view, preview restrictions, missing-link explanation, copy confirmation and manual fallback. Keep the existing authentication, access boundaries and provider mappings.
+- [x] 7.5 Extend the browser journey and relevant integration tests. Check generated URL variants against the destination rules, including deceptive host suffixes, query and fragment preservation, credentials, unsupported schemes, blank URLs, URL-bearing fixtures and previews. Assert link and clipboard equality, no automatic requests and unchanged decisions after opening, copying or denial.
+- [x] 7.6 Exercise desktop, mobile and keyboard flows, direct and saved results, partial/stale states, unavailable explanations, focus return and separate Applied persistence. Intercept test navigation locally without contacting real employers. Rerun the applicable regression and B4–B5 suites. Record environments, exclusions and any failures separately from live evidence.
+- [x] 7.7 Launched the authenticated preview on port 8768 with [implementation evidence](../job-application-agent/code/b6-browser-review.md#posting-revision-evidence). Yiyang’s preview decision is pending before Git submission. Independent cross-part review and team code approval remain open. If rollback is needed, revert only the posting revision to the prior B6 UI. No data migration is planned.
+
+## B6 backend and delivery handoff
+
+The HTTP layer composes the existing profile, scan, shortlist, bullet review and delivery services. It uses one local principal and one active profile. The process starts the scheduler for the saved profile, starts it after first confirmation, and drains scans and delivery on shutdown. Deletion stops in-flight work before removing the profile. Live email stays off unless a relay is configured and the user opts in.
+
+| Browser action | HTTP contract |
+| --- | --- |
+| Sign in and sign out | POST /api/session with `token` from the terminal. Use the secure session cookie and send `X-CSRF-Token` from the `__Host-u01-csrf` cookie on mutations. GET and DELETE /api/session check and revoke session state. Every mutation requires the configured HTTPS origin. |
+| Profile | GET /api/profile returns `profile` or null. POST /api/profile/imports accepts a `sources` array. Encode `pdf` and `text` file bytes as Base64, and pass `paste` as plain text. POST /api/profile/edits starts an edit. POST /api/profile/confirm accepts draft and claim IDs, decisions, expected version, and operation ID. DELETE /api/profile/drafts/{draft_id} abandons a draft. DELETE /api/profile requires the current version and a new operation ID. |
+| Scan and shortlist | POST /api/scans accepts `mode` of `live`, `fixture`, or `paste`. Paste takes text and optional title and URL. Follow the response `Location` to GET /api/scans/{run_id}. New scans return 202 and joined runs return 200. GET /api/shortlist includes the full latest report and its current recommendations. The JSON body limit is 12 MiB. |
+| Listing status and bullets | GET /api/scans/{run_id}/listings/{listing_id} resolves stored evidence. PUT /api/listings/{listing_id}/status needs status, expected revision, and operation ID. POST /api/scans/{run_id}/listings/{listing_id}/bullet-preview resolves the listing on the server. POST /api/bullet-previews/{proposal_id}/decision accepts one explicit Boolean. GET /api/listings/{listing_id}/bullet-arrangement returns the saved order and its version. |
+| Saved jobs | GET /api/tracked returns the newest card, current decision and revision, run ID, profile version and current-profile flag for each tracked listing, including listings absent from the latest report. Requires an authenticated, active profile. |
+| Delivery and health | GET /api/delivery returns consent and relay availability. PUT /api/delivery requires recipient, enabled, expected revision, and operation ID. GET /api/scans/{run_id}/delivery returns the mail attempt separately from the in-app report. GET /api/health returns configured sources, model mode, latest scan state and last successful live scan. |
+
+Use the [example TOML](../../../config/example.toml) as a placeholder and keep populated settings outside Git. From the repository root, run `uv run --locked python -m app.main --config /path/to/local.toml`. Pass `--initialize` once for new stores only. The macOS launch path requires trusted local TLS files, the three attested encrypted volumes and the separate audit collector. Provision the backup integrity key for verified schema upgrades. Enable Gemini and live sources explicitly and use synthetic data during integration.
+
+- [x] Wire and test authenticated HTTP requests, session and CSRF boundaries, import, scan polling, save, bullet review, and opt-in delivery. The mocked live search and SMTP tests passed. The fixture scan submitted no mail.
+- [x] Test restart and profile deletion through the API. A clean locked install on Apple Silicon passed all 184 tests on CPython 3.12.16.
+- [x] Yiyang connected the review screens and ran the integrated browser journey against Dennis’s backend. Actual laptop storage and browser trust, backup operations and T1 evidence still need integrated verification. Live Gmail remains deferred.
 
 ## Step 5 · B4 working record
 
@@ -32,7 +90,7 @@ Yiyang Cheng (yc3259) takes over Dennis’s B4 scope. Alyssa Cohen retains fit e
 
 ### B4 service handoff
 
-**Done.** On December 14, 2026, [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged into main as [9c88eda](https://github.com/spectre729/info-5940-final/commit/9c88edaf9b927f0277143a5df90937a8776d1f57). Yiyang confirmed Alyssa Cohen’s cross-part review. The [audit](../../audit.md#u01-code-generation--b4-merge-and-b5-handoff-status) records the evidence for the four remaining threads and the eight passing regression checks. All ten threads were resolved. [Linux CI on 8e4ccd9](https://github.com/spectre729/info-5940-final/actions/runs/49338354365/job/151826336154) passed 162 tests, skipped three B5-dependent cases and reported no known dependency vulnerabilities. B6 browser wiring remains open.
+**Done.** On December 14, 2026, [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged into main as [9c88eda](https://github.com/spectre729/info-5940-final/commit/9c88edaf9b927f0277143a5df90937a8776d1f57). Yiyang confirmed Alyssa Cohen’s cross-part review. The [audit](../../audit.md#u01-code-generation--b4-merge-and-b5-handoff-status) records the evidence for the four remaining threads and the eight passing regression checks. All ten threads were resolved. [Linux CI on 8e4ccd9](https://github.com/spectre729/info-5940-final/actions/runs/49338354365/job/151826336154) passed 162 tests, skipped three B5-dependent cases and reported no known dependency vulnerabilities. See the [subsequent B6 browser review](../job-application-agent/code/b6-browser-review.md).
 
 | Story and requirement | Caller contract and evidence |
 | --- | --- |
@@ -70,11 +128,28 @@ On December 14, 2026, the team branch was at `ddfc1af`. The initial targeted run
 
 ### B5 integration status
 
-Don Seo took over B5 implementation in [PR #17](https://github.com/spectre729/info-5940-final/pull/17). Yiyang retains US-12 acceptance review. As of the B4 merge, B5 was open at `6def86e` and absent from main.
+Don Seo implemented the initial service at `6def86e`. Yiyang Cheng (yc3259) took over the remaining work on [PR #17](https://github.com/spectre729/info-5940-final/pull/17) and merged main at `3097399` into the same branch without rewriting Don’s history.
 
 - [x] Implement original-bullet previews, explicit accept/reject, version checks, restart persistence and a backup-gated upgrade on Don’s branch. [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49325901895/job/151781503976) passed 103 tests on the pre-B4 base. The isolated run with B4 passed 163, including all three B5-dependent cases.
-- [ ] Reconcile `aidlc-docs/audit.md` and `aidlc-docs/inception/plans/prototype-team-handoff.md` with current main. Preserve both audit additions, B4 completion and Don’s B5 implementation record. These were the only conflicts in a merge simulation against `9c88eda`.
-- [ ] Rerun CI on the integrated branch, complete cross-part review and merge B5 through its own PR. B6 connects the browser journey and T1 records acceptance results.
+- [x] Reconcile the audit and handoff in `1ad3b0d`. The full main audit is an unchanged prefix, Don’s B5 entry occurs once, and B4 remains Done.
+- [x] Verify the [B5 service](../../../src/app/bullets/service.py), B4 integration, stale decisions, saved data validation, migration and US-12 service criteria. See [verification](#us-12-service-verification).
+- [x] [Linux CI](https://github.com/spectre729/info-5940-final/actions/runs/49346310553/job/151854998601) passed all 179 tests on `93c0f5e`, including B4–B5 integration. The dependency audit reported no known vulnerabilities. Yiyang confirmed the [group’s independent cross-part approval](b5-cross-part-review-questions.md#question-1) with no outstanding findings. [PR #17](https://github.com/spectre729/info-5940-final/pull/17) merged as `12bfd00` on December 14, 2026. B6 connects the browser journey and T1 records acceptance results.
+
+### US-12 service verification
+
+December 14, 2026. The [integrated test](../../../tests/integration/test_scan.py) imports two synthetic resumes through B2, confirms or rejects real draft IDs, selects a B4 listing and reopens SQLite after each decision. Use `test_us12_confirm_select_review_and_reopen` for this path.
+
+| Criterion | Observed service result |
+| --- | --- |
+| US-12.1 | The preview returned the SQL bullet followed by the Python bullet. Both IDs were unique and both original texts and evidence records matched the imported sources. Only eligible bullets and the selected listing reached arrangement generation. |
+| US-12.2 | Separate invented, duplicate, rejected and non-bullet proposals failed validation. After each attempt, reopening showed the same confirmed snapshot and accepted baseline order. |
+| US-12.3 | A preview alone and explicit rejection retained the previous order. Acceptance persisted the new order. Restart invalidated a pending preview and retained accepted data. The profile stayed unchanged. |
+
+**Regression evidence.** Seven newly exercised cases initially failed. The [review tests](../../../tests/integration/test_bullet_review.py) now check for changes during generation, stale rejection, expiry, malformed saved orders, audit retry and backup failure. The [property test](../../../tests/property/test_bullet_arrangement.py) uses seed 3259. The B4–B5 checks now run unconditionally.
+
+In the locked Python 3.12 environment, run `python -m pytest -q tests/integration/test_bullet_review.py tests/integration/test_scan.py tests/property/test_bullet_arrangement.py` and then `python -m pytest -q` on Linux. On Windows, 77 focused and 173 overlapping broader checks passed with the documented storage and Unix substitutes. The integrated Linux run above covered the six Unix-specific cases. A separate temporary replay of the [PR #15 fixture](https://github.com/spectre729/info-5940-final/blob/5f14a7a3d3b4c6e83876937b7fe8a0916c815ef1/tests/fixtures/bullet_arrangement.json) passed all five proposal and three decision cases using a synthetic provider. No live model or browser acceptance is claimed. B6 and T1 retain the display and manual checks.
+
+**Upgrade and rollback.** Stop writes. On an existing delivery-ready v2 database, call `BackupManager.upgrade_bullet_schema(store)` before B5. Verification failure leaves the table absent and the version unchanged. Keep the additive B4 tables. To roll back, restore a verified compatible snapshot using deletion reconciliation, restore the matching application and recheck the profile, listing and consent before reopening. Changes since backup may be lost.
 
 ### Selected job for B5
 
@@ -82,7 +157,7 @@ For US-12 and FR-09, bind one `BulletService(store, gateway)` per app. From an a
 
 Show the original bullets and evidence in preview order. Submit only the server-issued preview ID and an explicit Boolean to `service.decide(principal, preview.id, accept=choice)`. Rejections leave prior data intact. Pending previews expire after 15 minutes or restart. Read `service.saved(principal, profile_id, listing.id)` with its captured version.
 
-**Integration evidence, December 14, 2026.** In a temporary copy of `src` and `tests` based on `d258de2`, combined the local B4 changes with [Don’s revision 6def86e](https://github.com/spectre729/info-5940-final/pull/17/commits/6def86efea9e5af91716d4341eb6e89ac8dfbbf4). No B5 edits were needed. With the Windows substitutes above, 52 tests passed across `test_scan.py`, `test_bullet_review.py` and `test_bullet_arrangement.py`. The overlapping broader run passed 148 tests. The three B5-dependent cases exercised preview, rejection, acceptance, restart, stale acceptance and both verified migration orders. Browser and live-model checks remain open. When integrating the branches, reconcile the adjacent handoff edits and retain both audit additions in full.
+**Integration evidence, December 14, 2026.** In a temporary copy of `src` and `tests` based on `d258de2`, combined the local B4 changes with [Don’s revision 6def86e](https://github.com/spectre729/info-5940-final/pull/17/commits/6def86efea9e5af91716d4341eb6e89ac8dfbbf4). No B5 edits were needed. With the Windows substitutes above, 52 tests passed across `test_scan.py`, `test_bullet_review.py` and `test_bullet_arrangement.py`. The overlapping broader run passed 148 tests. The three B5-dependent cases exercised preview, rejection, acceptance, restart, stale acceptance and both verified migration orders. Browser and live-model checks remain open. The subsequent integration preserved both audit entries and reconciled the handoff.
 
 ## B3 implementation evidence and B4 handoff
 
@@ -159,3 +234,85 @@ Run `uv sync --locked --python 3.12` and `uv run --locked pytest` from the repos
 - [ ] Verify actual encrypted primary and recovery mounts, key recovery, browser certificate trust, and the collector’s separate OS identity during local integration. The synthetic storage tests supply test volume identities. Actual recovery timing, raw upload snapshots, scheduled backups, and retention are integrated and tested later in U01.
 
 For macOS integration, provision private directories on separate verified encrypted mounts outside the checkout. Use the macOS volume verifier and Keychain adapter in `foundation/access.py`. Run `python -m app.foundation.audit --help` for collector parameters. The collector account owns the journal directory and socket directory. The app’s group needs socket access and the app identity must stay separate from the collector. Record the independent backup destination and recovery key procedure before testing personal-data safeguards.
+
+## B6 Windows live review
+
+**Step 7 amendment · [approved by Yiyang](b6-windows-live-review-questions.md#question-1) on December 14, 2026.** The completed Step 7 work above covers the prior synthetic implementation only. Option A authorized local implementation of Option B and offline verification. See [actual results and unresolved prerequisites](../job-application-agent/code/b6-browser-review.md#manual-windows-review-evidence). Live dispatch remains blocked. Yiyang leads the frontend. Retain Dennis's backend contract and the existing team assignments. Don coordinates the shared workflow.
+
+The goal is one user-controlled search with real postings, a confirmed synthetic candidate and at most two grounded explanations. Reuse existing adapters, source controls and Applied decisions. No new unit, production migration or change to the 18 stories or 49 criteria. FR-04 scheduling remains a regular-product obligation. This review exercises the manual part of US-06 only. Automated testing stays synthetic. Only Yiyang can initiate the live observation.
+
+### Proposed local work in order
+
+- [x] **7.L1 · Windows readiness and isolation for the approved academic scope only (M01/M05, US-13–17).** Add `src/app/windows_review.py` and `src/app/foundation/windows.py`. Isolate platform imports in `src/app/main.py` and `src/app/foundation/{access,audit,storage,recovery}.py` only as needed. Verify [Windows prerequisites](../job-application-agent/infrastructure-design/infrastructure-design.md#windows-live-review-prerequisites), account evidence for free-only access and [data-use conditions](../job-application-agent/nfr-requirements/tech-stack-decisions.md#proposed-windows-review-configuration) offline. Keep all network actions locked on missing evidence or safeguards. Report any platform provisioning needed separately. No privileged setup, new billing or weakened controls.
+- [x] **7.L2 · Durable allowance (M01, US-14–17).** Add `src/app/foundation/review_budget.py` and `tests/unit/test_review_budget.py`. Implement [one-run dispatch control](../job-application-agent/nfr-design/nfr-design-patterns.md#one-run-dispatch-control) with single provisioning, atomic reservation, independent receipt, restart reconciliation and read-only usage. No reset endpoint. Use a distinct test identity and store.
+- [x] **7.L3 · Bounded discovery and fit (M02/M03, US-02, US-04, US-06–09, US-15).** In `src/app/discovery/{sources,scan}.py` and `src/app/model_gateway/client.py`, inject guarded single-attempt transports and the [manual sequence](../job-application-agent/functional-design/business-logic-model.md#manual-windows-review-sequence). Use one page per source and no planner. Reuse `src/app/shortlist/explanations.py` validation. Enforce the 1 + 1 + 2 ceilings even on transport failure. Keep normal policies unchanged.
+- [x] **7.L4 · Authenticated web boundary (M01/M05, US-06, US-10–12, US-14, US-17).** In `src/app/web/routes.py` and the isolated launcher, supply a local confirmed sample, an owner-only usage read and an explicit single-use live POST. Gate every scheduler startup and alternate provider path, including the default scan endpoint, profile changes, paste, bullet generation and delivery. Keep manual decisions local. Use bounded request-scoped execution, with no automatic resubmission on timeout.
+- [x] **7.L5 · Browser experience (M05, US-04, US-07–10, US-17–18).** Update `src/app/templates/{index,shortlist,job}.html`, `src/app/static/app.css` and `src/app/static/{app,jobs,job}.js` for the [review screen](../job-application-agent/functional-design/frontend-components.md#windows-live-review-screen). Show per-provider and total counts, errors, provenance, HTTPS-only actions and manual Applied. Preserve regular and synthetic behavior. Accommodate both bounded phases without retrying the POST.
+- [x] **7.L6 · Offline verification and handoff (US-09, US-14–18).** Add `tests/property/test_review_budget_properties.py` and `tests/integration/test_windows_review.py`. Extend `tests/integration/browser_journey.cjs` and `tests/integration/test_browser_journey.py` with stub-only runs. Exercise races, failed and ambiguous sends, 429/5xx, provider redirects, missing and restored ledgers, crashes, restart persistence, secret redaction, stale sessions, keyboard/mobile flows, independent source failures and empty results. Prove zero egress before confirmation and after exhaustion. Verify original links with interception and separate Applied across restart. Rerun applicable B1–B6 regressions including B4–B5. Report unsupported cases. Launch authenticated Chrome only when safe, give local instructions and stop before the live button.
+- [x] **7.L7 · Yiyang's manual observation (US-04, US-08–10, US-15, US-17–18).** Yiyang alone initiates the live run. Afterward reconcile counts, uncertainty, real source outcomes, grounded fits, link behavior and manual status against observed evidence in `aidlc-docs/construction/job-application-agent/code/b6-browser-review.md` and the append-only audit. Label unobserved checks pending. No retry to fill gaps.
+
+**Review boundary.** Follow the [rollback procedure](../job-application-agent/infrastructure-design/deployment-architecture.md#proposed-windows-review-launch) on failure. Keep the existing synthetic review, team review, formal code acceptance, T1 and Git submission separate. No stage advance.
+
+**Actual file scope.** The later 7.A amendment satisfies 7.L1 only for the isolated demonstration. The isolated implementation used the shared session router and an opt-in composition in `src/app/windows_review.py` without editing the regular scheduler. The browser adds `src/app/static/review.js` with existing templates and a dedicated `tests/integration/review_browser.cjs` driver. The separate property module name avoids a pytest collection collision. Checkmarks record local implementation and offline work only. Step 7.L7 awaits Yiyang.
+
+## B6 teammate reproducibility
+
+**Proposed, awaiting [Question 1](b6-portable-review-questions.md#question-1).** The [deployment proposal](../job-application-agent/infrastructure-design/portable-review-proposal.md) supplements Step 7 and the README scope of Step 8. Keep the current four-attempt authorization unchanged. No new calls or stage transitions.
+
+- [ ] **7.P1 · Clean clone (M01/M05, US-14, US-18).** Review `pyproject.toml`, `uv.lock`, `config/example.toml` and browser prerequisites. Specify locked tooling and a portable `src/app/launch.py` with explicit synthetic and live modes. Keep test adapters separate from deployment.
+- [ ] **7.P2 · Local enrollment (M01, US-13–14, US-16–18).** Add `src/app/foundation/setup.py`, reuse `src/app/foundation/{windows,access}.py` for OS providers. Implement masked entry, restricted ownership, OS-local settings, certificates, operator checks, rotation, removal and offline diagnostics. No production secret transfer.
+- [ ] **7.P3 · Authorization (M01–M03, US-04, US-06, US-08, US-14–17).** Add `src/app/foundation/grants.py`. Adapt `src/app/foundation/review_budget.py` to signed grants, exclusive allocation per shared pool and non-resettable history. Check project and device scope, expiry, provider and aggregate limits. Keep the Windows initial reservation intact and unissued elsewhere.
+- [ ] **7.P4 · Portable launch and documentation (M05, US-09–10, US-18).** Reuse the manual review flow in `src/app/windows_review.py` and `src/app/static/review.js`. Update `README.md` with Windows and macOS installation, enrollment, configuration, operator responsibilities, startup, sign-in, both modes, budget interpretation, test commands, troubleshooting, safe shutdown and rollback. Preserve assignment and ownership content.
+- [ ] **7.P5 · Independent verification (all modules, US-14–18).** Add `tests/integration/test_portable_launch.py` and `tests/property/test_shared_grants.py`. Run fake-credential, two-installation and clean-clone checks with no external calls. Require separate supported-platform evidence and record gaps. Coordinate cross-part review separately.
+
+## Isolated academic launch
+
+**December 14, 2026 · Step 7 change request.** Yiyang confirmed permitted Adzuna evaluation and directed temporary USAJOBS disablement. For this review, replace the prior four-attempt instructions in 7.L2–7.L7 with one Adzuna request, zero USAJOBS requests and up to two distinct Gemini fits, failures included. Preserve the authorization identity, ledger history, manual-only control and zero default for other installations. The earlier references to a four-call reservation in the pending portability proposal are historical. See [offline evidence](../job-application-agent/code/b6-browser-review.md#adzuna-only-offline-review).
+
+[Academic deployment](../job-application-agent/infrastructure-design/academic-demo-amendment.md) · Yiyang approved [Option A](b6-academic-demo-questions.md#question-1). The [launch record](../job-application-agent/code/b6-browser-review.md#academic-launch-verification) covers the demo-specific replacement for 7.L1. Full product deployment and T1 are outside this approval.
+
+- [x] **7.A1 · M01 and M05, US-14/18.** In `src/app/windows_review.py`, `src/app/foundation/windows.py` and a dedicated `scripts/windows-review.cjs` launcher, implement app-scoped certificate and origin verification, approved loopback HTTPS, protected session bootstrap and separate normal-trust external navigation. Keep the regular deployment and locked preview distinct.
+- [x] **7.A2 · M01, US-09/14–17.** Prepare isolated DPAPI records and restricted audit collection using `src/app/foundation/{windows,review_budget}.py`. Verify receiver separation, protected channel, ACLs, retention, restart persistence and one-time provisioning. Keep storage loss fail-closed. No divergent budget or automatic initialization.
+- [x] **7.A3 · M01/M02/M03/M05, US-04/08–10/15/18.** Extend `tests/integration/{test_windows_review.py,review_browser.cjs}`, `tests/unit/test_review_budget.py` and `tests/property/test_review_budget_properties.py`. Verify certificate rejection, restricted collector access, restart, restore mismatch, secret isolation, gated links, manual Applied, failures, zero provider traffic before confirmation and full offline regressions. Stop on any unmet control.
+- [x] **7.A4 · Yiyang's manual check.** After successful offline checks, revalidate current free-only evidence and configure the existing three-attempt authorization once. Launch authenticated Chrome with the synthetic candidate. Leave the live search untouched. After Yiyang acts, reconcile receipts and record redacted observations in the existing B6 evidence and audit. No automatic rerun or Git action.
+
+**7.A4 progress.** On December 14, 2026, provisioned the single existing authorization after offline checks. The authenticated Chrome window showed three calls available and the enabled review button. No search was submitted by the agent. Keep 7.A4 and 7.L7 open for Yiyang's personal action and subsequent evidence. No reset or new grant on restart.
+
+**7.A4 and 7.L7 observation update · December 14, 2026.** Yiyang initiated the single search. [Reconciled evidence](../job-application-agent/code/b6-browser-review.md#first-manual-adzuna-run) completes the observation and recording tasks only. The scan failed validation. Live fit, navigation and Applied checks remain unverified. No repeat authorization.
+
+## Adzuna validation correction
+
+**Approved · U01 Step 7 · M01/M02/M03/M05 · US-04, US-08–10, US-15, US-17–18.** Preserve approved stories, acceptance criteria and the current authorization. [Approved by Yiyang](b6-adzuna-validation-questions.md#question-1). No live execution in this plan.
+
+- [x] **7.V1 · Separate posting evidence from destination safety.** In `src/app/discovery/sources.py` and `src/app/windows_review.py`, limit normalization to the Adzuna review path. Keep string IDs intact. Accept bounded nonnegative integer IDs as decimal strings, excluding booleans and floats. Map absent or null optional company and location labels to unknown. Preserve strict title, snippet, type, length and provenance checks. Reject unsafe non-link fields. Handle a missing, malformed, non-HTTPS or protected redirect independently. Discard that entire URL before identity generation or storage and recheck the remaining posting. Keep a local card only with reliable identity and safe evidence. Preserve clean HTTPS destinations byte for byte. Never rewrite attribution, allowlist tracking values, expose blocked URLs or relax credential checks. Maintain existing B4 behavior outside the review.
+- [x] **7.V2 · Explain the outcome.** In the review report and `src/app/static/review.js` and `jobs.js`, distinguish request success, returned rows, usable rows, skips, withheld links and model attempts. Count each skipped row once with bounded categories for malformed data, protected content or page limits. Count withheld links separately. Preserve empty, partial and failed states and compatibility with earlier reports whose reasons are unknown. Retain no new row data, identifiers, URL fragments, hashes of rejected values or exception text.
+- [x] **7.V3 · Offline verification only.** Turn the [synthetic cases](../../../tests/fixtures/adzuna-review-cases.json) into assertions in `tests/integration/test_windows_review.py`. Add mixed and all-rejected pages, missing identity, ID stability, repeated encoding and secret isolation across persistence, logs, browser and model input. Extend property coverage and `tests/integration/review_browser.cjs` for link controls, counts, manual Applied and restart lockout. Confirm zero fits for unsafe data and at most two simulated fits for eligible cards. Run offline regressions for shared discovery, fixtures, authentication and budget protection. Use fake credentials, isolated ledgers and mock transports only. Record evidence and stop for review.
+
+### Second manual search authorization
+
+December 14, 2026 · Yiyang separately authorized a second manual run after verification. This applies only to the existing academic installation.
+
+- [x] **7.V4 · Separate budget amendment.** Extend the existing ledger and protected receipt chain once after verification. Preserve the original grant, expiry, prior report and all attempts. Require the completed first run with one successful request, three skips and no fits. Use a distinct source slot and the same two fit slots. Verify cumulative limits of two Adzuna, two Gemini and zero USAJOBS attempts across restarts, races, failures and uncertain results. Restrict extension to the explicit operator mode of the academic launcher. Verify authenticated Chrome readiness without submission. Record counts and wait for Yiyang. No grant replacement, automatic retries, paid use or Git submission.
+
+## Original Adzuna destinations
+
+December 14, 2026 · Yiyang Cheng explicitly directed design and implementation in the [audit](../../audit.md). This amendment supersedes 7.2, 7.V1 and the isolated launcher rule only for Adzuna destination handling. US-04, US-09, US-13 and US-18 retain their existing scope. No changes to stories, acceptance criteria, authentication, provider dispatch or spending authorization.
+
+- [x] **7.U1 · M03.** In discovery sources and Windows review, preserve the returned HTTP or HTTPS redirect, including public application identifiers and tracking fields. Withhold executable links and API secrets. Keep original evidence and stable identity separate.
+- [x] **7.U2 · M05.** In the job detail, review summary, stylesheet and Windows launcher, show the exact URL, copy directly and use a native new tab. Remove production link interception. Preserve local fixtures, explicit status changes and separate confirmation of billable operations.
+- [x] **7.U3 · Offline evidence.** Update synthetic expectations, property and integration coverage and Chrome tests for redirects, link equality, clipboard, protection and no prefetch. Reconcile redacted counts and preserve the closed ledger. No live search.
+
+## Discover redesign
+
+December 14, 2026 · [Yiyang's approval](../../audit.md) authorizes implementation and a B6 PR to main. Preserve Dennis's backend contribution, existing profile approval and the independent cross-part gate before merge. No extra UI approval or provider test required. US-01–05, US-08–10, US-12–15 and US-17–18 remain in scope with no new acceptance criteria.
+
+- [x] **7.D1 · M01–M03.** In discovery, web routes and Windows review, accept bounded role keywords and optional location for one manual search. Keep confirmed profiles immutable. Add offline sample listings and grounded local matching without model, source, mail or budget use. Keep source credentials, model gateway validation, closed grants and single-use confirmation. Separate preview state from saved live outcomes.
+- [x] **7.D2 · M05.** Update the static UI and templates. Lead Discover with resume and profile confirmation, role and location, Live Search and Sample Search. Show supported evidence, unavailable fits, original destinations and manual Applied. Put request counters and diagnostics under Developer Settings. Preserve the synthetic-only boundary of the Windows demonstration.
+- [x] **7.D3 · Verification.** Exercise the HTTP and Chrome journeys offline, including mobile, original Adzuna links, empty or partial outcomes, profile edits, status persistence, closed budgets and tamper resistance. Run the applicable regression suite and verify the submission contains no protected runtime data.
+- [x] **7.D4 · Handoff.** Update the design, evidence, handoff, state and append-only audit.
+
+**Authorized submission.** Commit the B6 changes, push the personal branch and open a PR for cross-part review. Leave it open. GitHub records the actual publication and checks. No formal advancement.
+
+## B6 card selection maintenance
+
+- [x] **7.M6** Repair B6 card selection in the presence of explanatory notices. Reproduce offline with no recommendations, exercise rapid switching during a pending detail request, verify the latest details, accessible selection and recovery, then reopen Chrome without provider use.

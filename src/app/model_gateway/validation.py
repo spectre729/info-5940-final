@@ -3,6 +3,7 @@
 import json
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
@@ -15,6 +16,27 @@ from app.contracts.types import (
 def require(condition: bool) -> None:
     if not condition:
         raise AppError(ErrorCode.VALIDATION)
+
+
+class FitRule(StrEnum):
+    DETAIL_INDEX = "detail_index_out_of_range"
+    DUPLICATE_CITATION = "duplicate_match_or_gap"
+    DUPLICATE_UNKNOWN = "duplicate_unknown"
+    CLAIM_ID = "unknown_claim_id"
+    SHARED_TERM_FORMAT = "invalid_shared_term"
+    SHARED_TERM_EVIDENCE = "shared_term_missing_from_evidence"
+    SKILL_LABEL = "shared_term_differs_from_skill_label"
+
+
+class FitEvidenceError(AppError):
+    def __init__(self, rule: FitRule, code: ErrorCode = ErrorCode.VALIDATION):
+        super().__init__(code)
+        self.rule = rule
+
+
+def require_fit(condition: bool, rule: FitRule) -> None:
+    if not condition:
+        raise FitEvidenceError(rule)
 
 
 def identifier(value: str) -> None:
@@ -183,22 +205,27 @@ class Fit(Output):
     def resolve(self, profile: ProfileVersion, listing: Listing) -> Explanation | None:
         claims = confirmed(profile)
         indices = [m.detail for m in self.matches] + self.gaps
-        require(all(i < len(listing.details) for i in indices))
+        require_fit(all(i < len(listing.details) for i in indices), FitRule.DETAIL_INDEX)
         pairs = {(m.claim_id, m.detail) for m in self.matches}
-        require(len(pairs) == len(self.matches) and len(set(self.gaps)) == len(self.gaps))
-        require(len(set(self.unknowns)) == len(self.unknowns))
+        require_fit(len(pairs) == len(self.matches) and len(set(self.gaps)) == len(self.gaps),
+                    FitRule.DUPLICATE_CITATION)
+        require_fit(len(set(self.unknowns)) == len(self.unknowns), FitRule.DUPLICATE_UNKNOWN)
         if not self.matches:
             return None
         citations = []
         for match in self.matches:
-            require(match.claim_id in claims)
+            require_fit(match.claim_id in claims, FitRule.CLAIM_ID)
             claim, detail = claims[match.claim_id], listing.details[match.detail]
-            term = bounded(match.shared_term, 80)
-            require(term == term.strip() and any(c.isalnum() for c in term))
-            require(term.casefold() not in {"a", "an", "and", "or", "the", "with", "for", "in", "to"})
+            try:
+                term = bounded(match.shared_term, 80)
+            except AppError:
+                raise FitEvidenceError(FitRule.SHARED_TERM_FORMAT) from None
+            require_fit(term == term.strip() and any(c.isalnum() for c in term)
+                        and term.casefold() not in {"a", "an", "and", "or", "the", "with", "for", "in", "to"},
+                        FitRule.SHARED_TERM_FORMAT)
             # A language suffix is part of the token, even though it is punctuation.
             pattern = re.compile(r"(?<![\w+#])" + re.escape(term) + r"(?![\w+#])", re.IGNORECASE)
-            require(bool(pattern.search(claim.text) and pattern.search(detail)))
+            require_fit(bool(pattern.search(claim.text) and pattern.search(detail)), FitRule.SHARED_TERM_EVIDENCE)
             citations.append(Citation(claim, detail, term))
         return Explanation(
             listing.id, profile.profile_id, profile.id, tuple(citations),

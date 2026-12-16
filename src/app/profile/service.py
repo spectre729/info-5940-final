@@ -17,6 +17,7 @@ from app.contracts.types import (
 )
 from app.model_gateway.client import ModelGateway
 from app.model_gateway.validation import bounded, identifier, require
+from app.profile.layout import ResumeLayout, ReviewGroup
 
 DraftId = NewType("DraftId", str)
 Preferences = tuple[tuple[str, str], ...]
@@ -66,35 +67,7 @@ class Proposal:
     evidence: tuple[Evidence, ...]
     fact_key: str | None
     is_resume_bullet: bool = False
-
-
-def _bullet_excerpts(text: str) -> set[str]:
-    """Index whole entries with and without markers, preserving interior source text."""
-    entries: set[str] = set()
-    lines: list[str] = []
-    marker_indent = 0
-
-    def finish() -> None:
-        if lines:
-            marked = "".join(lines).rstrip()
-            entries.add(marked)
-            entries.add(marked[1:].lstrip())
-            lines.clear()
-
-    for raw in text.splitlines(keepends=True):
-        line = raw.lstrip()
-        indent = len(raw[:len(raw) - len(line)].expandtabs())
-        if len(line) >= 2 and line[0] in "-*•‣▪◦" and line[1].isspace():
-            finish()
-            if line[1:].strip():
-                marker_indent = indent
-                lines.append(line)
-        elif lines and line and indent > marker_indent:
-            lines.append(raw)
-        else:
-            finish()
-    finish()
-    return entries
+    group: ReviewGroup | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,7 +117,7 @@ def _preferences(pairs: Preferences) -> Preferences:
     return pairs
 
 
-def _review(draft: ProfileDraft, edits: tuple[Review, ...]) -> tuple[ConfirmedClaim, ...]:
+def review_claims(draft: ProfileDraft, edits: tuple[Review, ...]) -> tuple[ConfirmedClaim, ...]:
     require(isinstance(edits, tuple) and len(edits) == len(draft.claims))
     decisions = {}
     for edit in edits:
@@ -173,6 +146,37 @@ def _review(draft: ProfileDraft, edits: tuple[Review, ...]) -> tuple[ConfirmedCl
         require(all(decisions[key].action != "defer" for key in group))
     require(bool(accepted))
     return tuple(accepted)
+
+
+async def extract_proposals(gateway: ModelGateway, sources: tuple[Source, ...]) -> tuple[Proposal, ...]:
+    if not isinstance(sources, tuple) or not 1 <= len(sources) <= 8:
+        raise InvalidImport()
+    if not all(isinstance(source, Source) for source in sources):
+        raise InvalidImport()
+    texts = tuple(source.read() for source in sources)
+    layouts = tuple(ResumeLayout(text) for text in texts)
+    refs = tuple(f"{s.kind}:{i}:{uuid4().hex}" for i, s in enumerate(sources, start=1))
+    proposals = []
+    expanded = set()
+    for span in await gateway.extract(texts):
+        layout = layouts[span.source]
+        excerpt = span.excerpt
+        group, bullet = layout.locate(excerpt)
+        key = None
+        if span.fact_key is not None:
+            # Unicode case folding can expand a key beyond B1's storage limit.
+            key = bounded(" ".join(span.fact_key.casefold().split()), 100)
+        resume = sources[span.source].kind in ("pdf", "text")
+        if key is None and resume and bullet is not None and 0 < bullet.end - bullet.body <= 2000:
+            position = (span.source, bullet.start)
+            if position in expanded:
+                continue
+            expanded.add(position)
+            excerpt = layout.text[bullet.body:bullet.end]
+        evidence = Evidence(EvidenceId(uuid4().hex), refs[span.source], excerpt)
+        original_bullet = key is None and resume and excerpt in layout.bullet_excerpts
+        proposals.append(Proposal(ClaimId(uuid4().hex), excerpt, (evidence,), key, original_bullet, group))
+    return tuple(proposals)
 
 
 class ProfileService:
@@ -209,26 +213,7 @@ class ProfileService:
         else:
             if existing.id != expected_version:
                 raise AppError(ErrorCode.CONFLICT)
-        if not isinstance(sources, tuple) or not 1 <= len(sources) <= 8:
-            raise InvalidImport()
-        if not all(isinstance(source, Source) for source in sources):
-            raise InvalidImport()
-        texts = tuple(source.read() for source in sources)
-        bullets = tuple(
-            _bullet_excerpts(text) if source.kind in ("pdf", "text") else set()
-            for source, text in zip(sources, texts, strict=True)
-        )
-        refs = tuple(f"{s.kind}:{i}:{uuid4().hex}" for i, s in enumerate(sources, start=1))
-        proposals = []
-        for span in await self._gateway.extract(texts):
-            evidence = Evidence(EvidenceId(uuid4().hex), refs[span.source], span.excerpt)
-            key = None
-            if span.fact_key is not None:
-                # Unicode case folding can expand a key beyond B1's storage limit.
-                key = bounded(" ".join(span.fact_key.casefold().split()), 100)
-            original_bullet = key is None and span.excerpt in bullets[span.source]
-            proposals.append(Proposal(ClaimId(uuid4().hex), span.excerpt, (evidence,), key,
-                                      is_resume_bullet=original_bullet))
+        proposals = await extract_proposals(self._gateway, sources)
         draft = ProfileDraft(DraftId(uuid4().hex), profile_id, expected_version,
                              tuple(proposals), preferences)
         return self._remember(principal, draft)
@@ -269,7 +254,7 @@ class ProfileService:
             if draft.expected_version != expected_version:
                 raise AppError(ErrorCode.CONFLICT, operation_id)
             snapshot = ProfileVersion(
-                draft.profile_id, item.version, _review(draft, edits),
+                draft.profile_id, item.version, review_claims(draft, edits),
                 draft.preferences if preferences is None else _preferences(preferences),
             )
             # Keep the same version and draft on a lost audit receipt for B1 replay.

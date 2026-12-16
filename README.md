@@ -13,6 +13,12 @@
 
 - AI-DLC version: 1.0.1
 
+## Run the team demo
+
+For the integrated product workflow, use the [full Docker app](aidlc-docs/construction/job-application-agent/code/docker-full-app.md). It opens on port 8444 and uses separate encrypted storage.
+
+The [Docker demo setup](aidlc-docs/construction/job-application-agent/code/docker-live-demo.md#team-quick-start) covers macOS, Windows, and Linux. Start with the public Ashby board and the included [fictional Jordan Park resume](aidlc-docs/construction/job-application-agent/code/output/pdf/ashby-demo-resume.pdf). The setup also explains how to use your own `.env` for an approved model run.
+
 ## Problem and rationale for using LLMs
 
 Students and recent graduates looking for jobs and internships often have to search across job boards, read lengthy descriptions, and decide whether each opportunity fits their background. Broad search results and recommendations can leave candidates spending time on roles that do not match their skills, experience level, or preferences. Repeating this process to find newly posted opportunities adds to the effort. Our project aims to reduce that manual screening by providing scheduled, personalized recommendations that prioritize jobs and internships posted within the last 72 hours.

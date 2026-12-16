@@ -1,0 +1,96 @@
+name: info5940-full
+
+x-runtime: &runtime
+  image: info5940-full:local
+  build:
+    context: ../..
+    dockerfile: docker/demo/Dockerfile
+  entrypoint: ["/opt/job-agent/.venv/bin/python", "-m", "app.docker_full"]
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+services:
+  app:
+    <<: *runtime
+    command: [serve]
+    user: "${FULL_UID:?Run the host launcher}:${FULL_GID:?Run the host launcher}"
+    group_add: ["10000"]
+    depends_on:
+      audit:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FULL_PORT:-8444}:8443"
+    environment:
+      FULL_PORT: ${FULL_PORT:-8444}
+      FULL_PRIMARY_SLOT: ${FULL_PRIMARY_SLOT:-active}
+      FULL_MODEL_MODE: synthetic
+      FULL_MANUAL_SCANS: "${FULL_MANUAL_SCANS:-0}"
+    tmpfs:
+      - /run/demo-app:uid=${FULL_UID},gid=${FULL_GID},mode=0700
+    volumes:
+      - type: bind
+        source: ${FULL_PRIMARY:?Run the host launcher}
+        target: /var/lib/full/primary
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${FULL_RECOVERY:?Run the host launcher}
+        target: /var/lib/full/recovery
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${FULL_CHECKPOINT:?Run the host launcher}
+        target: /var/lib/full/checkpoint
+        bind: {create_host_path: false}
+      - audit-socket:/run/demo-receiver:ro
+    secrets:
+      - tls_cert
+      - tls_key
+      - backup_integrity_key
+      - full_attestation
+
+  audit:
+    <<: *runtime
+    command: [audit]
+    user: "10002:10000"
+    network_mode: none
+    depends_on:
+      audit-storage:
+        condition: service_completed_successfully
+    volumes:
+      - audit-socket:/run/demo-receiver
+      - type: bind
+        source: ${FULL_AUDIT:?Run the host launcher}
+        target: /var/lib/receiver
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/demo-receiver/audit.sock"]
+      interval: 2s
+      timeout: 1s
+      retries: 8
+
+  audit-storage:
+    <<: *runtime
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - test "$$(stat -c '%u:%g:%a' /audit)" = "10002:10000:700" || { chmod 700 /audit && chown 10002:10000 /audit; }
+    user: "0:0"
+    cap_add: [CHOWN, FOWNER]
+    network_mode: none
+    volumes:
+      - type: bind
+        source: ${FULL_AUDIT:?Run the host launcher}
+        target: /audit
+        bind: {create_host_path: false}
+
+volumes:
+  audit-socket:
+
+secrets:
+  tls_cert:
+    file: ${DEMO_TLS_CERT:?Set DEMO_TLS_CERT}
+  tls_key:
+    file: ${DEMO_TLS_KEY:?Set DEMO_TLS_KEY}
+  backup_integrity_key:
+    file: ${FULL_BACKUP_KEY:?Run the host launcher}
+  full_attestation:
+    file: ${FULL_ATTESTATION:?Run the host launcher}

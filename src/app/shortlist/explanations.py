@@ -13,7 +13,7 @@ from app.model_gateway.validation import Listing, require
 
 class Support(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
-    status: Literal["supported", "no_match", "unavailable", "excluded"]
+    status: Literal["supported", "local_match", "no_match", "unavailable", "excluded", "unevaluated"]
     # Each tuple carries the confirmed claim ID, original evidence IDs, listing detail and shared term.
     citations: tuple[tuple[str, tuple[str, ...], str, str], ...] = ()
     unconfirmed: tuple[str, ...] = ()

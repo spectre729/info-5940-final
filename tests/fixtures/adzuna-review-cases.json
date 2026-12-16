@@ -1,0 +1,43 @@
+{
+  "purpose": "Synthetic Adzuna cases including original redirects and public attribution.",
+  "base": {
+    "id": "810000001",
+    "title": "Data analyst",
+    "description": "Use Python and SQL to prepare reports.",
+    "company": {
+      "display_name": "Synthetic Analytics"
+    },
+    "location": {
+      "display_name": "New York, NY"
+    },
+    "created": "2026-12-14T12:00:00Z",
+    "redirect_url": "https://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source=public-tag"
+  },
+  "cases": [
+    {"name":"documented-string-id","patch":{},"proposed":"linked"},
+    {"name":"documented-http","patch":{"redirect_url":"http://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source=public-tag"},"proposed":"linked"},
+    {"name":"source-tag-equals-id","patch":{"redirect_url":"https://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source={APP_ID}"},"proposed":"linked"},
+    {"name":"encoded-source-tag","patch":{"redirect_url":"https://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source={ENCODED_ID}"},"proposed":"linked"},
+    {"name":"unexpected-key-in-link","patch":{"redirect_url":"https://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source=public-tag&app_key={APP_KEY}"},"proposed":"local"},
+    {"name":"blocked-name-only","patch":{"redirect_url":"https://jobs.example.test/land/ad/810000001?v=sample&utm_medium=api&utm_source=public-tag&access_token=synthetic"},"proposed":"local"},
+    {"name":"contains-private-text","patch":{"description":"Python analyst {APP_KEY}"},"proposed":"reject"},
+    {"name":"null-company","patch":{"company":null},"proposed":"linked"},
+    {"name":"null-location-name","patch":{"location":{"display_name":null}},"proposed":"linked"},
+    {"name":"absent-optional-objects","patch":{},"omit":["company","location","created"],"proposed":"linked"},
+    {"name":"null-url","patch":{"redirect_url":null},"proposed":"local"},
+    {"name":"absent-url","patch":{},"omit":["redirect_url"],"proposed":"local"},
+    {"name":"invalid-url","patch":{"redirect_url":"javascript:void(0)"},"proposed":"local"},
+    {"name":"numeric-id","patch":{"id":810000001},"proposed":"linked"},
+    {"name":"bool-id","patch":{"id":true},"proposed":"reject"},
+    {"name":"missing-title","patch":{},"omit":["title"],"proposed":"reject"},
+    {"name":"blank-snippet","patch":{"description":"   "},"proposed":"reject"},
+    {"name":"missing-snippet","patch":{},"omit":["description"],"proposed":"reject"},
+    {"name":"unsafe-identity","patch":{"id":"{APP_KEY}"},"proposed":"reject"},
+    {"name":"no-matching-term","patch":{"description":"Manage a front desk."},"proposed":"linked"},
+    {"name":"unrelated-tracking","patch":{"redirect_url":"https://jobs.example.test/path?utm_source=another-tag&v=sample"},"proposed":"linked"},
+    {"name":"clean-signed-query","patch":{"redirect_url":"https://jobs.example.test/path?v=Z%2B88%3D&ref=alpha&ref=beta#details"},"proposed":"linked"},
+    {"name":"bad-id-object","patch":{"id":{"bad":1}},"proposed":"reject"},
+    {"name":"encoded-secret-in-text","patch":{"description":"Synthetic {ENCODED_ID} report"},"proposed":"reject"},
+    {"name":"null-id","patch":{"id":null},"proposed":"linked"}
+  ]
+}

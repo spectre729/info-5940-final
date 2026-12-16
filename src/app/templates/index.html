@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Job Application Agent</title>
+  <link rel="icon" href="/static/plane.svg">
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body data-postings="{{ 'local' if request.app.state.synthetic_preview is defined and request.app.state.synthetic_preview else 'external' }}">
+<a id="skip" data-testid="skip" href="#main">Skip to content</a>
+{% if request.app.state.synthetic_preview is defined and request.app.state.synthetic_preview %}
+<div class="preview">Synthetic preview · Sample data only · No live AI or email</div>
+{% endif %}
+<header>
+  <div class="wrap">
+    <a id="brand" data-testid="brand" href="#discover"><img src="/static/plane.svg" alt="">Job Agent</a>
+    <nav hidden aria-label="Main">
+      <a id="discover" data-testid="discover" href="#discover"><i data-icon="compass"></i>Discover</a>
+      <a id="saved" data-testid="saved" href="#saved"><i data-icon="bookmark"></i>Saved jobs</a>
+      <a id="profile" data-testid="profile" href="#profile"><i data-icon="user"></i>Profile</a>
+      <a id="model-replay" data-testid="model-replay" href="#model-replay" hidden><i data-icon="spark"></i>Model replay</a>
+      <a id="settings" data-testid="settings" href="#settings"><i data-icon="settings"></i>Settings</a>
+    </nav>
+    <button id="logout" data-testid="logout" class="quiet" hidden><i data-icon="logout"></i>Sign out</button>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap">
+  <noscript>Enable JavaScript to use this local app.</noscript>
+  <div id="notice" role="status" tabindex="-1">Checking your session…</div>
+  <form id="login" data-testid="login" class="panel narrow" hidden>
+    <img src="/static/plane.svg" width="56" alt="">
+    <h1>Sign in to Job Agent</h1>
+    <p>Use the one-time code from your local terminal within two minutes. Restart the server for a fresh code.</p>
+    <label>One-time code<input id="token" data-testid="token" type="password" autocomplete="one-time-code" maxlength="128" required></label>
+    <button id="signin" data-testid="signin" class="primary">Sign in <i data-icon="arrow"></i></button>
+  </form>
+  <div id="workspace"></div>
+</main>
+<dialog aria-labelledby="dialog-title">
+  <div class="row"><h2 id="dialog-title"></h2><button id="close" data-testid="close" class="icon quiet" aria-label="Close"><i data-icon="close"></i></button></div>
+  <div id="modal"></div>
+  <div role="alert" id="dialog-error"></div>
+</dialog>
+{% include 'shortlist.html' %}
+{% include 'job.html' %}
+{% include 'profile.html' %}
+{% include 'settings.html' %}
+</body>
+</html>

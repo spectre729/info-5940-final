@@ -1,0 +1,21 @@
+services:
+  app:
+    environment:
+      DEMO_LIVE: "1"
+      DEMO_SOURCE: usajobs
+      DEMO_GEMINI_MODEL: ${DEMO_GEMINI_MODEL:?Set the approved Gemini model}
+    secrets:
+      - usajobs_api_key
+      - usajobs_email
+      - gemini_api_key
+  receiver:
+    environment:
+      DEMO_SOURCE: usajobs
+
+secrets:
+  usajobs_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/usajobs_api_key
+  usajobs_email:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/usajobs_email
+  gemini_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/gemini_api_key

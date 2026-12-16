@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      FULL_MODEL_PROVIDER: gemini
+      DEMO_GEMINI_MODEL: ${DEMO_GEMINI_MODEL:?Set the configured Gemini model}
+    secrets:
+      - gemini_api_key
+
+secrets:
+  gemini_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/gemini_api_key

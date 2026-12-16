@@ -30,8 +30,8 @@ from app.contracts.types import (
 from .access import PrivateVolume
 from .audit import AuditEvent, AuditSink
 
-SCHEMA_VERSION = 2
-SUPPORTED_SNAPSHOT_VERSIONS = frozenset((1, SCHEMA_VERSION))
+SCHEMA_VERSION = 3
+SUPPORTED_SNAPSHOT_VERSIONS = frozenset((1, 2, SCHEMA_VERSION))
 
 
 class DeletionStore(Protocol):
@@ -85,7 +85,8 @@ class Store:
                 db.executescript(
                     "\n".join((
                         "BEGIN IMMEDIATE;", (migrations / "001_initial.sql").read_text(),
-                        (migrations / "002_delivery.sql").read_text(), "COMMIT;",
+                        (migrations / "002_delivery.sql").read_text(),
+                        (migrations / "003_bullets.sql").read_text(), "COMMIT;",
                     ))
                 )
                 # Fresh database only. Existing stores use the backup-gated upgrade below.
@@ -120,9 +121,21 @@ class Store:
         migration = Path(__file__).with_name("migrations") / "002_delivery.sql"
         with self._lock, self._connect() as db:
             (version,) = db.execute("PRAGMA user_version").fetchone()
-            if version == SCHEMA_VERSION:
+            if version in (2, SCHEMA_VERSION):
                 return
             if version != 1:
+                raise AppError(ErrorCode.UNAVAILABLE)
+            ensure_verified_backup()
+            db.executescript("\n".join(("BEGIN IMMEDIATE;", migration.read_text(), "COMMIT;")))
+
+    def upgrade_bullet_schema(self, ensure_verified_backup: Callable[[], None]) -> None:
+        """Enable reviewed arrangements on a delivery-ready database."""
+        migration = Path(__file__).with_name("migrations") / "003_bullets.sql"
+        with self._lock, self._connect() as db:
+            (version,) = db.execute("PRAGMA user_version").fetchone()
+            if version == SCHEMA_VERSION:
+                return
+            if version != 2:
                 raise AppError(ErrorCode.UNAVAILABLE)
             ensure_verified_backup()
             db.executescript("\n".join(("BEGIN IMMEDIATE;", migration.read_text(), "COMMIT;")))
@@ -153,6 +166,17 @@ class Store:
             if row is None:
                 raise AppError(ErrorCode.NOT_FOUND)
             return _decode_profile(row[1])
+
+    def active_profile_id(self, principal: Principal) -> ProfileId | None:
+        """Find the local user's current profile after reopening the store."""
+        with self._lock, self._connect() as db:
+            for (value,) in db.execute(
+                "SELECT id FROM profiles WHERE owner = ? ORDER BY rowid DESC", (principal.id,),
+            ):
+                profile_id = ProfileId(value)
+                if not self.deletions.contains(principal, profile_id):
+                    return profile_id
+        return None
 
     @contextmanager
     def profile_transaction(

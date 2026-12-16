@@ -1,6 +1,5 @@
 """Redacted audit receipts over a local socket owned by a separate OS identity."""
 
-import fcntl
 import json
 import os
 import re
@@ -17,6 +16,7 @@ from app.contracts.types import AppError, ErrorCode, OperationId
 AUDITED_ACTIONS = frozenset((
     "scan_failed", "scan_partial", "scan_interrupted",
     "confirm_profile", "delete_profile", "set_listing_status", "configure_delivery", "send_delivery",
+    "accept_arrangement",
 ))
 
 
@@ -123,6 +123,8 @@ def _reclaim_socket(path: Path) -> None:
 @contextmanager
 def _listen(socket_path: Path, group_id: int) -> Iterator[socket.socket]:
     """Hold a process lock for startup, serving and socket cleanup."""
+    import fcntl  # The Unix collector is never used by the Windows review.
+
     lock_path = socket_path.with_name(socket_path.name + ".lock")
     fd = os.open(lock_path, os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
     # Leave the lock file in place so all processes lock the same inode.

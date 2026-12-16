@@ -1,0 +1,17 @@
+services:
+  app:
+    environment:
+      DEMO_ADZUNA_SEARCH: "1"
+      DEMO_ADZUNA_MAX_REQUESTS: ${DEMO_ADZUNA_MAX_REQUESTS:-3}
+    secrets:
+      - adzuna_app_id
+      - adzuna_api_key
+  receiver:
+    environment:
+      DEMO_ADZUNA_SEARCH: "1"
+
+secrets:
+  adzuna_app_id:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/adzuna_app_id
+  adzuna_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/adzuna_api_key

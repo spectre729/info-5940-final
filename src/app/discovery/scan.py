@@ -4,7 +4,7 @@ import asyncio
 import logging
 import sqlite3
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
@@ -16,6 +16,7 @@ from app.contracts.types import (
     UserStatus, VersionId,
 )
 from app.delivery.service import MAX_RESULT_BYTES, DeliveryItem, DeliveryService, ScanResult, ScanStatus
+from app.discovery.manual import SearchOptions, sample_support
 from app.discovery.sources import MAX_RESULTS, SEARCH_URLS, Posting, Source, SourceClient
 from app.foundation.audit import AuditEvent
 from app.foundation.storage import Store
@@ -75,6 +76,7 @@ class Receipt:
     run_id: ScanId
     profile_version: VersionId
     state: str
+    joined: bool = field(default=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -105,7 +107,7 @@ class ScanCoordinator:
 
     def request_scan(
         self, principal: Principal, profile_id: ProfileId, *, trigger: Trigger = "manual",
-        inputs: tuple[Posting, ...] = (),
+        inputs: tuple[Posting, ...] = (), options: SearchOptions | None = None,
     ) -> Receipt:
         """Call on the app event loop. A supplied batch is local-only, never a live search."""
         if self._closed:
@@ -118,6 +120,9 @@ class ScanCoordinator:
         require(all(isinstance(x, Posting) and x.source in ("paste", "fixture") for x in inputs))
         require(len({x.source for x in inputs}) <= 1 and (not inputs or trigger == "manual"))
         require(bool(inputs or self.enabled))
+        if options is not None:
+            require(trigger == "manual" and isinstance(options, SearchOptions))
+            require(inputs[0].source == "fixture" if inputs else bool(options.keywords))
         profile = self.store.confirmed_profile(principal, profile_id)
         with self.store.profile_transaction(principal, profile_id) as (db, current):
             if current != profile.id:
@@ -132,9 +137,9 @@ class ScanCoordinator:
                     raise AppError(ErrorCode.CONFLICT)
                 worker = self._tasks.get(active_id)
                 if worker is not None and not worker.done():
-                    if inputs or not live or version != current:
+                    if options is not None or inputs or not live or version != current:
                         raise AppError(ErrorCode.CONFLICT)
-                    return Receipt(ScanId(active_id), current, state)
+                    return Receipt(ScanId(active_id), current, state, joined=True)
                 # The single app coordinator lost its worker, e.g. storage was
                 # unavailable during cleanup. Retire and replace the row atomically.
                 self._record(principal, ScanId(active_id), "interrupted")
@@ -145,7 +150,7 @@ class ScanCoordinator:
                 "VALUES (?,?,?,?,'pending',?,?)",
                 (run, profile_id, profile.id, trigger, utc(self.clock()).isoformat(), not inputs),
             )
-        task = loop.create_task(self._execute(principal, profile, run, inputs))
+        task = loop.create_task(self._execute(principal, profile, run, inputs, options))
         self._tasks[run] = task
         task.add_done_callback(lambda _: self._tasks.pop(run, None))
         return Receipt(run, profile.id, "pending")
@@ -195,6 +200,47 @@ class ScanCoordinator:
                 }))
             return result.model_copy(update={"cards": _ordered(cards, now),
                                              "current_profile": result.profile_version == version})
+
+    def latest_state(self, principal: Principal, profile_id: ProfileId) -> str | None:
+        """A pending or interrupted run may have no published report."""
+        with self.store.profile_transaction(principal, profile_id) as (db, _):
+            row = db.execute(
+                "SELECT state FROM discovery_runs WHERE profile_id=? ORDER BY rowid DESC LIMIT 1", (profile_id,),
+            ).fetchone()
+        return row[0] if row else None
+
+    def tracked(self, principal: Principal, profile_id: ProfileId) -> list[dict]:
+        """Return the newest evidence for each decision, including jobs absent from the latest scan."""
+        now = utc(self.clock())
+        with self.store.profile_transaction(principal, profile_id) as (db, version):
+            decisions = {row[0]: (UserStatus(row[1]), row[2]) for row in db.execute(
+                "SELECT listing_id, status, revision FROM listing_decisions WHERE profile_id=?", (profile_id,),
+            )}
+            if not decisions:
+                return []
+            results = []
+            for (raw,) in db.execute(
+                "SELECT report FROM discovery_runs WHERE profile_id=? AND report IS NOT NULL ORDER BY rowid DESC",
+                (profile_id,),
+            ):
+                try:
+                    report = ScanReport.model_validate_json(raw)
+                except ValueError:
+                    raise AppError(ErrorCode.UNAVAILABLE) from None
+                for card in report.cards:
+                    decision = decisions.pop(card.listing_id, None)
+                    if decision:
+                        results.append({
+                            "run_id": report.run_id, "profile_version": report.profile_version,
+                            "current_profile": report.profile_version == version,
+                            "card": card.model_copy(update={
+                                "freshness": classify_posting(posting_time(card.posting), now),
+                                "status": decision[0], "revision": decision[1],
+                            }),
+                        })
+                if not decisions:
+                    break
+            return results
 
     def selected_listing(
         self, principal: Principal, profile_id: ProfileId, run: ScanId, listing_id: ListingId,
@@ -258,14 +304,15 @@ class ScanCoordinator:
                    "WHERE run_id=? AND profile_id=? AND state IN ('pending','running')",
                    (utc(self.clock()).isoformat(), run, profile_id))
 
-    async def _search(self, source: Source, intents: tuple[ToolIntent, ...]) -> Batch:
+    async def _search(self, source: Source, intents: tuple[ToolIntent, ...], location: str = "") -> Batch:
         rows = []
         rejected = 0
         error = None
         try:
             async with asyncio.timeout(60):
                 for intent in intents:
-                    page = await self.client.search_page(intent)
+                    page = (await self.client.search_page(intent, location=location) if location
+                            else await self.client.search_page(intent))
                     rows.extend(page.postings)
                     rejected += page.rejected_count
                     if len(rows) >= MAX_RESULTS:
@@ -278,11 +325,14 @@ class ScanCoordinator:
             error = exc.code
         return Batch(source, tuple(rows[:MAX_RESULTS]), error, rejected)
 
-    async def _retrieve(self, profile: ProfileVersion, inputs: tuple[Posting, ...]) -> list[Batch]:
+    async def _retrieve(self, profile: ProfileVersion, inputs: tuple[Posting, ...],
+                        options: SearchOptions | None = None) -> list[Batch]:
         if inputs:
-            return [Batch(inputs[0].source, inputs)]
+            rows = inputs if options is None else tuple(p for p in inputs if options.matches(p))
+            return [Batch(inputs[0].source, rows)]
         try:
-            intents = await self.gateway.plan_tools(profile)
+            intents = (tuple(ToolIntent(source=s, query=options.keywords) for s in sorted(self.enabled))
+                       if options else await self.gateway.plan_tools(profile))
             # Recheck the complete request before dispatching any provider call.
             Searches(searches=list(intents)).resolve()
             require(any(i.source in self.enabled for i in intents))
@@ -290,7 +340,8 @@ class ScanCoordinator:
             code = error.code if isinstance(error, AppError) else ErrorCode.VALIDATION
             return [Batch(source, error=code) for source in sorted(self.enabled)]
         groups = {s: tuple(dict.fromkeys(i for i in intents if i.source == s)) for s in sorted(self.enabled)}
-        return list(await asyncio.gather(*(self._search(s, batch) for s, batch in groups.items() if batch)))
+        return list(await asyncio.gather(*(self._search(s, batch, options.location if options else "")
+                                           for s, batch in groups.items() if batch)))
 
     def _combine(self, principal: Principal, pid: ProfileId, batches: list[Batch], now: datetime):
         observations = []
@@ -336,7 +387,7 @@ class ScanCoordinator:
         return support
 
     async def _execute(self, principal: Principal, profile: ProfileVersion, run: ScanId,
-                       inputs: tuple[Posting, ...]) -> None:
+                       inputs: tuple[Posting, ...], options: SearchOptions | None = None) -> None:
         pid = profile.profile_id
         try:
             with self.store.profile_transaction(principal, pid) as (db, _):
@@ -345,10 +396,13 @@ class ScanCoordinator:
                                      (run, pid)).rowcount
                 if not changed:
                     return
-            batches = await self._retrieve(profile, inputs)
+            batches = await self._retrieve(profile, inputs, options)
             now = utc(self.clock())
             outcomes, merged, aliases = self._combine(principal, pid, batches, now)
-            support = await self._evaluate(profile, merged)
+            if options and inputs:
+                support = {key: sample_support(profile, item.posting) for key, item in merged.items()}
+            else:
+                support = await self._evaluate(profile, merged)
             status = ScanStatus.SUCCEEDED
             if batches and all(b.error and not b.postings for b in batches):
                 status = ScanStatus.FAILED
