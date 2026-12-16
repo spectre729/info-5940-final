@@ -373,3 +373,20 @@ def test_discover_profile_sample_and_custom_live(backend, monkeypatch):
         assert requests[0]["what"] == "Data engineer" and requests[0]["where"] == "Ithaca, NY"
         assert result["shortlist"][0]["posting"]["url"].startswith("http://jobs.example.test/")
         assert client.get("/api/profile").json()["profile"]["id"] == profile["id"]
+
+
+def test_fixture_detail_read_does_not_apply(backend):
+    service, mail = backend
+    with TestClient(create_app(service, origin=ORIGIN), base_url=ORIGIN) as client:
+        _, headers = _login(client, service)
+        _confirm(client, headers)
+        response = client.post("/api/scans", headers=headers, json={"mode": "fixture"})
+        location = response.headers["Location"]
+        card = _wait(client, location)["report"]["cards"][0]
+        assert card["status"] is None
+        assert client.get(f"{location}/listings/{card['listing_id']}").status_code == 200
+        refreshed = client.get("/api/shortlist").json()["report"]["cards"]
+        same, = [item for item in refreshed if item["listing_id"] == card["listing_id"]]
+        assert same["status"] is None and same["revision"] == 0
+        assert client.get("/api/tracked").json() == []
+        mail.send.assert_not_called()

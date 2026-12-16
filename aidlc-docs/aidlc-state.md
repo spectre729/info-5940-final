@@ -4,7 +4,7 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Code Generation. P4, B2, B4 and B5 are Done. B6 is in progress, pending team review. [Backend and delivery HTTP integration passed locally.](construction/plans/job-application-agent-code-generation-plan.md#b6-backend-and-delivery-handoff) B3 merged and human review remains unrecorded.
+- Current stage: U01 Code Generation, Step 8. B6 merged. [Alyssa’s fixture and T1 evidence](construction/build-and-test/alyssa-t1.md) is recorded. Team review and formal acceptance remain open.
 - Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State
@@ -42,6 +42,8 @@
 All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction explicitly supplied in chat. Requirements-level coverage recorded in requirements-extension-compliance.md. No runtime compliance claimed. All Inception stage approvals recorded; future Construction retains its separate design/code/test gates.
 
 ## Next Step
+- [x] Alyssa Cohen (ac2726) completed the Step 8 automated fixture evaluation for US-08, US-09, US-12 and US-18.1. [Results and remaining evidence](construction/build-and-test/alyssa-t1.md).
+
 B4 is Done. [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged as `9c88eda` after Alyssa’s cross-part review, as confirmed by Yiyang. The [B4 handoff](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff) records CI and resolution of all ten review threads.
 
 B5 is Done. [PR #17](https://github.com/spectre729/info-5940-final/pull/17) merged as `12bfd00` after [independent cross-part approval](construction/plans/b5-cross-part-review-questions.md#question-1) and 179 passing Linux tests. Yiyang Cheng (yc3259) integrated Don Seo’s service with B4 and verified [US-12 at the service boundary](construction/plans/job-application-agent-code-generation-plan.md#us-12-service-verification).

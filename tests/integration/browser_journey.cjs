@@ -376,6 +376,7 @@ async function journey() {
     }
     await click('settings');
     await click('scan-details');
+    await visible('dialog[open]');
     await page.keyboard.press('Escape');
     await click('discover');
     await wait();

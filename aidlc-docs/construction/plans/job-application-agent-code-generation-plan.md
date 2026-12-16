@@ -17,6 +17,12 @@ Read the [functional design](../job-application-agent/functional-design/business
 - [x] **7. B6 · Yiyang Cheng (yc3259) leads frontend, Dennis Chen leads backend and delivery (US-01–18).** Dennis's [B6 API handoff](#b6-backend-and-delivery-handoff) and Yiyang’s [screens and browser verification](../job-application-agent/code/b6-browser-review.md) are implemented locally. The [posting revision](#b6-posting-revision) is implemented locally. See [browser evidence](../job-application-agent/code/b6-browser-review.md#posting-revision-evidence). Independent review, merge and formal code approval remain open.
 - [ ] **8. Code review and T1 · all four.** Add tests/property/test_saved_state.py and tests/integration/test_fixture_journey.py. Update README.md with real setup commands. Create aidlc-docs/construction/job-application-agent/code/code-summary.md and aidlc-docs/construction/build-and-test/{build-instructions,unit-test-instructions,build-and-test-summary}.md. Review actual generated code before approval. Run the P4 criteria and record failures, corrections and reruns; clearly separate fixture replay and live evidence.
 
+### Step 8 · Alyssa Cohen (ac2726)
+
+- [x] Add versioned synthetic cases, integrated replay and generated saved-state checks for US-08, US-09, US-12 and US-18.1.
+- [x] Record [ten automated observations and reruns](../build-and-test/alyssa-t1.md) separately from formal acceptance.
+- [ ] Complete outstanding manual comparisons, authorized model evidence and independent fresh-laptop verification.
+
 ## B6 posting revision
 
 **Approved amendment to step 7 · December 14, 2026.** Yiyang selected Option B with Copy link. Yiyang approved the design and local implementation in Option A. Dennis's [HTTP contract](#b6-backend-and-delivery-handoff) already carries the selected observation through the report or tracked card. The new controls use that data without a second source lookup or a new application URL field.

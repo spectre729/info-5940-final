@@ -1944,3 +1944,18 @@ any Git submission.
 **AI Response**: Added a README entry and macOS, Windows, and Linux Docker setup and sign-in instructions. Linked the Jordan Park PDF and scoped each teammate's own .env to optional provider setup. Verified the macOS procedure in a disposable checkout and Docker project using a new loopback certificate, independent volumes and a separate dummy .env. HTTPS sign-in, Jordan profile, and 25 public Ashby jobs passed with one Ashby fetch and no model calls. Windows and Linux execution remain unverified.
 
 ---
+
+## U01 Step 8 driver session
+**Timestamp**: 2026-12-16T04:12:15Z
+**User Input**: "Go to aidlc-docs/aidlc-state.md, find the first unchecked item, then go to the corresponding plan file and resume from that point. I'm Alyssa Cohen (ac2726), taking a driver session for Step 8 fixtures and T1 for US-08, 09, 12 and 18.1."
+**AI Response**: Located U01 Code Generation and its first open step, Step 8.
+**Context**: Resume approved plan with all three extensions enabled.
+
+---
+
+## U01 Step 8 · Automated evaluation
+**Timestamp**: 2026-12-16T04:19:33Z
+**AI Response**: Added versioned replay, HTTP and generated state tests. Corrected missing-decision expectation and mobile dialog timing. All 297 pytest cases and the Chrome journey passed on rerun. Recorded four replay passes and six blocked criteria in [T1 evidence](construction/build-and-test/alyssa-t1.md).
+**Context**: Alyssa Cohen (ac2726), no live calls or stage approval. Shared Step 8 remains open.
+
+---
