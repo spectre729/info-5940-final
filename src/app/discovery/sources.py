@@ -18,7 +18,7 @@ from app.foundation.access import CredentialPurpose
 from app.model_gateway.client import TRANSIENT, _delay
 from app.model_gateway.validation import Searches, ToolIntent, bounded, require
 
-Source = Literal["adzuna", "usajobs", "paste", "fixture"]
+Source = Literal["adzuna", "usajobs", "ashby", "paste", "fixture"]
 SEARCH_URLS = {
     "adzuna": "https://api.adzuna.com/v1/api/jobs/us/search/1",
     "usajobs": "https://data.usajobs.gov/api/search",
@@ -240,23 +240,31 @@ def _decode(source: str, body: bytes, now: datetime, *, review_safe=None, adzuna
     data = json.loads(body)
     rows = data["results"] if source == "adzuna" else data["SearchResult"]["SearchResultItems"]
     require(isinstance(rows, list) and len(rows) <= MAX_RESULTS)
-    if review_safe is not None:
-        require(source == "adzuna")
+    if review_safe is not None and source == "adzuna":
         return _review_page(rows, now, review_safe)
     items = []
-    for row in rows:
+    protected = malformed = 0
+    for row in rows if review_safe is None else rows[:3]:
         try:
             posting = _posting(source, row, now)
+            if review_safe is not None and not review_safe(posting):
+                protected += 1
+                continue
             if source == "adzuna" and posting.url and contains_secret(posting.url, (adzuna_key,)):
                 posting = posting.model_copy(update={"url": None})
             items.append(posting)
         except AppError as error:
             if error.code != ErrorCode.VALIDATION:
                 raise
+            malformed += 1
         except (KeyError, AttributeError, TypeError, ValueError):
             # Keep only the count. A malformed row or validation message may contain private data.
-            continue
-    return SearchPage(tuple(items), len(rows) - len(items))
+            malformed += 1
+    counts = None
+    if review_safe is not None:
+        counts = ReviewCounts(returned=len(rows), usable=len(items), malformed=malformed,
+                              protected=protected, overflow=max(0, len(rows) - 3), withheld=0)
+    return SearchPage(tuple(items), len(rows) - len(items), counts)
 
 
 class SourceClient:

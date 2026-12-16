@@ -112,3 +112,25 @@ Local Step 7.M6 [card selection regression](construction/job-application-agent/c
 ## B6 merge and recovery preflight · December 15, 2026
 
 [B6 merged](https://github.com/spectre729/info-5940-final/pull/21) as `ba73f9e`. Dennis completed the [offline backend and recovery preflight](inception/plans/prototype-team-handoff.md#denniss-recovery-preflight--december-15-2026). All 119 focused tests passed and the inspected backup restored without resurrecting the deleted profile. Automated backup cadence and the deployment recovery drill remain open. U01 code approval and formal T1 acceptance remain pending.
+
+## Docker live demo follow-up
+
+[Code generation plan](construction/plans/docker-live-demo-code-generation-plan.md) implemented and verified offline on macOS. [Compose runbook](construction/job-application-agent/code/docker-live-demo.md) covers fixture and operator-approved live modes. Generated code review, Windows verification, the real-provider smoke test, and formal U01 and T1 approval remain open.
+
+### Docker USAJOBS live readiness
+
+The [USAJOBS amendment](construction/plans/docker-live-demo-code-generation-plan.md#approved-usajobs-source-amendment) passed offline verification on macOS. The one-hour manual allowance was enrolled with one USAJOBS request and up to two Gemini attempts. Verified zero provider attempts at activation. The actual provider run and Windows verification remain pending.
+
+### Docker GPT-6.1 Terra comparison
+
+The [comparison](construction/plans/docker-live-demo-code-generation-plan.md#gpt-61-terra-trial-results) used two approved paid requests against the saved USAJOBS run and produced one grounded fit. The other failed evidence validation. The separate trial allowance is spent. The full local suite passed 272 tests.
+
+### Docker Ashby live result
+
+The [Ashby integration](construction/plans/docker-live-demo-code-generation-plan.md#approved-ashby-docker-integration) is running locally. Chrome displayed 25 real listings and verified job details and the posting link. One listed row failed normalization. The separate Ashby ledger recorded one public read and no model attempts. A [fictional demo resume](construction/job-application-agent/code/output/pdf/ashby-demo-resume.pdf) was generated and verified after the live run.
+
+### Ashby Terra Match Insights
+
+[Browser overlay and trial results](construction/plans/docker-live-demo-code-generation-plan.md#ashby-match-insights-results) are recorded. Mocked citations worked in Chrome. The two approved live fits failed local evidence checks. The browser displays the evaluated cards with unavailable insights, alongside the unchanged Ashby board archive. The Ashby Terra allowance is spent.
+
+The Ashby browser now shows verified local skill overlap on both assessed cards beneath an explicit Terra-unavailable message. The protected Terra report and both original debit counts were verified after restart. Future evidence failures can be diagnosed by rule code.

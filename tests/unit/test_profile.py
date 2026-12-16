@@ -275,6 +275,30 @@ def test_no_unbounded_retries_or_sensitive_errors(status, delay, count, code):
     assert str(error.value) == code and handler.call_count == count
 
 
+@pytest.mark.parametrize("status,body,stage,logged_status", [
+    (503, '{"error":{"message":"private-response-marker"}}', "provider_http", 503),
+    (200, '{"candidates":[{"finishReason":"private-response-marker"}]}', "response_finish", 200),
+    (200, '{"candidates":[{"finishReason":"MAX_TOKENS"}]}', "response_truncated", 200),
+    (200, 'private-response-marker', "response_envelope", 200),
+    (200, '{"candidates":[{"finishReason":"STOP","content":{"parts":[{"text":"private-response-marker"}]}}]}',
+     "output_schema", None),
+])
+def test_gemini_diagnostics_are_visible_and_redacted(status, body, stage, logged_status, caplog):
+    handler = Mock(return_value=httpx.Response(status, text=body))
+    model = ModelGateway(Gemini("gemini-test", lambda: b"private-key-marker",
+                               transport=httpx.MockTransport(handler), retry=False))
+    with pytest.raises(AppError) as failure:
+        asyncio.run(model.explain(VERSION, JOB))
+    record = caplog.records[-1]
+    assert record.operation_id == failure.value.operation_id
+    assert record.failure_stage == stage and record.http_status == logged_status
+    assert f"stage={stage} http_status={logged_status}" in caplog.text
+    assert "private-response-marker" not in caplog.text
+    assert "private-key-marker" not in caplog.text
+    assert CLAIM.text not in caplog.text
+    assert handler.call_count == 1
+
+
 def test_one_received_snippet_can_support_multiple_citations():
     claim = ConfirmedClaim(ClaimId("sql"), "Queried SQL tables.", (Evidence("e", "resume", "SQL"),))
     version = replace(VERSION, claims=(CLAIM, claim))

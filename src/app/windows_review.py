@@ -24,11 +24,11 @@ from app.discovery.manual import SearchOptions, sample_jobs, sample_support
 from app.discovery.scan import Card, ScanReport, SourceOutcome, _ordered
 from app.discovery.sources import SEARCH_URLS, ReviewCounts, SourceClient, contains_secret
 from app.foundation.access import CredentialPurpose, LocalSessions
-from app.foundation.review_budget import FIT_SLOTS, LIMITS, SLOTS, SOURCES, check
+from app.foundation.review_budget import FIT_SLOTS, check, one_search_limits
 from app.foundation.windows import WindowsAccess, private_root, unseal
 from app.main import create_app
 from app.model_gateway.client import Gemini, ModelGateway
-from app.model_gateway.validation import Listing, ToolIntent
+from app.model_gateway.validation import FitEvidenceError, FitRule, Listing, ToolIntent
 from app.shortlist.decisions import Observation, merge_observations
 from app.shortlist.explanations import Support, explain, validated_listing
 from app.shortlist.ranking import classify_posting, posting_time, rank_key
@@ -68,17 +68,21 @@ class Confirmation(Input):
 class Guard(httpx.AsyncBaseTransport):
     """One attempt at the final transport boundary, including connection failures."""
 
-    def __init__(self, access, run, slot, connected, transport):
+    def __init__(self, access, run, slot, connected, transport, model_url, source_url=None):
         self.access, self.run, self.slot = access, run, slot
         self.connected, self.transport = connected, transport
+        self.model_url = model_url
+        self.source_url = source_url
         self.debited = False
 
     async def handle_async_request(self, request):
-        check(self.slot in SLOTS)
-        source = self.slot in SOURCES
-        expected = SEARCH_URLS[self.slot] if source else MODEL_URL
+        source = self.slot == self.access.ledger.source
+        check(source or self.slot in self.access.ledger.fit_slots)
+        expected = (self.source_url or SEARCH_URLS[self.slot]) if source else self.model_url
         check(request.method == ("GET" if source else "POST"))
         check(str(request.url.copy_with(query=None)) == expected)
+        if self.source_url is not None:
+            check(source and not request.url.query)
         check(not self.debited and await self.connected())
         self.access.authorize()
         self.access.ledger.reserve(self.run, self.slot)
@@ -86,9 +90,9 @@ class Guard(httpx.AsyncBaseTransport):
         return await self.transport.handle_async_request(request)
 
 
-async def attempt(access, run, slot, connected, transport_factory, work):
+async def attempt(access, run, slot, connected, transport_factory, work, *, model_url=MODEL_URL, source_url=None):
     async with transport_factory() as transport:
-        guard = Guard(access, run, slot, connected, transport)
+        guard = Guard(access, run, slot, connected, transport, model_url, source_url)
         result = "failed"
         try:
             value = await work(guard)
@@ -117,36 +121,49 @@ def safe_record(posting, credentials):
 _SKILLS = ("Python", "SQL", "Tableau", "Excel", "Power BI", "R programming", "statistics",
            "machine learning", "data analysis", "data visualization", "dashboards", "reporting",
            "analytics", "data engineering", "Snowflake", "Pandas", "Spark", "ETL", "SAS")
-_PATTERNS = {term: re.compile(r"(?<![\w+#@])" + re.escape(term) + r"(?![\w+#@])", re.I)
-             for term in _SKILLS}
+def skill_patterns(terms):
+    return {term: re.compile(r"(?<![\w+#@])" + re.escape(term) + r"(?![\w+#@])", re.I)
+            for term in terms}
 
 
-def skill_evidence(listing):
-    return {term: detail for term, pattern in _PATTERNS.items()
+_PATTERNS = skill_patterns(_SKILLS)
+
+
+def skill_evidence(listing, patterns=_PATTERNS):
+    return {term: detail for term, pattern in patterns.items()
             for detail in listing.details if pattern.search(detail)}
 
 
 class SkillGateway(ModelGateway):
+    def __init__(self, provider, *, profile=SAMPLE, patterns=_PATTERNS):
+        super().__init__(provider)
+        self.profile = profile
+        self.patterns = patterns
+
     async def explain(self, profile, listing):
-        check(profile == SAMPLE)
-        evidence = skill_evidence(listing)
+        check(profile == self.profile)
+        evidence = skill_evidence(listing, self.patterns)
         check(evidence)
-        # The model sees only sample claims and a list of dictionary entries.
-        result = await super().explain(SAMPLE, Listing(listing.id, tuple(evidence)))
+        # The model sees only the approved fictional claims and the fixed skill labels.
+        result = await super().explain(profile, Listing(listing.id, tuple(evidence)))
         if result is None:
             return None
         matches = []
         for match in result.matches:
             original = evidence[match.detail]
-            check(match.shared_term.casefold() == match.detail.casefold())
+            if match.shared_term.casefold() != match.detail.casefold():
+                raise FitEvidenceError(FitRule.SKILL_LABEL, ErrorCode.UNAVAILABLE)
             matches.append(replace(match, detail=original))
         return replace(result, matches=tuple(matches))
 
 
-async def discover(access, run, connected, transport_factory, options: SearchOptions):
+async def discover(access, run, connected, transport_factory, options: SearchOptions, *, model=MODEL):
+    if access.ledger.source == "ashby":
+        return await discover_board(access, run, connected, transport_factory, options)
     credentials = access.credentials()
+    source = access.ledger.source
 
-    async def search(source):
+    async def search():
         async def fetch(guard):
             adapter = SourceClient(credentials.__getitem__, transport=guard, retry=False, page_size=3,
                                    review_safe=lambda posting: safe_record(posting, credentials))
@@ -162,16 +179,16 @@ async def discover(access, run, connected, transport_factory, options: SearchOpt
         except AppError as exc:
             return [], None, SourceOutcome(source=source, last_success=None, error=exc.code)
 
-    batches = await asyncio.gather(*(search(source) for source in SOURCES))
+    rows, validation, outcome = await search()
     now = datetime.now(UTC)
     with closing(sqlite3.connect(":memory:")) as db:
         db.execute("CREATE TABLE discovery_keys(profile_id, alias, listing_id)")
-        observations = [Observation(p) for rows, _, _ in batches for p in rows]
+        observations = [Observation(p) for p in rows]
         merged, _ = merge_observations(db, SAMPLE.profile_id, observations)
     candidates = []
     for key, item in merged.items():
         job = item.posting
-        if job.source != "adzuna" or job.eligibility == "ineligible":
+        if job.source != source or job.eligibility == "ineligible":
             continue
         try:
             terms = skill_evidence(validated_listing(key, job))
@@ -193,26 +210,60 @@ async def discover(access, run, connected, transport_factory, options: SearchOpt
 
     async def fit(slot, key):
         async def evaluate(guard):
-            provider = Gemini(MODEL, lambda: credentials[CredentialPurpose.MODEL_KEY],
+            provider = Gemini(model, lambda: credentials[CredentialPurpose.MODEL_KEY],
                               transport=guard, retry=False)
             return await explain(SkillGateway(provider), SAMPLE, key, merged[key].posting)
         try:
-            return key, await attempt(access, run, slot, connected, transport_factory, evaluate)
-        except (AppError, ValueError):
+            endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            return key, await attempt(access, run, slot, connected, transport_factory, evaluate,
+                                      model_url=endpoint)
+        except (AppError, ValueError) as error:
+            operation = error.operation_id if isinstance(error, AppError) else None
+            code = error.code if isinstance(error, AppError) else ErrorCode.VALIDATION
+            stage = "model_request" if operation else (
+                "evidence_validation" if code == ErrorCode.VALIDATION else "review_attempt")
+            logging.getLogger(__name__).warning(
+                "Review fit unavailable run_id=%s slot=%s stage=%s operation_id=%s error_code=%s",
+                run, slot, stage, operation, code.value,
+            )
             return key, Support(status="unavailable")
 
     fits = dict(await asyncio.gather(*(fit(slot, key) for slot, key in zip(FIT_SLOTS, selected))))
     cards = [Card(listing_id=k, posting=o.posting, stale=False,
                   freshness=classify_posting(posting_time(o.posting), now),
                   support=fits.get(k, Support(status="excluded" if o.posting.eligibility == "ineligible" else "unevaluated"))) for k, o in merged.items()]
-    outcomes = tuple(outcome for _, _, outcome in batches)
     status = ScanStatus.SUCCEEDED
-    if not cards and all(o.error for o in outcomes):
+    if not cards and outcome.error:
         status = ScanStatus.FAILED
-    elif any(o.error for o in outcomes) or any(f.status == "unavailable" for f in fits.values()):
+    elif outcome.error or any(f.status == "unavailable" for f in fits.values()):
         status = ScanStatus.PARTIAL
-    return ReviewReport(validation=batches[0][1], run_id=ScanId(run), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
-                      status=status, finished_at=datetime.now(UTC), sources=outcomes, cards=_ordered(cards, now))
+    return ReviewReport(validation=validation, run_id=ScanId(run), profile_id=SAMPLE.profile_id,
+                        profile_version=SAMPLE.id, status=status, finished_at=datetime.now(UTC),
+                        sources=(outcome,), cards=_ordered(cards, now))
+
+
+async def discover_board(access, run, connected, transport_factory, options):
+    board = access.board
+    check(board is not None)
+
+    async def fetch(guard):
+        return await board.search_page(guard, options)
+
+    try:
+        page = await attempt(access, run, "ashby", connected, transport_factory, fetch,
+                             source_url=board.endpoint)
+    except AppError as error:
+        return ReviewReport(run_id=ScanId(run), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
+                            status=ScanStatus.FAILED, finished_at=datetime.now(UTC), cards=(),
+                            sources=(SourceOutcome(source="ashby", last_success=None, error=error.code),))
+    now = datetime.now(UTC)
+    cards = [Card(listing_id=job.listing_id, posting=job, stale=False, support=Support(status="unevaluated"),
+                  freshness=classify_posting(posting_time(job), now)) for job in page.postings]
+    status = ScanStatus.PARTIAL if page.rejected_count else ScanStatus.SUCCEEDED
+    return ReviewReport(run_id=ScanId(run), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
+                        status=status, finished_at=now, cards=_ordered(cards, now),
+                        sources=(SourceOutcome(source="ashby", last_success=now,
+                                               rejected_count=page.rejected_count),))
 
 
 def network():
@@ -220,12 +271,18 @@ def network():
 
 
 class Review:
-    def __init__(self, access=None, transport_factory=network, *, readiness=None):
+    def __init__(self, access=None, transport_factory=network, *, readiness=None, model=MODEL,
+                 blockers=BLOCKERS, source="adzuna", profile=SAMPLE, report_overlay=None):
         check(readiness is None or access is None)
         self.readiness = readiness
         self.sessions = LocalSessions(Principal(PrincipalId("local-student")))
         self.access = access
         self.transport_factory = transport_factory
+        self.model = model
+        self.blockers = blockers
+        self.source = access.ledger.source if access else source
+        self.profile = profile
+        self.report_overlay = report_overlay
         self.pending = None
         self.running = False
         self.samples = {}
@@ -236,9 +293,10 @@ class Review:
             for job in sample_jobs(now):
                 self.samples[job.listing_id] = Card(
                     listing_id=job.listing_id, posting=job, stale=False,
-                    freshness=classify_posting(posting_time(job), now), support=sample_support(SAMPLE, job))
+                    freshness=classify_posting(posting_time(job), now), support=sample_support(self.profile, job))
         rows = [card for card in self.samples.values() if options.matches(card.posting)]
-        return ReviewReport(run_id=ScanId("sample"), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
+        return ReviewReport(run_id=ScanId("sample"), profile_id=self.profile.profile_id,
+                            profile_version=self.profile.id,
                             status=ScanStatus.SUCCEEDED, finished_at=now,
                             sources=(SourceOutcome(source="fixture", last_success=now),),
                             cards=_ordered(rows, now))
@@ -250,7 +308,8 @@ class Review:
         self.pending = None
 
     def usage(self):
-        info = dict(query=QUERY, blockers=BLOCKERS, limits=LIMITS, remaining=None, locked=True, running=self.running)
+        info = dict(query=QUERY, blockers=self.blockers, source=self.source,
+                    limits=one_search_limits(self.source), remaining=None, locked=True, running=self.running)
         if self.readiness is not None:
             info.update(self.readiness)
             info["locked"] = True
@@ -271,6 +330,8 @@ class Review:
             if not state.report:
                 return None
             report = ReviewReport.model_validate_json(json.dumps(state.report))
+            if self.report_overlay is not None:
+                report = self.report_overlay(report)
             cards = []
             for card in report.cards:
                 data = state.decisions.get(card.listing_id)
@@ -282,7 +343,7 @@ class Review:
     def review_routes(self, api, Owner):
         @api.get("/profile")
         def profile(_: Owner):
-            return {"profile": SAMPLE}
+            return {"profile": self.profile}
 
         @api.get("/health")
         def health(_: Owner):
@@ -296,17 +357,17 @@ class Review:
 
         @api.post("/review/confirm")
         async def confirm(_: Owner, request: Request, options: SearchOptions = SearchOptions(keywords=QUERY)):
-            if not options.keywords:
+            if not options.keywords and self.source != "ashby":
                 raise AppError(ErrorCode.VALIDATION)
             check(not self.usage()["locked"])
             nonce = secrets.token_hex(24)
             self.pending = (nonce, request.cookies.get("__Host-u01-session"), time.monotonic() + 120, options)
-            return {"nonce": nonce, "version": SAMPLE.id}
+            return {"nonce": nonce, "version": self.profile.id}
 
         @api.post("/review/run")
         async def run(_: Owner, request: Request, data: Confirmation):
             session = request.cookies.get("__Host-u01-session")
-            if (not self.pending or data.version != SAMPLE.id or
+            if (not self.pending or data.version != self.profile.id or
                     self.pending[:2] != (data.nonce, session) or self.pending[2] <= time.monotonic()):
                 raise AppError(ErrorCode.FORBIDDEN)
             options = self.pending[3]
@@ -322,7 +383,8 @@ class Review:
                     return not await request.is_disconnected()
 
             try:
-                report = await discover(self.access, run_id, connected, self.transport_factory, options)
+                report = await discover(self.access, run_id, connected, self.transport_factory, options,
+                                        model=self.model)
                 with self.access.ledger.transaction() as state:
                     state.append("publish", report.model_dump(mode="json"))
                 return {"status": report.status}
@@ -340,7 +402,7 @@ class Review:
             live = [(report.run_id, c) for c in report.cards] if report else []
             samples = [("sample", c) for c in self.samples.values()]
             return [dict(card=c, current_profile=True, run_id=run_id,
-                         profile_version=SAMPLE.id) for run_id, c in live + samples if c.status]
+                         profile_version=self.profile.id) for run_id, c in live + samples if c.status]
 
         @api.get("/scans/{run_id}/listings/{listing_id}")
         def detail(_: Owner, run_id: Identifier, listing_id: Identifier):

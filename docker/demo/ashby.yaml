@@ -1,0 +1,16 @@
+services:
+  app:
+    environment:
+      DEMO_LIVE: "1"
+      DEMO_SOURCE: ashby
+      DEMO_ASHBY_INSIGHTS: "1"
+      DEMO_ASHBY_BOARD: ${DEMO_ASHBY_BOARD:-Ashby}
+      DEMO_ASHBY_COMPANY: ${DEMO_ASHBY_COMPANY:-Ashby}
+    volumes:
+      - openai-state:/var/lib/openai:ro
+  receiver:
+    environment:
+      DEMO_SOURCE: ashby
+
+volumes:
+  openai-state:

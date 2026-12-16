@@ -1,7 +1,7 @@
 import { $, el, template, button, hydrate, icon, box, time, label, choice, evidence } from './ui.js';
 
 export const sourceName = (source) =>
-  ({ fixture: 'Sample job', paste: 'Pasted job', adzuna: 'Adzuna', usajobs: 'USAJOBS' })[source];
+  ({ fixture: 'Sample job', paste: 'Pasted job', adzuna: 'Adzuna', usajobs: 'USAJOBS', ashby: 'Ashby' })[source];
 export function age(card) {
   if (card.stale) return el('span', 'warn', 'Stale');
   if (card.freshness !== 'fresh')
@@ -61,7 +61,7 @@ export function destination(posting, external) {
   if (posting.source === 'fixture')
     return { kind: 'sample', title: 'View sample posting', note: 'Sample job · No live application' };
   if (!external) return local('Preview · External links unavailable');
-  if (!['paste', 'adzuna', 'usajobs'].includes(posting.source) || !posting.url)
+  if (!['paste', 'adzuna', 'usajobs', 'ashby'].includes(posting.source) || !posting.url)
     return local('No external link supplied');
   const adzuna = posting.source === 'adzuna';
   const unavailable = local(adzuna ? 'No usable posting link' : 'No usable external HTTPS link');
@@ -83,7 +83,7 @@ export function destination(posting, external) {
   const belongsTo = (domain) => host === domain || host.endsWith('.' + domain);
   if (
     (url.protocol !== 'https:' && !(adzuna && url.protocol === 'http:')) ||
-    !host ||
+    !host || (posting.source === 'ashby' && (host !== 'jobs.ashbyhq.com' || url.port)) ||
     url.port === '0' ||
     url.username ||
     url.password ||
@@ -95,9 +95,10 @@ export function destination(posting, external) {
 
   let title = 'View original posting';
   if (posting.source === 'usajobs' && belongsTo('usajobs.gov')) title = 'View on USAJOBS';
+  if (posting.source === 'ashby') title = 'View on Ashby';
   if (posting.source === 'paste')
     title = belongsTo('linkedin.com') ? 'View on LinkedIn' : 'Open supplied link';
-  const source = { adzuna: 'Adzuna redirect', usajobs: 'USAJOBS', paste: 'User-provided link' }[
+  const source = { adzuna: 'Adzuna redirect', usajobs: 'USAJOBS', ashby: 'Ashby', paste: 'User-provided link' }[
     posting.source
   ];
   return {
@@ -214,7 +215,8 @@ function postingActions(ctx, posting, active) {
 
 function insights(card, claims) {
   const fit = card.support;
-  if (fit.status !== 'supported')
+  const local = fit.status === 'local_match';
+  if (fit.status !== 'supported' && !local)
     return box(
       {
         unavailable: 'Explanation unavailable. You can still read the original listing.',
@@ -226,8 +228,10 @@ function insights(card, claims) {
   const section = el(
     'section',
     'insights',
-    el('h3', '', el('span', 'checkmark', icon('check')), 'Why you match'),
+    el('h3', '', el('span', 'checkmark', icon('check')), local ? 'Verified skill overlap' : 'Why you match'),
   );
+  if (local)
+    section.append(el('p', 'meta', 'Local evidence from the resume and listing. The Terra explanation was unavailable.'));
   for (const [id, ids, detail, term] of fit.citations) {
     const claim = claims.get(id);
     if (!claim || !ids.every((key) => claim.evidence.some((e) => e.id === key)))
@@ -388,12 +392,12 @@ export function detail(ctx, entry, statuses, update, back, active) {
     }
   }
   for (const [key, name] of [
-    ['match-tab', 'Match insights'],
+    ...(p.source === 'ashby' && c.support.status === 'unevaluated' ? [] : [['match-tab', 'Match insights']]),
     ['description-tab', 'Job details'],
     ...(state.health.review ? [] : [['bullets-tab', 'Resume bullets']]),
   ])
     $('#tabs').append(
       button(key, name, () => change(key, true), 'quiet', key === 'match-tab' ? 'spark' : null),
     );
-  change('match-tab');
+  change(p.source === 'ashby' && c.support.status === 'unevaluated' ? 'description-tab' : 'match-tab');
 }

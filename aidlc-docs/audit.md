@@ -1564,3 +1564,383 @@ any Git submission.
 **Context**: The clean-machine recovery drill, automated backup cadence, live integration evidence and team acceptance remain open.
 
 ---
+
+## U01 Step 7 · macOS live demo readiness
+
+**Timestamp**: 2026-12-16T01:05:53Z
+
+**User Input**: ok, so the demo looks like it work, but currently it only have synthetic data. could we try with real data? please let me know if there's anything missing for a live demo with real data
+
+**AI Response**: Checked the committed live launcher and local readiness without sending requests. Provider fields are present in the environment file, but the macOS launcher reads Keychain. A presence-only check found the SMTP entry and did not find the Adzuna, USAJOBS, Gemini, or backup integrity entries under the app service. No demo volumes or running live listener were visible. Identified protected storage, loopback TLS, audit collector and local TOML as prerequisites to verify. The prior Windows allowance is exhausted.
+
+---
+
+## U01 Step 7 · Live launcher troubleshooting
+
+**Timestamp**: 2026-12-16T01:22:46Z
+
+**User Input**: I tried setting up the launcher, but I'm getting an error about local startup failed. im not sure why gemini would fail?
+
+**AI Response**: Reproduced the startup error using the documented placeholder path and the unconfigured example TOML. The placeholder file is absent and the example lacks required local settings. Confirmed that Gemini validates the configured model name during startup and first loads the key and contacts the provider during generation. No live calls made.
+
+---
+
+## U01 Step 7 · Example TOML verification
+
+**Timestamp**: 2026-12-16T01:25:21Z
+
+**User Input**: shouldn't the configured file be example.toml? that has all the settings I needed for the demo
+
+**AI Response**: Parsed the user's current example.toml. The launcher accepts that filename. The active document lacks the local section and TLS files, the edited Gemini setting is commented out, and live_sources is empty. Left the user's config edit intact.
+
+---
+
+## U01 Step 7 · Live sources and TLS configuration
+
+**Timestamp**: 2026-12-16T01:26:58Z
+
+**User Input**: what options do I have for live_sources. also, it seems like certification and private are placeholders
+
+**AI Response**: Verified the supported Adzuna and USAJOBS source values and the launcher requirements for certificate and private key files. No configuration changes or provider calls.
+
+---
+
+## U01 Step 7 · Local TLS file lookup
+
+**Timestamp**: 2026-12-16T01:27:59Z
+
+**User Input**: do I have a PEM certifcate and key here? i don't remember doing so
+
+**AI Response**: Verified that both configured paths are placeholders and absent. No matching loopback PEM pair was found in the checkout or common local certificate locations checked. The fixture launcher generates an ephemeral pair in its temporary directory. No key contents were read.
+
+---
+
+## U01 Step 7 · Loopback certificate setup
+
+**Timestamp**: 2026-12-16T01:29:02Z
+
+**User Input**: how do I get one?
+
+**AI Response**: Provided mkcert instructions for a browser-trusted 127.0.0.1 certificate and a private key stored outside the checkout. Explained the local CA trust change and corresponding TOML entries.
+
+---
+
+## U01 Step 7 · Startup after TLS setup
+
+**Timestamp**: 2026-12-16T01:32:37Z
+
+**User Input**: ok, I got the PEM certificate. however, it is still failing
+
+**AI Response**: Confirmed the new PEM certificate and matching key load using the launcher TLS helper. The configured TOML has no active local section, which the launcher requires before TLS initialization. The example storage volumes are not mounted. Reproduced the generic startup error, left the user's configuration intact, and made no provider requests.
+
+---
+
+## U01 Step 7 · TOML section correction
+
+**Timestamp**: 2026-12-16T01:32:52Z
+
+**AI Response**: Activated the local and model section headers so the launcher reads the values Dennis had already uncommented. Confirmed that startup still fails with the configured storage paths and socket absent. The first missing path in launcher order is the primary volume directory.
+
+---
+
+## U01 Step 7 · Private demo configuration check
+
+**Timestamp**: 2026-12-16T01:36:44Z
+
+**User Input**: I've move everything to settings.toml. are the backups and checkpoint paths necessary for the demo? what else do I need to get the live launcher up and running?
+
+**AI Response**: Verified that settings.toml is ignored by Git, the TLS pair loads, both source names and Gemini model syntax are accepted, and SMTP is disabled. All three configured private directories are absent. The audit socket is absent and the configured audit identity is not distinct. Confirmed the live launcher requires independent recovery and deletion checkpoint volumes on initial and subsequent starts. No private settings were printed or modified.
+
+---
+
+## U01 Step 7 · APFS demo storage setup
+
+**Timestamp**: 2026-12-16T01:40:40Z
+
+**User Input**: i dont believe I hae any of the APFS volumes, that needs to be set up
+
+**AI Response**: Inspected APFS layout outside the sandbox. No JobAgent volumes or external physical disks were present. Opened Disk Utility for user-entered encrypted-volume passphrases. Three volumes on the internal APFS container can support demo startup verification and share a physical failure domain. No disk mutations were made by the agent.
+
+---
+
+## U01 Step 7 · APFS volume verification
+
+**Timestamp**: 2026-12-16T01:43:13Z
+
+**User Input**: "all 3 should have been added. "
+
+**AI Response**: Confirmed three distinct mounted APFS volumes with hardware-backed encryption at rest and no volume crypto users. All report FileVault false and fail the launcher check. Verified the installed diskutil supports adding a disk crypto user and encryption in place using an interactive passphrase. Private directories await successful attestation.
+
+---
+
+## U01 Step 7 · Verified encrypted demo storage
+
+**Timestamp**: 2026-12-16T01:46:57Z
+
+**User Input**: all done
+
+**AI Response**: All three mounted APFS volumes passed the live launcher’s attestation with distinct identities. Created and verified each configured private u01 directory. The primary database is still absent, the audit socket is absent, the audit UID matches the app user, and the live provider and backup key entries are absent from Keychain. No provider requests or store initialization.
+
+---
+
+## U01 Step 7 · Audit identity and backup secret
+
+**Timestamp**: 2026-12-16T01:49:07Z
+
+**User Input**: i dont have another macOS account. also, what's the backup integrity entries? what's wrong with using the API keys?
+
+**AI Response**: Explained the separate collector service UID, the backup manifest integrity key and its restart requirement, and the role of the provider credentials already in the environment file. No account or credentials were provisioned.
+
+---
+
+## U01 Step 7 · Docker demo feasibility
+
+**Timestamp**: 2026-12-16T01:53:26Z
+
+**User Input**: this sounds like a lot of changes that goes onto my local machine. I'm not sure if setting up on the live demo on my local machine like this is a good idea, especially since other members may be on different platforms and may face the same issue. is docker a viable option here??
+
+**AI Response**: Compared the existing macOS launcher with a Linux-container Compose deployment. Proposed a distinct portable demo path using a fictional profile, live job sources and provider secrets, with an isolated audit service and host-loopback HTTPS. The current launcher requires macOS APIs and would need deployment adapters. Recovery and private-data acceptance require separate evidence. No host or application changes.
+
+---
+
+## U01 Step 7 · Docker demo code generation planning
+
+**Timestamp**: 2026-12-16T01:56:19Z
+
+**User Input**: ok, let's set up the live launcher for docker. Docker is currently running locally in the background and ready to go.
+
+**AI Response**: Verified the engine, Compose and a disposable offline non-root Linux container. Wrote the detailed Docker demo plan covering an isolated collector, authenticated HTTPS, runtime secrets, replay and protected manual live dispatch. No launcher implementation or live dispatch.
+
+**Approval prompt**: Review and approve the sequence in construction/plans/docker-live-demo-code-generation-plan.md to start implementation, or identify changes.
+
+---
+
+## U01 Step 7 · Docker demo implementation approval
+
+**Timestamp**: 2026-12-16T01:58:22Z
+
+**User Input**: looks good to me
+
+**AI Response**: Begin the approved code generation sequence.
+
+---
+
+## U01 Step 7 · Docker demo generation complete
+
+**Timestamp**: 2026-12-16T02:04:34Z
+
+**AI Response**: Built the approved fixture and live Compose modes and verified 258 passing tests with one existing framework warning. Verified HTTPS, fixture sign-in, audit isolation and fail-closed live readiness after enrollment, restart and receiver outage with dummy credentials. The fixture demo remains running. No real credentials were enrolled and no provider requests were made.
+
+**Approval prompt**: Review generated code. Request Changes or Continue to Next Stage for Build and Test once the shared U01 gate is approved.
+
+---
+
+## U01 Step 7 · Docker live provider preparation
+
+**Timestamp**: 2026-12-16T02:10:15Z
+
+**User Input**: can we get adzuna and gemini up and running?
+
+**AI Response**: Prepared the private runtime mounts using the existing credentials, launched the Docker live profile with the configured Gemini model, and validated the credential binding locally. The live allowance remains locked pending the account-owner confirmation specified by the approved demo plan. No provider requests or allowance enrollment.
+
+**Approval prompt**: Record the account-owner decision in construction/plans/docker-live-allowance-questions.md.
+
+---
+
+## U01 Step 7 · Docker provider allowance response
+
+**Timestamp**: 2026-12-16T02:15:53Z
+
+**User Input**: The docker allowance questions have been answered
+
+**Recorded answer**: I can approve Gemini, I'm limited for Adzuna and have maybe 15 API calls remaining and will need alternatives. We could try usajobs, greenhouse job boards, ashby, etc
+
+**AI Response**: Gemini approval was recorded. The combined Adzuna allowance was not enrolled. Evaluated USAJOBS, Greenhouse and Ashby and prepared the USAJOBS option for approval. No provider calls.
+
+**Approval prompt**: Approve the USAJOBS source amendment in the Docker code generation plan, or identify a different source.
+
+---
+
+## U01 Step 7 · USAJOBS Docker amendment approval
+
+**Timestamp**: 2026-12-16T02:22:53Z
+
+**User Input**: looks good. usajobs api key is also in the .env file.
+
+**AI Response**: Start the approved USAJOBS-only Docker amendment. Read the existing provider credentials by name for runtime staging, test with mock responses, and keep real requests behind manual browser confirmation.
+
+---
+
+## U01 Step 7 · USAJOBS Docker live readiness
+
+**Timestamp**: 2026-12-16T02:25:38Z
+
+**AI Response**: Implemented the approved USAJOBS overlay with separate source-bound state. All 260 tests and the offline Compose smoke passed. Activated a one-hour allowance using the provider credentials supplied by the user. Verified authenticated readiness with one USAJOBS attempt and two Gemini attempts remaining and no Adzuna allowance. No provider dispatch. The user can manually confirm the search.
+
+---
+
+## U01 Step 7 · First USAJOBS Docker live result
+
+**Timestamp**: 2026-12-16T02:29:43Z
+
+**User Input**: good start, I'm seeing a lot of "some AI matches are unavailable" messages. is that a concern?
+
+**AI Response**: Inspected the read-only saved scan and redacted logs. The USAJOBS request succeeded with three usable cards and zero rejected rows. Both Gemini fit attempts were recorded as failed, two cards are unavailable, and one was unevaluated under the two-attempt cap. The scan is partial. One generic Model request failed line was visible without provider status or validation details. No additional provider requests or changes to the allowance.
+
+---
+
+## U01 Step 7 · Gemini diagnostics approval
+
+**Timestamp**: 2026-12-16T02:31:58Z
+
+**User Input**: yes, let's add some logging. I'm getting 503 errors on Gemini's dashboard.
+
+**AI Response**: Implement the approved redacted diagnostics for provider errors and validation failures, and test using mocked requests only.
+
+---
+
+## U01 Step 7 · Gemini diagnostics verification
+
+**Timestamp**: 2026-12-16T02:33:51Z
+
+**AI Response**: Added redacted HTTP status, transport, response envelope and validation stages with correlation IDs and review slots. All 266 tests passed. Rebuilt the Docker demo, verified local HTTPS and a mocked 503, and confirmed the original saved scan and three debits remained present. No provider calls or new allowance.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra trial planning
+
+**Timestamp**: 2026-12-16T02:41:43Z
+
+**User Input**: that's a problem. i'm thinking we can try another model. the original proposal suggested gpt-6.1-terra so let's try that. there's an openai api key in the .env file already.
+
+**AI Response**: Verified official model support and paid pricing. The supplied OpenAI key returned HTTP 200 on an authenticated model metadata lookup. Documented the proposed bounded replay of the saved USAJOBS listings. No generation, credential staging, or trial enrollment.
+
+**Approval prompt**: Approve the proposed GPT-6.1 Terra implementation and up to two billable capped fit attempts, or request changes.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra trial approval
+
+**Timestamp**: 2026-12-16T02:45:25Z
+
+**User Input**: looks good. let's try it out. api key is live and there should be enough funding for the demo
+
+**AI Response**: Implement the approved archive comparison and verify it offline before the bounded paid test.
+
+---
+
+## U01 Step 7 · GPT-6.1 Terra comparison result
+
+**Timestamp**: 2026-12-16T02:49:08Z
+
+**AI Response**: Verified the Docker trial with mocks and all 272 automated tests. Enrolled the approved OpenAI allowance and executed exactly two paid fit requests. The Program Analyst listing matched on Python and SQL. The Operations Research Analyst fit failed evidence validation. Verified both debits and the original USAJOBS archive by reading the saved ledgers. Results are available in the separate OpenAI trial report.
+
+---
+
+## U01 Step 7 · Ashby Docker planning
+
+**Timestamp**: 2026-12-16T02:53:00Z
+
+**User Input**: let's get ashby working. once that is done, we can make a sample resume for the demo
+
+**AI Response**: Reviewed the Ashby public API and verified the company's own board returns 61 publicly listed jobs without credentials. The first preflight hit a 2 MiB bound. A larger bounded read measured 2.64 MB and all listed jobs had plain text. Prepared the Docker source plan and deferred the resume until the import works in the browser.
+
+**Approval prompt**: Approve the Ashby Docker integration plan or identify a different employer board.
+
+---
+
+## U01 Step 7 · Ashby Docker approval
+
+**Timestamp**: 2026-12-16T02:55:26Z
+
+**User Input**: "Yup, looks good. "
+
+**AI Response**: Build the approved Ashby Docker import, then create a fictional resume after a verified public-board run.
+
+---
+
+## U01 Step 7 · Ashby and demo resume verification
+
+**Timestamp**: 2026-12-16T02:59:50Z
+
+**AI Response**: Built the separate credential-free Ashby Docker overlay with one bounded manual fetch. All 280 tests passed. Chrome displayed 25 saved listings, opened the job-details tab, and displayed the validated Ashby link. One listed row was skipped. Confirmed one successful board debit and zero model debits. Created and visually verified the one-page fictional Jordan Park sample resume for the Senior Product Engineer role.
+
+---
+
+## U01 Step 7 · Ashby Match Insights planning
+
+**Timestamp**: 2026-12-16T03:04:11Z
+
+**User Input**: i  can see the jobs. what about the match insights? can we try to use gpt 6.1 terra for it?
+
+**AI Response**: Confirmed the Ashby browser results are unevaluated and the prior Terra comparison only supports the USAJOBS archive. Planned an independent, bounded Terra trial against up to two saved Ashby postings using the fictional Jordan Park resume and an authenticated browser results overlay. No provider calls.
+
+**Approval prompt**: Approve the implementation sequence and up to two billable Terra fit attempts under the previous per-request output cap, or request changes.
+
+---
+
+## U01 Step 7 · Ashby Match Insights approval
+
+**Timestamp**: 2026-12-16T03:06:46Z
+
+**User Input**: looks good
+
+**AI Response**: Implement the approved Ashby browser overlay and verify it offline before the two capped Terra fit attempts.
+
+---
+
+## U01 Step 7 · Ashby Match Insights verification
+
+**Timestamp**: 2026-12-16T03:13:06Z
+
+**AI Response**: All 284 tests passed. Verified the receipt-checked browser overlay in Docker and Chrome before the paid run. The Senior Product Engineer and Staff Product Engineer results each consumed one Terra debit and failed local evidence validation. Chrome displayed unavailable insights for both and all 25 saved board cards remained visible. Confirmed one original Ashby request and two total Terra debits. No retry or source refresh.
+
+---
+
+## U01 Step 7 · Ashby evidence failure diagnosis
+
+**Timestamp**: 2026-12-16T03:15:15Z
+
+**User Input**: "why was the explanation unavailable? "
+
+**AI Response**: Both Terra attempts reached post-response evidence validation and emitted validation without a model operation ID. The logs cannot identify the exact rejected citation. An offline mock citing Postgres against the PostgreSQL wording in Jordan’s resume reproduced the same failure category. No paid calls were made.
+
+---
+
+## U01 Step 7 · Ashby insight correction request
+
+**Timestamp**: 2026-12-16T03:19:37Z
+
+**User Input**: can you see what's the failed check? let's see if we can get the match insights on the demo.
+
+**AI Response**: The original responses were not retained. Implement exact local evidence as the fallback for the already-verified failed Terra cards and add safe rule-level diagnostics for future comparisons. No new provider allowance.
+
+---
+
+## U01 Step 7 · Verified local Ashby insights
+
+**Timestamp**: 2026-12-16T03:21:39Z
+
+**AI Response**: Added tagged fit-validation rules and a local overlap display for receipt-verified failed Terra cards. All 285 tests passed. Chrome verified both actual cards display the resume and job evidence for five shared skill labels. The Terra records remain failed and the original board and model debit counts are unchanged. The historical rule was unavailable.
+
+---
+
+## U01 Step 7 · Demo and handoff status
+
+**Timestamp**: 2026-12-16T03:27:42Z
+
+**User Input**: "ok, i think that will do for now. is there anything else missing? "
+
+**AI Response**: Verified both Docker services are running and local HTTPS responds. The Ashby demo and sample resume are available. Follow-up changes are still local. Teammate Windows setup verification, formal U01/T1 approval and evaluation, and the full deployment recovery drill with backup cadence remain open. No publishing or runtime changes.
+
+---
+
+## U01 Step 7 · Teammate demo instructions
+
+**Timestamp**: 2026-12-16T03:34:08Z
+
+**User Input**: ok, we can focus on the demo. please verify there are instructions for the other team members on setting up docker and running the demo locally with the demo resume. assume that everyone has their own .env file
+
+**AI Response**: Added a README entry and macOS, Windows, and Linux Docker setup and sign-in instructions. Linked the Jordan Park PDF and scoped each teammate's own .env to optional provider setup. Verified the macOS procedure in a disposable checkout and Docker project using a new loopback certificate, independent volumes and a separate dummy .env. HTTPS sign-in, Jordan profile, and 25 public Ashby jobs passed with one Ashby fetch and no model calls. Windows and Linux execution remain unverified.
+
+---

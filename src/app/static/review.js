@@ -1,7 +1,7 @@
 import { el, button, box, time, label } from './ui.js';
 import { jobs } from './jobs.js';
 
-const names = { adzuna: 'Adzuna', gemini: 'Gemini' };
+const names = { adzuna: 'Adzuna', usajobs: 'USAJOBS', ashby: 'Ashby', gemini: 'Gemini' };
 
 function budget(info) {
   const panel = el('section', 'panel allowance');
@@ -13,6 +13,7 @@ function budget(info) {
   const counts = el('div', 'allowance-counts');
   for (const [id, name] of Object.entries(names)) {
     const limit = info.limits[id];
+    if (!limit) continue;
     counts.append(el('div', '', el('strong', '', name),
       el('span', '', info.remaining ? info.remaining[id] + ' / ' + limit + ' left' : 'Limit ' + limit)));
   }
@@ -22,11 +23,11 @@ function budget(info) {
   if (info.team_confirmed)
     panel.append(el('p', 'meta', 'Team confirmed free access and Gemini capacity. Billing is disabled.'));
   const attempts = Object.entries(info.attempts || {});
-  if (info.remaining)
+  if (info.remaining && info.limits.gemini)
     panel.append(el('p', 'meta', 'Gemini attempts · ' + attempts.filter(([s]) => s.startsWith('fit-')).length));
   for (const [slot, result] of attempts) {
     const title = slot.startsWith('fit-') ? 'Gemini fit ' + slot.slice(4)
-      : slot === 'adzuna-2' ? 'Adzuna request 2' : 'Adzuna request 1';
+      : slot === 'adzuna-2' ? 'Adzuna request 2' : names[slot] + ' request 1';
     panel.append(el('p', 'meta', title + ' · ' + result));
   }
   return panel;
@@ -51,8 +52,9 @@ export async function review(ctx) {
   main.append(el('h1', '', 'Developer Settings'));
   const panel = el('section', 'panel spaced',
     el('h2', '', info.blockers.length ? 'Live search locked' : info.locked ? 'Search closed' : 'Ready for Live Search'),
-    el('p', '', 'Adzuna only · Synthetic candidate'),
-    el('p', '', 'Manual search only. No automatic retries, scheduled scans, email or paid access.'));
+    el('p', '', (names[info.source] || 'Adzuna') + ' only · Synthetic candidate'),
+    el('p', '', info.source === 'ashby' ? 'One public board fetch with local filters.'
+      : 'Manual search only. No automatic retries, scheduled scans, email or paid access.'));
   for (const reason of info.blockers) panel.append(box(reason));
   if (info.team_confirmed) panel.append(el('p', 'meta', 'Windows readiness check'));
   panel.append(button('local-refresh', 'Refresh status', () => run(load), 'quiet', 'refresh'));
@@ -69,7 +71,7 @@ export function diagnostics(panel, report) {
   note(time(report.finished_at));
   const v = report.validation;
   if (v) {
-    note('Adzuna · ' + v.returned + ' returned · ' + v.usable + ' usable · ' +
+    note((names[report.sources[0]?.source] || 'Source') + ' · ' + v.returned + ' returned · ' + v.usable + ' usable · ' +
       (v.returned - v.usable) + ' skipped');
     note('Skipped rows · ' + v.malformed + ' invalid · ' + v.protected + ' protected · ' + v.overflow + ' over limit');
     note('Listings without an original URL · ' + v.withheld);
