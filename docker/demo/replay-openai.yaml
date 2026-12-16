@@ -1,0 +1,13 @@
+services:
+  app:
+    environment:
+      DEMO_REPLAY_OPENAI: "1"
+    secrets:
+      - openai_api_key
+  receiver:
+    environment:
+      DEMO_REPLAY_OPENAI: "1"
+
+secrets:
+  openai_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/openai_api_key

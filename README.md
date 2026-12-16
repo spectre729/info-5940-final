@@ -15,6 +15,8 @@
 
 ## Run the team demo
 
+For the integrated product workflow, use the [full Docker app](aidlc-docs/construction/job-application-agent/code/docker-full-app.md). It opens on port 8444 and uses separate encrypted storage.
+
 The [Docker demo setup](aidlc-docs/construction/job-application-agent/code/docker-live-demo.md#team-quick-start) covers macOS, Windows, and Linux. Start with the public Ashby board and the included [fictional Jordan Park resume](aidlc-docs/construction/job-application-agent/code/output/pdf/ashby-demo-resume.pdf). The setup also explains how to use your own `.env` for an approved model run.
 
 ## Problem and rationale for using LLMs

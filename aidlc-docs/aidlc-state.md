@@ -140,3 +140,35 @@ The [Ashby integration](construction/plans/docker-live-demo-code-generation-plan
 [Browser overlay and trial results](construction/plans/docker-live-demo-code-generation-plan.md#ashby-match-insights-results) are recorded. Mocked citations worked in Chrome. The two approved live fits failed local evidence checks. The browser displays the evaluated cards with unavailable insights, alongside the unchanged Ashby board archive. The Ashby Terra allowance is spent.
 
 The Ashby browser now shows verified local skill overlap on both assessed cards beneath an explicit Terra-unavailable message. The protected Terra report and both original debit counts were verified after restart. Future evidence failures can be diagnosed by rule code.
+
+### Ashby repeat search and insight coverage
+
+The [approved Docker demo update](construction/plans/docker-live-demo-code-generation-plan.md#approved-ashby-search-and-insight-coverage) supports repeated manual board searches and Match Insights for every loaded or tracked card. Two live searches and a restart passed browser verification. The final 25 cards included 18 with cited overlap and seven with no confirmed overlap. The full suite passed 299 tests. Team review of U01 remains open.
+
+### Docker demo employer coverage
+
+[Cross-employer live search](construction/plans/docker-live-demo-code-generation-plan.md#approved-live-search-across-employers) was approved and verified in Chrome for both Adzuna and Greenhouse. Greenhouse returned 25 Product Engineer listings across four employers with 15 cited skill overlaps. Adzuna returned 25 across four employers. The full suite passed 300 tests. [Recorded decision](construction/plans/docker-demo-employer-search-questions.md#question-1)
+
+[Combined demo results](construction/plans/docker-live-demo-code-generation-plan.md#combined-demo-results) are active in Docker. Chrome showed all 58 stored listings together with per-source filters and source-specific details. Browsing and filtering made zero provider requests.
+
+The dashboard now exposes the source filter next to the results search box with All sources selected by default. Desktop and mobile Chrome verification passed.
+
+### Docker demo session profile
+
+The [approved session-only resume profile](construction/plans/docker-live-demo-code-generation-plan.md#approved-session-only-resume-profile) is active in Docker. A fictional PDF and TXT verified import, switching, refresh, shared-session tabs, local Match Insights, and reset on sign-out or app restart. All 303 tests passed. [Recorded decision](construction/plans/docker-demo-session-profile-questions.md#question-1)
+
+### Docker LLM feature demonstration
+
+The [approved LLM demonstration](construction/plans/docker-live-demo-code-generation-plan.md#approved-llm-feature-demonstration) is running in Docker. Chrome verified labeled claim extraction, fit validation, and bullet arrangement with no provider calls. The optional one-request live fit was verified against mocked provider responses. All 307 tests passed. [Recorded decision](construction/plans/docker-demo-llm-features-questions.md#question-1)
+
+### Full app in Docker
+
+The [full app Docker deployment](construction/plans/docker-live-demo-code-generation-plan.md#approved-full-app-docker-deployment) is running on port 8444 with encrypted macOS APFS stores. Chrome verified the full workflow with synthetic model mode. The encrypted restore, deletion replay, and collector outage drills passed. The live Compose configuration passed validation. All 308 tests passed. [Recorded decision](construction/plans/docker-full-app-questions.md#question-1) · [Full app runbook](construction/job-application-agent/code/docker-full-app.md)
+
+The Docker app is running in [live mode with manual searches](construction/plans/docker-live-demo-code-generation-plan.md#live-activation-and-proposed-grouped-resume-review). Fictional smoke tests reached Gemini, Adzuna, and USAJOBS. The [approved grouped resume review](construction/plans/docker-grouped-resume-review-questions.md#question-1) is implemented. Chrome verified two experience groups and a wrapped bullet from a fictional live import. A separate synthetic Chrome test verified group decisions and conflicts. All 312 tests passed.
+
+The [full-app switch to GPT-6.1 Terra](construction/plans/docker-live-demo-code-generation-plan.md#full-docker-app-switch-to-gpt-61-terra) is active on port 8444 with manual scans. A fictional live check validated four resume claims and two Match Insights citations. Mocks verified search planning and bullet ordering. Both provider overlays validated and all 316 tests passed.
+
+The [Accept all resume claims](construction/plans/docker-live-demo-code-generation-plan.md#accept-all-resume-claims) action is active. Chrome verified selection across sources, preserved decisions, and required conflict resolution before confirmation. All 316 tests passed.
+
+The [Quick job summary](construction/plans/docker-live-demo-code-generation-plan.md#quick-job-summary) is available in the full Docker app. Chrome verified the role excerpt, current fit labels, and earlier-profile handling. All 316 tests passed.

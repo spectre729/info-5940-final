@@ -11,6 +11,8 @@ import time
 from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
+from typing import Literal
 
 import httpx
 from fastapi import Request
@@ -22,17 +24,18 @@ from app.contracts.types import (
 from app.delivery.service import ScanStatus
 from app.discovery.manual import SearchOptions, sample_jobs, sample_support
 from app.discovery.scan import Card, ScanReport, SourceOutcome, _ordered
-from app.discovery.sources import SEARCH_URLS, ReviewCounts, SourceClient, contains_secret
+from app.discovery.sources import MAX_RESULTS, SEARCH_URLS, ReviewCounts, SourceClient, contains_secret
 from app.foundation.access import CredentialPurpose, LocalSessions
 from app.foundation.review_budget import FIT_SLOTS, check, one_search_limits
 from app.foundation.windows import WindowsAccess, private_root, unseal
 from app.main import create_app
 from app.model_gateway.client import Gemini, ModelGateway
 from app.model_gateway.validation import FitEvidenceError, FitRule, Listing, ToolIntent
+from app.profile.demo import ResumeSessions, resume_profile
 from app.shortlist.decisions import Observation, merge_observations
 from app.shortlist.explanations import Support, explain, validated_listing
 from app.shortlist.ranking import classify_posting, posting_time, rank_key
-from app.web.routes import Identifier, Input, StatusInput
+from app.web.routes import SESSION, Identifier, ImportSource, Input, StatusInput
 
 MODEL = "gemini-3.8-flash"
 MODEL_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -65,6 +68,15 @@ class Confirmation(Input):
     version: Identifier
 
 
+class DemoResume(ImportSource):
+    kind: Literal["pdf", "text"]
+
+
+class DemoProfileSelection(Input):
+    profile: Literal["sample", "resume"]
+    draft_version: Identifier | None = None
+
+
 class Guard(httpx.AsyncBaseTransport):
     """One attempt at the final transport boundary, including connection failures."""
 
@@ -76,13 +88,14 @@ class Guard(httpx.AsyncBaseTransport):
         self.debited = False
 
     async def handle_async_request(self, request):
-        source = self.slot == self.access.ledger.source
+        source = self.slot == self.access.ledger.source or self.slot in self.access.ledger.request_slots
         check(source or self.slot in self.access.ledger.fit_slots)
-        expected = (self.source_url or SEARCH_URLS[self.slot]) if source else self.model_url
         check(request.method == ("GET" if source else "POST"))
-        check(str(request.url.copy_with(query=None)) == expected)
         if self.source_url is not None:
-            check(source and not request.url.query)
+            check(source and str(request.url) == self.source_url)
+        else:
+            expected = SEARCH_URLS[self.slot] if source else self.model_url
+            check(str(request.url.copy_with(query=None)) == expected)
         check(not self.debited and await self.connected())
         self.access.authorize()
         self.access.ledger.reserve(self.run, self.slot)
@@ -157,15 +170,18 @@ class SkillGateway(ModelGateway):
         return replace(result, matches=tuple(matches))
 
 
-async def discover(access, run, connected, transport_factory, options: SearchOptions, *, model=MODEL):
-    if access.ledger.source == "ashby":
-        return await discover_board(access, run, connected, transport_factory, options)
-    credentials = access.credentials()
+async def discover(access, run, connected, transport_factory, options: SearchOptions, *, model=MODEL,
+                   allow_models=True):
     source = access.ledger.source
+    if source in ("ashby", "greenhouse"):
+        return await discover_boards(access, run, connected, transport_factory, options)
+    credentials = access.credentials()
+    local_only = bool(access.ledger.request_slots)
 
     async def search():
         async def fetch(guard):
-            adapter = SourceClient(credentials.__getitem__, transport=guard, retry=False, page_size=3,
+            adapter = SourceClient(credentials.__getitem__, transport=guard, retry=False,
+                                   page_size=MAX_RESULTS if local_only else 3,
                                    review_safe=lambda posting: safe_record(posting, credentials))
             return await adapter.search_page(ToolIntent(source=source, query=options.keywords),
                                              location=options.location)
@@ -186,7 +202,7 @@ async def discover(access, run, connected, transport_factory, options: SearchOpt
         observations = [Observation(p) for p in rows]
         merged, _ = merge_observations(db, SAMPLE.profile_id, observations)
     candidates = []
-    for key, item in merged.items():
+    for key, item in (merged.items() if allow_models and not local_only else ()):
         job = item.posting
         if job.source != source or job.eligibility == "ineligible":
             continue
@@ -242,28 +258,37 @@ async def discover(access, run, connected, transport_factory, options: SearchOpt
                         sources=(outcome,), cards=_ordered(cards, now))
 
 
-async def discover_board(access, run, connected, transport_factory, options):
-    board = access.board
-    check(board is not None)
+async def discover_boards(access, run, connected, transport_factory, options):
+    source = access.ledger.source
+    boards = access.boards if source == "greenhouse" else (access.board,)
+    check(all(boards))
 
-    async def fetch(guard):
-        return await board.search_page(guard, options)
+    async def search(slot, board):
+        async def fetch(guard):
+            return await board.search_page(guard, options)
+        try:
+            page = await attempt(access, run, slot, connected, transport_factory, fetch,
+                                 source_url=board.endpoint)
+            return page, SourceOutcome(source=source, last_success=datetime.now(UTC),
+                                       rejected_count=page.rejected_count)
+        except AppError as error:
+            return None, SourceOutcome(source=source, last_success=None, error=error.code)
 
-    try:
-        page = await attempt(access, run, "ashby", connected, transport_factory, fetch,
-                             source_url=board.endpoint)
-    except AppError as error:
-        return ReviewReport(run_id=ScanId(run), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
-                            status=ScanStatus.FAILED, finished_at=datetime.now(UTC), cards=(),
-                            sources=(SourceOutcome(source="ashby", last_success=None, error=error.code),))
+    results = await asyncio.gather(*(search(slot, board)
+                                    for slot, board in zip(access.ledger.request_slots, boards, strict=True)))
     now = datetime.now(UTC)
-    cards = [Card(listing_id=job.listing_id, posting=job, stale=False, support=Support(status="unevaluated"),
-                  freshness=classify_posting(posting_time(job), now)) for job in page.postings]
-    status = ScanStatus.PARTIAL if page.rejected_count else ScanStatus.SUCCEEDED
+    postings = {job.listing_id: job for page, _ in results if page for job in page.postings}
+    outcomes = tuple(outcome for _, outcome in results)
+    cards = [Card(listing_id=key, posting=job, stale=False, support=Support(status="unevaluated"),
+                  freshness=classify_posting(posting_time(job), now)) for key, job in postings.items()]
+    status = ScanStatus.SUCCEEDED
+    if not any(page is not None for page, _ in results):
+        status = ScanStatus.FAILED
+    elif any(outcome.error or outcome.rejected_count for outcome in outcomes):
+        status = ScanStatus.PARTIAL
     return ReviewReport(run_id=ScanId(run), profile_id=SAMPLE.profile_id, profile_version=SAMPLE.id,
-                        status=status, finished_at=now, cards=_ordered(cards, now),
-                        sources=(SourceOutcome(source="ashby", last_success=now,
-                                               rejected_count=page.rejected_count),))
+                        status=status, finished_at=now, cards=_ordered(cards, now)[:MAX_RESULTS],
+                        sources=outcomes)
 
 
 def network():
@@ -272,22 +297,34 @@ def network():
 
 class Review:
     def __init__(self, access=None, transport_factory=network, *, readiness=None, model=MODEL,
-                 blockers=BLOCKERS, source="adzuna", profile=SAMPLE, report_overlay=None):
+                 blockers=BLOCKERS, source="adzuna", profile=SAMPLE, report_overlay=None,
+                 local_matches=False, session_profiles=False):
         check(readiness is None or access is None)
         self.readiness = readiness
-        self.sessions = LocalSessions(Principal(PrincipalId("local-student")))
+        sessions = ResumeSessions if session_profiles else LocalSessions
+        self.sessions = sessions(Principal(PrincipalId("local-student")))
+        self.model_replay = None
+        if session_profiles:
+            from app.model_gateway.demo_replay import ModelReplay
+            self.model_replay = ModelReplay(self.sessions)
         self.access = access
         self.transport_factory = transport_factory
         self.model = model
         self.blockers = blockers
         self.source = access.ledger.source if access else source
+        self.local_matches = local_matches or self.source == "ashby"
+        self.repeat = bool(access and access.ledger.request_slots)
+        self.alternatives = {}
         self.profile = profile
         self.report_overlay = report_overlay
         self.pending = None
         self.running = False
+        self.recovery_lock = Lock()
+        self.recovery_pending = self.repeat
         self.samples = {}
 
-    def sample_report(self, options):
+    def sample_report(self, options, profile=None):
+        profile = profile or self.profile
         now = datetime.now(UTC)
         if not self.samples:
             for job in sample_jobs(now):
@@ -295,20 +332,40 @@ class Review:
                     listing_id=job.listing_id, posting=job, stale=False,
                     freshness=classify_posting(posting_time(job), now), support=sample_support(self.profile, job))
         rows = [card for card in self.samples.values() if options.matches(card.posting)]
-        return ReviewReport(run_id=ScanId("sample"), profile_id=self.profile.profile_id,
-                            profile_version=self.profile.id,
+        if profile.id != self.profile.id:
+            rows = [card.model_copy(update={"support": sample_support(profile, card.posting)}) for card in rows]
+        return ReviewReport(run_id=ScanId("sample"), profile_id=profile.profile_id,
+                            profile_version=profile.id,
                             status=ScanStatus.SUCCEEDED, finished_at=now,
                             sources=(SourceOutcome(source="fixture", last_success=now),),
                             cards=_ordered(rows, now))
 
     def start(self):
-        pass
+        self.recover_board_search()
+        for review in self.alternatives.values():
+            review.recover_board_search()
+
+    def recover_board_search(self):
+        if not self.recovery_pending:
+            return
+        with self.recovery_lock:
+            if not self.recovery_pending:
+                return
+            try:
+                self.access.ledger.interrupt_board_search()
+            except (AppError, OSError, sqlite3.Error):
+                # The receiver may still be starting. Retry on the next readiness check.
+                logging.getLogger(__name__).debug("Ashby search recovery unavailable")
+            else:
+                self.recovery_pending = False
 
     async def stop(self):
         self.pending = None
+        if isinstance(self.sessions, ResumeSessions):
+            self.sessions.close()
 
     def usage(self):
-        info = dict(query=QUERY, blockers=self.blockers, source=self.source,
+        info = dict(query=QUERY, blockers=self.blockers, source=self.source, local_matches=self.local_matches,
                     limits=one_search_limits(self.source), remaining=None, locked=True, running=self.running)
         if self.readiness is not None:
             info.update(self.readiness)
@@ -316,52 +373,111 @@ class Review:
             return info
         if self.access:
             try:
+                self.recover_board_search()
                 info.update(self.access.ledger.usage())
                 self.access.authorize()
+                info["locked"] = info["locked"] or self.recovery_pending
                 info["blockers"] = []
             except Exception:
                 info["locked"] = True
         return info
 
-    def report(self):
+    def selected(self, source):
+        if source is None or source == self.source:
+            return self
+        if source in self.alternatives:
+            return self.alternatives[source]
+        raise AppError(ErrorCode.VALIDATION)
+
+    def report(self, *, include_saved=False, resume=None):
         if not self.access:
             return None
         with self.access.ledger.transaction() as state:
             if not state.report:
                 return None
             report = ReviewReport.model_validate_json(json.dumps(state.report))
-            if self.report_overlay is not None:
+            if resume is None and self.report_overlay is not None:
                 report = self.report_overlay(report)
+            if include_saved and state.saved_cards:
+                current = {card.listing_id for card in report.cards}
+                history = tuple(Card.model_validate_json(json.dumps(raw))
+                                for identifier, raw in state.saved_cards.items()
+                                if identifier not in current)
+                if history and resume is None and self.report_overlay is not None:
+                    history = self.report_overlay(report.model_copy(update={"cards": history})).cards
+                report = report.model_copy(update={"cards": report.cards + history})
             cards = []
             for card in report.cards:
                 data = state.decisions.get(card.listing_id)
                 if data:
                     card = Card.model_validate({**card.model_dump(), **data})
                 cards.append(card)
-            return report.model_copy(update={"cards": tuple(cards)})
+            report = report.model_copy(update={"cards": tuple(cards)})
+            if resume is not None:
+                from app.openai_trial import local_overlay
+                report = local_overlay(report, profile=resume)
+            return report
 
     def review_routes(self, api, Owner):
+        if self.model_replay is not None:
+            self.model_replay.register(api, Owner)
+
+        def uploaded(request):
+            if isinstance(self.sessions, ResumeSessions):
+                state = self.sessions.snapshot(request.cookies.get(SESSION, ""))
+                if state.use_resume:
+                    return state.uploaded
+            return None
+
         @api.get("/profile")
-        def profile(_: Owner):
+        def profile(_: Owner, request: Request):
+            if isinstance(self.sessions, ResumeSessions):
+                session = request.cookies.get(SESSION, "")
+                state = self.sessions.snapshot(session)
+                return {"profile": state.active(self.profile), "demo_profiles": {
+                    "selected": "resume" if state.use_resume else "sample",
+                    "has_resume": state.uploaded is not None, "draft": state.draft,
+                }, "session_remaining_ms": self.sessions.remaining_ms(session)}
             return {"profile": self.profile}
 
+        if isinstance(self.sessions, ResumeSessions):
+            @api.post("/review/profile/resume", status_code=204)
+            async def preview_resume(_: Owner, request: Request, data: DemoResume):
+                draft = await asyncio.to_thread(lambda: resume_profile(data.source().read()))
+                self.sessions.preview(request.cookies.get(SESSION, ""), draft)
+
+            @api.put("/review/profile/selection", status_code=204)
+            def select_profile(_: Owner, request: Request, data: DemoProfileSelection):
+                if data.draft_version is not None and data.profile != "resume":
+                    raise AppError(ErrorCode.VALIDATION)
+                self.sessions.select(request.cookies.get(SESSION, ""), use_resume=data.profile == "resume",
+                                     draft_version=data.draft_version)
+
+            @api.delete("/review/profile/drafts/{version}", status_code=204)
+            def discard_resume(_: Owner, request: Request, version: Identifier):
+                self.sessions.discard(request.cookies.get(SESSION, ""), version)
+
         @api.get("/health")
-        def health(_: Owner):
-            return {"review": self.usage(), "sources": [], "model_mode": "manual"}
+        def health(_: Owner, source: str | None = None):
+            return {"review": self.selected(source).usage(), "sources": [], "model_mode": "manual",
+                    "model_replay": self.model_replay is not None,
+                    "review_sources": [self.source, *self.alternatives] if self.alternatives else []}
 
         @api.post("/review/sample")
-        async def sample(_: Owner, options: SearchOptions):
+        async def sample(_: Owner, request: Request, options: SearchOptions):
             # Memory-only fictional records. Never claim, read credentials or dispatch.
-            report = self.sample_report(options)
+            report = self.sample_report(options, uploaded(request))
             return {"report": report, "shortlist": report.shortlist}
 
         @api.post("/review/confirm")
-        async def confirm(_: Owner, request: Request, options: SearchOptions = SearchOptions(keywords=QUERY)):
-            if not options.keywords and self.source != "ashby":
+        async def confirm(_: Owner, request: Request, options: SearchOptions = SearchOptions(keywords=QUERY),
+                          source: str | None = None):
+            review = self.selected(source)
+            if not options.keywords and review.source not in ("ashby", "greenhouse"):
                 raise AppError(ErrorCode.VALIDATION)
-            check(not self.usage()["locked"])
+            check(not review.usage()["locked"])
             nonce = secrets.token_hex(24)
-            self.pending = (nonce, request.cookies.get("__Host-u01-session"), time.monotonic() + 120, options)
+            self.pending = (nonce, request.cookies.get("__Host-u01-session"), time.monotonic() + 120, options, review)
             return {"nonce": nonce, "version": self.profile.id}
 
         @api.post("/review/run")
@@ -370,11 +486,12 @@ class Review:
             if (not self.pending or data.version != self.profile.id or
                     self.pending[:2] != (data.nonce, session) or self.pending[2] <= time.monotonic()):
                 raise AppError(ErrorCode.FORBIDDEN)
-            options = self.pending[3]
+            options, review = self.pending[3:]
             self.pending = None
-            check(not self.usage()["locked"])
-            run_id = self.access.ledger.claim()
-            self.running = True
+            check(not review.usage()["locked"])
+            allow_models = uploaded(request) is None
+            run_id = review.access.ledger.claim()
+            review.running = True
             lock = asyncio.Lock()
 
             async def connected():
@@ -383,40 +500,53 @@ class Review:
                     return not await request.is_disconnected()
 
             try:
-                report = await discover(self.access, run_id, connected, self.transport_factory, options,
-                                        model=self.model)
-                with self.access.ledger.transaction() as state:
+                report = await discover(review.access, run_id, connected, review.transport_factory, options,
+                                        model=review.model, allow_models=allow_models)
+                with review.access.ledger.transaction() as state:
                     state.append("publish", report.model_dump(mode="json"))
-                return {"status": report.status}
+                result = {"status": report.status}
+                if review.repeat and report.status == ScanStatus.FAILED:
+                    errors = [item.error for item in report.sources]
+                    result["error"] = ErrorCode.RATE_LIMITED if ErrorCode.RATE_LIMITED in errors else errors[0]
+                return result
+            except BaseException:
+                if review.repeat:
+                    review.recovery_pending = True
+                raise
             finally:
-                self.running = False
+                review.running = False
 
         @api.get("/shortlist")
-        def shortlist(_: Owner):
-            report = self.report()
+        def shortlist(_: Owner, request: Request, source: str | None = None):
+            report = self.selected(source).report(resume=uploaded(request))
             return {"report": report, "shortlist": report.shortlist if report else []}
 
         @api.get("/tracked")
-        async def tracked(_: Owner):
-            report = self.report()
-            live = [(report.run_id, c) for c in report.cards] if report else []
+        async def tracked(_: Owner, request: Request):
+            resume = uploaded(request)
+            reports = [review.report(include_saved=True, resume=resume) for review in (self, *self.alternatives.values())]
+            live = [(report.run_id, c) for report in reports if report for c in report.cards]
             samples = [("sample", c) for c in self.samples.values()]
+            if resume is not None:
+                samples = [(run, c.model_copy(update={"support": sample_support(resume, c.posting)}))
+                           for run, c in samples if c.status]
             return [dict(card=c, current_profile=True, run_id=run_id,
-                         profile_version=self.profile.id) for run_id, c in live + samples if c.status]
+                         profile_version=(resume or self.profile).id) for run_id, c in live + samples if c.status]
 
         @api.get("/scans/{run_id}/listings/{listing_id}")
         def detail(_: Owner, run_id: Identifier, listing_id: Identifier):
             if run_id == "sample" and listing_id in self.samples:
                 return validated_listing(listing_id, self.samples[listing_id].posting)
-            report = self.report()
-            if report and run_id == report.run_id:
-                for card in report.cards:
-                    if card.listing_id == listing_id:
-                        return validated_listing(card.listing_id, card.posting)
+            for review in (self, *self.alternatives.values()):
+                report = review.report(include_saved=True)
+                if report and run_id == report.run_id:
+                    for card in report.cards:
+                        if card.listing_id == listing_id:
+                            return validated_listing(card.listing_id, card.posting)
             raise AppError(ErrorCode.NOT_FOUND)
 
         @api.put("/listings/{listing_id}/status")
-        async def decide(_: Owner, listing_id: Identifier, data: StatusInput):
+        async def decide(_: Owner, listing_id: Identifier, data: StatusInput, source: str | None = None):
             if listing_id in self.samples:
                 card = self.samples[listing_id]
                 if card.revision != data.expected_revision:
@@ -424,10 +554,14 @@ class Review:
                 result = dict(listing_id=listing_id, status=data.status, revision=card.revision + 1)
                 self.samples[listing_id] = card.model_copy(update=result)
                 return result
-            if not self.access:
+            review = self.selected(source)
+            if not review.access:
                 raise AppError(ErrorCode.NOT_FOUND)
-            with self.access.ledger.transaction() as state:
-                if not state.report or not any(c["listing_id"] == listing_id for c in state.report["cards"]):
+            with review.access.ledger.transaction() as state:
+                if not state.report or (
+                    listing_id not in state.saved_cards
+                    and not any(c["listing_id"] == listing_id for c in state.report["cards"])
+                ):
                     raise AppError(ErrorCode.NOT_FOUND)
                 revision = state.decisions.get(listing_id, {}).get("revision", 0)
                 if data.expected_revision != revision:

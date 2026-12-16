@@ -11,8 +11,11 @@
 </template>
 <template id="review-template">
   <form id="review" data-testid="review" class="panel spaced">
-    <h2>Review claims</h2>
-    <p>Only accepted and corrected claims will be confirmed. Resolve every conflict. Rejected and deferred claims stay out of matching. Corrections cannot be used as original resume bullets.</p>
+    <div class="row claim-group-heading">
+      <h2>Review claims</h2>
+      <button id="accept-all-claims" data-testid="accept-all-claims" type="button" class="quiet" hidden>Accept all</button>
+    </div>
+    <p>Bulk acceptance selects pending claims without conflicts. Only accepted and corrected claims are used for matching. Corrections cannot be used as original resume bullets.</p>
     <div id="claims"></div>
     <div id="preferences"></div>
     <div class="actions"><button id="confirm" data-testid="confirm" class="primary">Confirm profile</button><button id="discard" data-testid="discard" type="button">Discard draft</button></div>

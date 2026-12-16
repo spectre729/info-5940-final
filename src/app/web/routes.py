@@ -145,6 +145,9 @@ class Backend:
             self.scheduler = scheduler
 
     async def stop(self) -> None:
+        await self.stop_scheduler()
+
+    async def stop_scheduler(self) -> None:
         if self.scheduler is not None:
             scheduler = self.scheduler
             self.scheduler = None
@@ -163,7 +166,7 @@ class Backend:
             raise AppError(ErrorCode.CONFLICT)
         self.deleting = True
         try:
-            await self.stop()
+            await self.stop_scheduler()
             self.profiles.delete_profile(
                 principal, profile_id, expected_version=VersionId(data.expected_version),
                 operation_id=OperationId(data.operation_id),
@@ -361,7 +364,9 @@ def router(backend: Backend) -> APIRouter:
             "latest_scan_state": backend.scans.latest_state(owner, backend.current()) if backend.active else None,
             "relay_configured": backend.delivery.relay_configured,
             "scheduler_error": scheduler.last_error if scheduler is not None else None,
+            "automatic_scans": getattr(backend, "automatic_scans", True),
             "last_successful_live_scan": last_success,
+            **getattr(backend, "recovery_health", {}),
         }
 
     return api

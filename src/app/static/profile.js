@@ -19,7 +19,7 @@ function preferences(pairs) {
   return () =>
     fields.filter(([, field]) => field.value.trim()).map(([key, field]) => [key, field.value.trim()]);
 }
-async function source(file) {
+export async function source(file) {
   if (!file.size || file.size > 5242880 || !/\.(pdf|txt)$/i.test(file.name))
     throw { safe: 'Choose a nonempty PDF or TXT file up to 5 MiB, or paste the text.' };
   const bytes = new Uint8Array(await file.arrayBuffer());
@@ -62,9 +62,22 @@ export function profileScreen({ api, run, main, state, load, go, notify }) {
   function review(draft, editing) {
     body.replaceChildren(template('review'));
     window.scrollTo(0, 0);
+    const acceptAll = $('#accept-all-claims');
     const conflicts = new Set(draft.conflicts.flat());
+    const groups = new Map();
     const edits = draft.claims.map((claim, i) => {
       const conflict = conflicts.has(claim.id);
+      const sourceRef = claim.evidence[0]?.source_ref || '';
+      const [kind, sourceIndex] = sourceRef.split(':');
+      const sourceLabel = sourceIndex ? labelSource(kind, sourceIndex) : 'Profile claims';
+      const location = claim.group;
+      const key = JSON.stringify([sourceRef, location?.offset ?? null]);
+      if (!groups.has(key)) {
+        const parts = [sourceLabel, location?.section, location?.experience].filter(Boolean);
+        groups.set(key, { title: parts.join(' · '), sourceIndex: Number(sourceIndex) || 0,
+          offset: location?.offset ?? -1, rows: [], choices: [] });
+      }
+      const group = groups.get(key);
       const action = choice(
         'claim-action',
         { defer: 'Defer', accept: 'Accept', correct: 'Correct', reject: 'Reject' },
@@ -76,12 +89,17 @@ export function profileScreen({ api, run, main, state, load, go, notify }) {
       field.setAttribute('aria-label', 'Correction for claim ' + (i + 1));
       field.maxLength = 2000;
       field.value = claim.text;
-      action.onchange = () => {
+      function updateCorrection() {
         field.hidden = action.value !== 'correct';
         field.required = !field.hidden;
+      }
+      action.onchange = () => {
+        updateCorrection();
+        updateAcceptance();
       };
-      action.onchange();
-      $('#claims').append(
+      updateCorrection();
+      if (!conflict) group.choices.push(action);
+      group.rows.push(
         el(
           'div',
           'claim',
@@ -97,6 +115,33 @@ export function profileScreen({ api, run, main, state, load, go, notify }) {
         correction: field.hidden ? null : field.value.trim(),
       });
     });
+    const ordered = [...groups.values()].sort((a, b) => a.sourceIndex - b.sourceIndex || a.offset - b.offset);
+    const eligible = ordered.flatMap(group => group.choices);
+
+    function updateAcceptance() {
+      acceptAll.disabled = !eligible.some(action => action.value === 'defer');
+      for (const group of ordered) {
+        group.accept.disabled = !group.choices.some(action => action.value === 'defer');
+      }
+    }
+
+    function acceptRemaining(choices) {
+      for (const action of choices) {
+        if (action.value === 'defer') action.value = 'accept';
+      }
+      updateAcceptance();
+    }
+
+    for (const group of ordered) {
+      group.accept = button('accept-claim-group', 'Accept remaining in group',
+        () => acceptRemaining(group.choices), 'quiet');
+      const heading = el('div', 'row claim-group-heading', el('h3', '', group.title));
+      if (group.choices.length && !editing) heading.append(group.accept);
+      $('#claims').append(el('section', 'claim-group', heading, ...group.rows));
+    }
+    acceptAll.hidden = editing;
+    acceptAll.onclick = () => acceptRemaining(eligible);
+    updateAcceptance();
     const prefs = preferences(draft.preferences);
     $('#discard').onclick = () =>
       run(async () => {
@@ -166,4 +211,9 @@ export function profileScreen({ api, run, main, state, load, go, notify }) {
     body.replaceChildren(el('div', 'columns', claims, prefs));
   }
   show();
+}
+
+function labelSource(kind, index) {
+  if (kind === 'paste') return 'Pasted text ' + index;
+  return 'Resume ' + index;
 }

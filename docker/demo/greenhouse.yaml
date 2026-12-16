@@ -1,0 +1,8 @@
+services:
+  app:
+    environment:
+      DEMO_GREENHOUSE: "1"
+      DEMO_GREENHOUSE_BOARDS: ${DEMO_GREENHOUSE_BOARDS:-riverai:River AI,coefficient:Coefficient,proton:Proton,ketryx:Ketryx}
+  receiver:
+    environment:
+      DEMO_GREENHOUSE: "1"
