@@ -1,11 +1,19 @@
 import { el, button, box, time, label } from './ui.js';
 import { jobs } from './jobs.js';
 
-const names = { adzuna: 'Adzuna', usajobs: 'USAJOBS', ashby: 'Ashby', gemini: 'Gemini' };
+const names = { adzuna: 'Adzuna', usajobs: 'USAJOBS', ashby: 'Ashby', greenhouse: 'Greenhouse', gemini: 'Gemini' };
 
 function budget(info) {
   const panel = el('section', 'panel allowance');
   panel.setAttribute('aria-live', 'polite');
+  if (['ashby', 'greenhouse'].includes(info.source)) {
+    panel.append(el('h2', '', 'Manual board search'));
+    if (Number.isInteger(info.used))
+      panel.append(el('p', 'meta', 'Board requests · ' + info.used));
+    for (const [board, status] of Object.entries(info.attempts || {}))
+      panel.append(el('p', 'meta', board + ' · ' + status));
+    return panel;
+  }
   const total = info.limits.total;
   panel.append(el('h2', '', info.remaining
     ? (total - info.used) + ' of ' + total + ' calls remaining'
@@ -51,16 +59,17 @@ export async function review(ctx) {
   if (state.route !== 'settings') return jobs(ctx);
   main.append(el('h1', '', 'Developer Settings'));
   const panel = el('section', 'panel spaced',
-    el('h2', '', info.blockers.length ? 'Live search locked' : info.locked ? 'Search closed' : 'Ready for Live Search'),
+    el('h2', '', info.blockers.length ? 'Live search locked' : info.running ? 'Search in progress'
+      : info.locked ? 'Search closed' : 'Ready for Live Search'),
     el('p', '', (names[info.source] || 'Adzuna') + ' only · Synthetic candidate'),
-    el('p', '', info.source === 'ashby' ? 'One public board fetch with local filters.'
+    el('p', '', ['ashby', 'greenhouse'].includes(info.source) ? 'Each confirmed search refreshes the selected public boards.'
       : 'Manual search only. No automatic retries, scheduled scans, email or paid access.'));
   for (const reason of info.blockers) panel.append(box(reason));
   if (info.team_confirmed) panel.append(el('p', 'meta', 'Windows readiness check'));
   panel.append(button('local-refresh', 'Refresh status', () => run(load), 'quiet', 'refresh'));
   main.append(el('div', 'review-grid', panel, budget(info)));
   if (info.completed) {
-    const { report } = await api('/shortlist');
+    const { report } = await api(ctx.reviewPath('/shortlist'));
     if (report) diagnostics(panel, report);
   }
 }

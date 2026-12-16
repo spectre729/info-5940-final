@@ -1,7 +1,8 @@
 import { $, el, template, button, hydrate, icon, box, time, label, choice, evidence } from './ui.js';
 
 export const sourceName = (source) =>
-  ({ fixture: 'Sample job', paste: 'Pasted job', adzuna: 'Adzuna', usajobs: 'USAJOBS', ashby: 'Ashby' })[source];
+  ({ fixture: 'Sample job', paste: 'Pasted job', adzuna: 'Adzuna', usajobs: 'USAJOBS',
+    ashby: 'Ashby', greenhouse: 'Greenhouse' })[source];
 export function age(card) {
   if (card.stale) return el('span', 'warn', 'Stale');
   if (card.freshness !== 'fresh')
@@ -61,7 +62,7 @@ export function destination(posting, external) {
   if (posting.source === 'fixture')
     return { kind: 'sample', title: 'View sample posting', note: 'Sample job · No live application' };
   if (!external) return local('Preview · External links unavailable');
-  if (!['paste', 'adzuna', 'usajobs', 'ashby'].includes(posting.source) || !posting.url)
+  if (!['paste', 'adzuna', 'usajobs', 'ashby', 'greenhouse'].includes(posting.source) || !posting.url)
     return local('No external link supplied');
   const adzuna = posting.source === 'adzuna';
   const unavailable = local(adzuna ? 'No usable posting link' : 'No usable external HTTPS link');
@@ -84,6 +85,7 @@ export function destination(posting, external) {
   if (
     (url.protocol !== 'https:' && !(adzuna && url.protocol === 'http:')) ||
     !host || (posting.source === 'ashby' && (host !== 'jobs.ashbyhq.com' || url.port)) ||
+    (posting.source === 'greenhouse' && (!['job-boards.greenhouse.io', 'job-boards.eu.greenhouse.io'].includes(host) || url.port)) ||
     url.port === '0' ||
     url.username ||
     url.password ||
@@ -96,9 +98,11 @@ export function destination(posting, external) {
   let title = 'View original posting';
   if (posting.source === 'usajobs' && belongsTo('usajobs.gov')) title = 'View on USAJOBS';
   if (posting.source === 'ashby') title = 'View on Ashby';
+  if (posting.source === 'greenhouse') title = 'View on Greenhouse';
   if (posting.source === 'paste')
     title = belongsTo('linkedin.com') ? 'View on LinkedIn' : 'Open supplied link';
-  const source = { adzuna: 'Adzuna redirect', usajobs: 'USAJOBS', ashby: 'Ashby', paste: 'User-provided link' }[
+  const source = { adzuna: 'Adzuna redirect', usajobs: 'USAJOBS', ashby: 'Ashby',
+    greenhouse: 'Greenhouse', paste: 'User-provided link' }[
     posting.source
   ];
   return {
@@ -213,14 +217,16 @@ function postingActions(ctx, posting, active) {
   actions.append(link, copy);
 }
 
-function insights(card, claims) {
+function insights(card, claims, demoLocal) {
   const fit = card.support;
   const local = fit.status === 'local_match';
   if (fit.status !== 'supported' && !local)
     return box(
       {
         unavailable: 'Explanation unavailable. You can still read the original listing.',
-        no_match: 'No supported match with your confirmed profile.',
+        no_match: demoLocal
+          ? 'No confirmed skill overlap with the demo resume.'
+          : 'No supported match with your confirmed profile.',
         excluded: 'Excluded by eligibility rules.',
         unevaluated: 'No skill review for this listing. Check the original job details.',
       }[fit.status] || 'No verified explanation available.',
@@ -231,7 +237,7 @@ function insights(card, claims) {
     el('h3', '', el('span', 'checkmark', icon('check')), local ? 'Verified skill overlap' : 'Why you match'),
   );
   if (local)
-    section.append(el('p', 'meta', 'Local evidence from the resume and listing. The Terra explanation was unavailable.'));
+    section.append(el('p', 'meta', 'Local evidence from the resume and listing.'));
   for (const [id, ids, detail, term] of fit.citations) {
     const claim = claims.get(id);
     if (!claim || !ids.every((key) => claim.evidence.some((e) => e.id === key)))
@@ -367,7 +373,10 @@ export function detail(ctx, entry, statuses, update, back, active) {
       return content.replaceChildren(
         box('Earlier profile version. Scan again to see current evidence and arrange bullets.'),
       );
-    if (key === 'match-tab') return content.replaceChildren(insights(c, claims));
+    if (key === 'match-tab') {
+      const demoLocal = state.health.review?.local_matches && ['ashby', 'adzuna', 'greenhouse'].includes(p.source);
+      return content.replaceChildren(insights(c, claims, demoLocal));
+    }
     if (!current) return content.replaceChildren(jobText(p));
     content.replaceChildren(el('p', '', 'Loading…'));
     try {
@@ -392,12 +401,12 @@ export function detail(ctx, entry, statuses, update, back, active) {
     }
   }
   for (const [key, name] of [
-    ...(p.source === 'ashby' && c.support.status === 'unevaluated' ? [] : [['match-tab', 'Match insights']]),
+    ['match-tab', 'Match insights'],
     ['description-tab', 'Job details'],
     ...(state.health.review ? [] : [['bullets-tab', 'Resume bullets']]),
   ])
     $('#tabs').append(
       button(key, name, () => change(key, true), 'quiet', key === 'match-tab' ? 'spark' : null),
     );
-  change(p.source === 'ashby' && c.support.status === 'unevaluated' ? 'description-tab' : 'match-tab');
+  change('match-tab');
 }

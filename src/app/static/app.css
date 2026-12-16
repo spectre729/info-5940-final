@@ -1060,17 +1060,21 @@ dialog::backdrop {
   margin: 18px 0 12px;
 }
 .discovery-fields label { margin: 0; min-width: 0; }
-.discovery-fields input { width: 100%; }
+.discovery-fields input,
+.discovery-fields select { width: 100%; }
+.discovery-fields:has(select) {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.35fr) minmax(0, 1fr) auto;
+}
 .discovery-fields button { min-height: 46px; }
 .discovery-fields .actions { flex-wrap: wrap; }
 .discover-panel .meta { display: block; line-height: 1.55; }
 @media (max-width: 960px) {
-  .discovery-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .discovery-fields, .discovery-fields:has(select) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .discovery-fields .actions { grid-column: 1 / -1; }
   .discover-panel { background-image: none; }
 }
 @media (max-width: 560px) {
   .discover-panel .row { flex-direction: column; align-items: flex-start; gap: 4px; }
-  .discovery-fields { grid-template-columns: minmax(0, 1fr); }
+  .discovery-fields, .discovery-fields:has(select) { grid-template-columns: minmax(0, 1fr); }
   .discovery-fields button { flex: 1 1 auto; }
 }

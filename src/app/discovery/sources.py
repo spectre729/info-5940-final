@@ -18,7 +18,7 @@ from app.foundation.access import CredentialPurpose
 from app.model_gateway.client import TRANSIENT, _delay
 from app.model_gateway.validation import Searches, ToolIntent, bounded, require
 
-Source = Literal["adzuna", "usajobs", "ashby", "paste", "fixture"]
+Source = Literal["adzuna", "usajobs", "ashby", "greenhouse", "paste", "fixture"]
 SEARCH_URLS = {
     "adzuna": "https://api.adzuna.com/v1/api/jobs/us/search/1",
     "usajobs": "https://data.usajobs.gov/api/search",
@@ -129,11 +129,11 @@ class ReviewCounts(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
     returned: int = Field(ge=0, le=MAX_RESULTS)
-    usable: int = Field(ge=0, le=3)
+    usable: int = Field(ge=0, le=MAX_RESULTS)
     malformed: int = Field(ge=0, le=MAX_RESULTS)
     protected: int = Field(ge=0, le=MAX_RESULTS)
     overflow: int = Field(ge=0, le=MAX_RESULTS)
-    withheld: int = Field(ge=0, le=3)
+    withheld: int = Field(ge=0, le=MAX_RESULTS)
 
 
 @dataclass(frozen=True)
@@ -210,10 +210,10 @@ def _review_link(posting: Posting, url, safe) -> Posting:
         return posting
 
 
-def _review_page(rows, now, safe):
+def _review_page(rows, now, safe, page_size):
     items = []
     protected = malformed = withheld = 0
-    for row in rows[:3]:
+    for row in rows[:page_size]:
         try:
             require(isinstance(row, dict))
             evidence = _posting("adzuna", dict(row, redirect_url=None), now)
@@ -232,16 +232,17 @@ def _review_page(rows, now, safe):
         except (KeyError, TypeError, ValueError):
             malformed += 1
     counts = ReviewCounts(returned=len(rows), usable=len(items), malformed=malformed,
-                          protected=protected, overflow=max(0, len(rows) - 3), withheld=withheld)
+                          protected=protected, overflow=max(0, len(rows) - page_size), withheld=withheld)
     return SearchPage(tuple(items), len(rows) - len(items), counts)
 
 
-def _decode(source: str, body: bytes, now: datetime, *, review_safe=None, adzuna_key: str = "") -> SearchPage:
+def _decode(source: str, body: bytes, now: datetime, *, review_safe=None, adzuna_key: str = "",
+            review_page_size=3) -> SearchPage:
     data = json.loads(body)
     rows = data["results"] if source == "adzuna" else data["SearchResult"]["SearchResultItems"]
     require(isinstance(rows, list) and len(rows) <= MAX_RESULTS)
     if review_safe is not None and source == "adzuna":
-        return _review_page(rows, now, review_safe)
+        return _review_page(rows, now, review_safe, review_page_size)
     items = []
     protected = malformed = 0
     for row in rows if review_safe is None else rows[:3]:
@@ -347,7 +348,8 @@ class SourceClient:
                             require(len(body) + len(chunk) <= 1_048_576)
                             body.extend(chunk)
                         return _decode(source, bytes(body), self.clock(), review_safe=self.review_safe,
-                                       adzuna_key=request.url.params.get("app_key", "") if source == "adzuna" else "")
+                                       adzuna_key=request.url.params.get("app_key", "") if source == "adzuna" else "",
+                                       review_page_size=self.page_size)
                     if status not in TRANSIENT:
                         raise AppError(ErrorCode.UNAVAILABLE)
                     code = {429: ErrorCode.RATE_LIMITED, 408: ErrorCode.TIMEOUT,

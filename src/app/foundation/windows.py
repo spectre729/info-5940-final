@@ -85,7 +85,7 @@ class Receiver:
         with closing(connect(self.path)) as db, db:
             db.execute("CREATE TABLE receipts (seq INTEGER PRIMARY KEY, digest TEXT, action TEXT, at TEXT)")
 
-    def __call__(self, seq, head, change):
+    def __call__(self, seq, head, change, *, allow_interrupt=False):
         with closing(connect(self.path)) as db, db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT seq,digest FROM receipts ORDER BY seq DESC LIMIT 1").fetchone()
@@ -94,7 +94,8 @@ class Receiver:
                 name, digest = change
                 if name == "extend":
                     check(seq == 5)
-                check(name in {"extend", "provision", "claim", "reserve", "succeeded", "failed", "publish", "decision"})
+                check(name in {"extend", "provision", "claim", "reserve", "succeeded", "failed", "publish", "decision"}
+                      or allow_interrupt and name == "interrupt")
                 check((name == "provision") == (seq == 0) and re.fullmatch("[a-f0-9]{64}", digest))
                 db.execute("INSERT INTO receipts VALUES(?,?,?,?)",
                            (seq + 1, digest, name, datetime.now(UTC).isoformat()))

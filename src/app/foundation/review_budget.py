@@ -20,8 +20,8 @@ EMPTY = "0" * 64
 
 
 def one_search_limits(source):
-    if source == "ashby":
-        return {"ashby": 1, "gemini": 0, "total": 1}
+    if source in ("ashby", "greenhouse"):
+        return {"gemini": 0}
     check(source in ("adzuna", "usajobs"))
     return {**LIMITS, "adzuna": int(source == "adzuna"), "usajobs": int(source == "usajobs")}
 
@@ -46,14 +46,19 @@ class Ledger:
     second local journal. If either write is interrupted the mismatch locks use.
     """
 
-    def __init__(self, path, receipt, seal, unseal, *, authorization=AUTHORIZATION, source="adzuna"):
+    def __init__(self, path, receipt, seal, unseal, *, authorization=AUTHORIZATION, source="adzuna",
+                 request_slots=(), request_limit=None):
         self.path, self.receipt = Path(path), receipt
         self.seal, self.unseal = seal, unseal
         self.authorization = authorization
         self.source = source
         self.limits = (one_search_limits(source) if source is not None else
                        {"adzuna": 0, "usajobs": 0, "openai": len(FIT_SLOTS), "total": len(FIT_SLOTS)})
-        self.fit_slots = () if source == "ashby" else FIT_SLOTS
+        self.request_slots = ("ashby",) if source == "ashby" else request_slots
+        self.request_limit = request_limit
+        if request_limit is not None:
+            self.limits = {source: request_limit, "gemini": 0, "total": request_limit}
+        self.fit_slots = () if self.request_slots else FIT_SLOTS
 
     def provision(self):
         # An operator invokes this explicitly once. Loss of the primary cannot
@@ -85,6 +90,11 @@ class Ledger:
 
     def usage(self):
         with self.transaction() as state:
+            if self.request_slots:
+                remaining = self.remaining_requests(state)
+                return dict(limits=self.limits, remaining=None if remaining is None else {self.source: remaining},
+                            attempts=state.spent, used=state.board_requests,
+                            locked=state.active or remaining == 0, completed=state.report is not None)
             counts = ({self.source: int(state.source_slot not in state.spent)}
                       if self.source is not None else {})
             if self.fit_slots:
@@ -96,11 +106,21 @@ class Ledger:
 
     def claim(self):
         with self.transaction() as state:
-            if state.run:
+            if state.active or (state.run and not self.request_slots) or self.remaining_requests(state) == 0:
                 raise AppError(ErrorCode.CONFLICT)
             run = uuid4().hex
             state.append("claim", run)
             return run
+
+    def interrupt_board_search(self):
+        check(self.request_slots)
+        with self.transaction() as state:
+            if state.active:
+                state.append("interrupt", state.run)
+
+    def remaining_requests(self, state):
+        if self.request_limit is not None:
+            return self.request_limit - state.board_requests
 
     def reserve(self, run, slot):
         with self.transaction() as state:
@@ -122,15 +142,25 @@ class State:
         self.run, self.complete = None, False
         self.spent = {}
         self.report = None
+        self.published_spent = {}
         self.decisions = {}
+        self.saved_cards = {}
+        self.board_requests = 0
         self.extended = False
         self.first_run = None
+
+    @property
+    def active(self):
+        return bool(self.run and not self.complete)
 
     @property
     def source_slot(self):
         return SECOND if self.extended else self.ledger.source
 
     def slot_for(self, slot):
+        if self.ledger.request_slots:
+            check(slot in self.ledger.request_slots)
+            return slot
         check(slot in self.ledger.fit_slots or self.ledger.source is not None and slot == self.ledger.source)
         return self.source_slot if slot == self.ledger.source else slot
 
@@ -151,23 +181,48 @@ class State:
             self.first_run, self.extended = self.run, True
             self.run, self.complete, self.report = None, False, None
         elif name == "claim":
-            check(self.seq == (6 if self.extended else 1) and not self.run)
+            if self.ledger.request_slots:
+                check(self.seq >= 1 and not self.active and data != self.run)
+                check(self.ledger.remaining_requests(self) != 0)
+                self.complete, self.spent = False, {}
+            else:
+                check(self.seq == (6 if self.extended else 1) and not self.run)
             check(data and data != self.first_run)
             self.run = data
         elif name == "reserve":
             check(self.run and not self.complete and data not in self.spent)
-            check((self.source_slot is not None and data == self.source_slot) or
-                  (data in self.ledger.fit_slots and
-                   (self.source_slot is None or self.spent.get(self.source_slot) == "succeeded")))
+            if self.ledger.request_slots:
+                check(data in self.ledger.request_slots and self.ledger.remaining_requests(self) != 0)
+                self.board_requests += 1
+            else:
+                check((self.source_slot is not None and data == self.source_slot) or
+                      (data in self.ledger.fit_slots and
+                       (self.source_slot is None or self.spent.get(self.source_slot) == "succeeded")))
             self.spent[data] = "uncertain"
         elif name in ("succeeded", "failed"):
             check(self.spent.get(data) == "uncertain" and not self.complete)
             self.spent[data] = name
         elif name == "publish":
             check(self.run and not self.complete and data["run_id"] == self.run)
-            self.complete, self.report = True, data
+            self.complete = True
+            if not self.ledger.request_slots or data["status"] != "failed" or self.report is None:
+                self.report, self.published_spent = data, self.spent.copy()
+                if self.ledger.request_slots:
+                    for card in data["cards"]:
+                        if card["listing_id"] in self.decisions:
+                            self.saved_cards[card["listing_id"]] = card
+        elif name == "interrupt":
+            check(self.ledger.request_slots and self.active and data == self.run)
+            self.complete = True
         elif name == "decision":
-            check(self.complete)
+            check(self.complete or self.ledger.request_slots and self.report is not None)
+            if self.ledger.request_slots:
+                check(self.report is not None)
+                identifier = data["listing_id"]
+                card = next((c for c in self.report["cards"] if c["listing_id"] == identifier), None)
+                if card is not None:
+                    self.saved_cards[identifier] = card
+                check(identifier in self.saved_cards)
             self.decisions[data["listing_id"]] = data
         else:
             raise AppError(ErrorCode.UNAVAILABLE)

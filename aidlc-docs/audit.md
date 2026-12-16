@@ -1995,3 +1995,69 @@ any Git submission.
 **Next step**: Publish the documentation through a pull request after CI passes. Don coordinates remaining formal approvals.
 
 ---
+
+## U01 Step 7 · Demo search and insight coverage
+
+**Timestamp**: 2026-12-16T14:48:29Z
+
+**User Input**: for the demo, I do want the live search to be available. i also would like the match insights to be working for most of the job posting. What's stopping us from doing that
+
+**AI Response**: Verified the spent one-read Ashby ledger and separate two-attempt Terra ledger. The browser shows local insights for two of 25 cards. Offline scoring found exact overlaps for 18 cards including all eight product-engineering roles. Prepared the proposed demo expansion. No provider calls.
+
+**Approval prompt**: Approve repeated manual Ashby search and local insight coverage in the demo plan, or request changes.
+
+---
+
+## U01 Step 8 · Ashby public board and Match Insights approval
+
+**Timestamp**: 2026-12-16T14:59:28Z
+
+**User Input**: is there a quota or rate limiting for ashby searches? if not, let's remove the limitations additionally, i want to be able to view the match insight for any job posting.
+
+**AI Response**: The public job board documentation lists no quota. Implemented repeated manually confirmed searches and local insight coverage for every fetched or tracked Ashby card. Kept one request per confirmation, handled HTTP 429, and preserved earlier results and saved decisions. The protected paid trial remains separately scoped.
+
+**Context**: Continued the existing Docker demo code-generation plan with the user's revised scope.
+
+---
+
+## U01 Step 8 · Ashby demo verification
+
+**Timestamp**: 2026-12-16T14:59:46Z
+
+**AI Response**: Rebuilt the existing Docker demo, verified two successive live searches, and restarted the app. The product-engineering search returned eight cards with local citations. Verified all 25 cards in the final Chrome results. Eighteen showed cited overlap and seven showed no confirmed overlap. The ledger recorded two additional board requests and no model calls. The two original Terra results remained readable. All 299 tests passed with Hypothesis seed 5940. Updated the Docker runbook, plan and state.
+
+---
+
+## U01 Step 8 · Docker demo employer coverage planning
+
+**Timestamp**: 2026-12-16T15:14:24Z
+
+**User Input**: can we also get other job boards as well? using the live search for product engineer, im only seeing a total of 8 jobs, all posted by Ashby the company itself. i'm certain there are many companies hiring product engineers.
+
+**AI Response**: Confirmed that the current source reads one employer board and that Ashby directs aggregators to partner feeds. Reviewed the Adzuna search and terms documentation and the existing Docker adapter. Prepared the cross-employer search plan with local Match Insights. No authenticated provider requests were made.
+
+**Approval prompt**: Select a source scope in the [employer search approval](construction/plans/docker-demo-employer-search-questions.md#question-1) for the [code generation plan](construction/plans/docker-live-demo-code-generation-plan.md#proposed-live-search-across-employers).
+
+---
+
+## U01 Step 8 · Docker employer search approval
+
+**Timestamp**: 2026-12-16T15:21:32Z
+
+**User Input**: done
+
+**Answer in approval file**: C, let's add Adzuna and Greenhouse. We want job postings from more than 1 company.
+
+**AI Response**: Read the recorded answer and updated the approved scope to include both sources. The demo keeps Ashby available, uses selected public Greenhouse employers, and pins a separate Adzuna search allowance. Match insight evidence stays local for all three.
+
+---
+
+## U01 Step 8 · Live employer search verification
+
+**Timestamp**: 2026-12-16T15:27:23Z
+
+**AI Response**: Verified the Greenhouse and Adzuna search options in Chrome. The final Greenhouse search returned 25 Product Engineer listings across Coefficient, Ketryx, Proton, and River AI. Fifteen showed cited local skill overlap. The Adzuna search returned 25 listings across four employers, with no confirmed overlap in the available descriptions. Confirmed the eight prior Ashby listings were retained. The final Greenhouse search made four board requests. The Adzuna search made one credentialed request using the separate three-request demo allowance. No model calls. All 300 tests passed with seed 5940.
+
+**Context**: Completed the approved Docker demo plan amendment. The teammate runbook covers the optional overlays and source enrollment. The local demo is running.
+
+---

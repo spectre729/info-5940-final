@@ -1,6 +1,6 @@
 # Docker live demo
 
-The Compose demo presents public listings against a fictional, fixed resume. Use Sample Search to rehearse. Live Search is manual and limited to one request to the chosen job source and up to two Gemini requests per enrolled allowance. The browser uses a fixed profile, with manual discovery and in-app results. This setup keeps a separate audit receipt journal, but its Docker volumes share the Docker host's storage. Use the native launcher and deployment drill for private-data recovery evidence.
+The Compose demo presents public listings against a fictional, fixed resume. Use Sample Search to rehearse. The Ashby overlay supports repeated manual Live Search with local Match Insights. The Adzuna and USAJOBS overlays allow one live search and up to two Gemini requests per enrolled allowance. This setup keeps a separate audit receipt journal, but its Docker volumes share the Docker host's storage. Use the native launcher and deployment drill for private-data recovery evidence.
 
 ## Team quick start
 
@@ -52,9 +52,9 @@ $forwardPath = $demoDir.Replace('\', '/')
 
 The following commands use `$demoEnv` from your terminal session. If you open a new terminal, set it to the absolute path of the file you just created.
 
-### 3. Run one Ashby import
+### 3. Run Ashby Live Search
 
-Start the app and receiver, then run the binding command. Copy the printed digest into `YOUR_BINDING` in the approval command. Do this once for a fresh installation. The receiver keeps the original allowance and results across restarts.
+Start the app and receiver, then run the binding command. Copy the printed digest into `YOUR_BINDING` in the approval command. Do this once for a fresh installation. The receiver keeps the board enrollment and results across restarts.
 
 ```text
 docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml up --build -d
@@ -67,6 +67,8 @@ docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/
 
 Open [the local demo](https://127.0.0.1:8443) and enter the token within two minutes. In **Discover**, leave the filters blank and confirm **Live Search** to load up to 25 public Ashby listings. In **Resume and profile**, review the fixed Jordan Park excerpts. The PDF is the reference resume for the walkthrough and can be opened alongside the demo. The full app has the PDF upload flow.
 
+Repeat **Live Search** with different title or location filters to see other listings. Open any result or saved job and select **Match Insights** to see shared skills and citations, or a message when the demo resume and listing have no confirmed overlap.
+
 If Docker reports that a secret file cannot be read, check Docker Desktop file sharing. For a standard Linux Engine, the non-root app uses UID 10001. If needed, grant that UID read access to the demo key with `setfacl -m u:10001:r "$demoDir/localhost-key.pem"` and retain the private host directory. If port 8443 is occupied, stop the service currently using it before starting the demo. Use the browser's normal TLS certificate validation.
 
 On a later start, run `up -d` with the same Compose files and get a new token. The saved Ashby results are available without enrolling again. Stop with:
@@ -75,7 +77,26 @@ On a later start, run `up -d` with the same Compose files and get a new token. T
 docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml stop
 ```
 
-### 4. Optional Terra Match Insights
+### 4. Search across employers
+
+Add the Greenhouse and Adzuna search overlays after completing the Ashby quick start. The browser offers **Greenhouse**, **Ashby**, and **Adzuna** under **Job source**. Greenhouse queries the public boards for River AI, Coefficient, Proton, and Ketryx. Adzuna searches across US employers. Each source presents its own results with local Match Insights from the Jordan Park resume. **Saved jobs** shows decisions across the three sources.
+
+For Greenhouse only, omit the final overlay and enroll just `greenhouse`. To add Adzuna, copy your own `ADZUNA_APP_ID` and `ADZUNA_API_KEY` values into private one-line files named `adzuna_app_id` and `adzuna_api_key` under `DEMO_PROVIDER_DIR` in your external `demo.env`. Use an Adzuna account eligible for the evaluation. `DEMO_ADZUNA_MAX_REQUESTS` defaults to 3. Set the count appropriate to your account before enrolling. The count is pinned to the local enrollment. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service)
+
+Use the same Compose project and TLS files as the Ashby quick start. Set `$demoEnv` to the external Compose env file as shown above.
+
+```text
+docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml -f docker/demo/greenhouse.yaml -f docker/demo/adzuna-search.yaml up --build -d
+docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml -f docker/demo/greenhouse.yaml -f docker/demo/adzuna-search.yaml exec -T app /opt/job-agent/.venv/bin/python -m app.docker_demo binding --source greenhouse
+docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml -f docker/demo/greenhouse.yaml -f docker/demo/adzuna-search.yaml exec -T receiver /opt/job-agent/.venv/bin/python -m app.docker_demo approve --source greenhouse --binding YOUR_GREENHOUSE_BINDING
+docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/ashby.yaml -f docker/demo/greenhouse.yaml -f docker/demo/adzuna-search.yaml exec -T app /opt/job-agent/.venv/bin/python -m app.docker_demo provision --source greenhouse
+```
+
+Replace `YOUR_GREENHOUSE_BINDING` with the binding command's output. For Adzuna, repeat the binding, approval, and provisioning commands with `--source adzuna-search` and its own binding. Add `--hours 24` to the Adzuna approval command if the demo needs more than the default hour. Enroll each source once, restart the app with the same overlays, and obtain a new sign-in token using the quick-start command with those overlays.
+
+In **Discover**, select a source, enter **Product Engineer**, and confirm **Live Search**. Open a job to see **Match Insights**. Greenhouse filters on this device. Adzuna receives the search terms and returns excerpts that can contain fewer skill details than the full ad. Use terms such as **TypeScript** to narrow Adzuna toward software roles. Each search displays up to 25 cards. [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html#list-jobs) · [Adzuna search API](https://developer.adzuna.com/docs/search)
+
+### 5. Optional Terra Match Insights
 
 For a separately approved paid run, take only the value of `OPENAI_API_KEY` from your own `.env` and place it in a private one-line file named `openai_api_key` outside the checkout. The file contains the key itself, without quotes or the variable name. Add `DEMO_PROVIDER_DIR` with the absolute path to that private directory to `demo.env`. Compose mounts that single file for the trial service. Follow [Ashby Match Insights](#ashby-match-insights) after the board import. A fresh checkout gets its own local ledger and starts with the imported listings.
 
@@ -158,7 +179,7 @@ docker compose --env-file /absolute/path/demo.env -f docker/demo/compose.yaml -f
 docker compose --env-file /absolute/path/demo.env -f docker/demo/compose.yaml -f docker/demo/ashby.yaml exec -T app /opt/job-agent/.venv/bin/python -m app.docker_demo binding
 ```
 
-Use the source enrollment commands above with `ashby.yaml` in place of the USAJOBS overlay. After approval, provisioning, and restart, sign in and confirm **Live Search** once. Keep the filters blank to load up to 25 jobs or enter title and location filters. The filters run locally. Select a card to read the description or open the public posting. This mode presents listings without AI matching. Results remain available after the request allowance is spent.
+Follow the Ashby enrollment commands in the quick start. Each confirmed search fetches the board once and filters up to 25 results locally. Ashby does not publish a quota for this public endpoint. The demo keeps the previous results if a refresh fails and surfaces HTTP 429 without an automatic retry. Board enrollment persists across restarts. [Ashby public job posting API](https://developers.ashbyhq.com/docs/public-job-posting-api)
 
 The [fictional Jordan Park resume](output/pdf/ashby-demo-resume.pdf) is tailored for [Senior Product Engineer - Americas](https://jobs.ashbyhq.com/Ashby/751768c6-8d97-4e91-a57d-6b85ce4b5a37). The Ashby Docker review uses fixed excerpts from this resume. Use the PDF in the full app's resume-import workflow.
 
@@ -166,7 +187,7 @@ The [fictional Jordan Park resume](output/pdf/ashby-demo-resume.pdf) is tailored
 
 The Terra trial uses the verified saved Ashby report, up to two attempts, and a separate allowance from the USAJOBS comparison. It sends the approved fictional claim excerpts and recognized technical labels. The original Ashby listings and saved decisions remain in the board store.
 
-If an evaluated card has a failed Terra result, **Verified skill overlap** shows exact terms found locally in both the resume and the original job description. Each term has citations to both sources. The panel identifies them as local evidence. New fit failure logs include an allowlisted `evidence_rule` when a specific evidence check rejects the response.
+The default **Match Insights** panel shows exact terms found locally in both the resume and listing, with citations to both sources. It explicitly reports when there is no confirmed overlap. A verified Terra explanation can appear on cards from the exact snapshot it evaluated. New fit failure logs include an allowlisted `evidence_rule` when a specific evidence check rejects the response.
 
 Use `compose.yaml`, `ashby.yaml`, and `openai.yaml` together for the trial commands. Print the trial binding, then replace `YOUR_TRIAL_BINDING` in the receiver command after the separate paid allowance is approved.
 

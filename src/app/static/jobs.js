@@ -23,7 +23,7 @@ export async function jobs(ctx) {
   const saved = state.route === 'saved',
     health = state.health;
   const view = saved ? null : health.review && ctx.sampleSearch
-    ? await api('/review/sample', 'POST', ctx.sampleSearch) : await api('/shortlist');
+    ? await api('/review/sample', 'POST', ctx.sampleSearch) : await api(ctx.reviewPath('/shortlist'));
   const report = view?.report;
   const entries = saved
     ? await api('/tracked')
@@ -36,8 +36,8 @@ export async function jobs(ctx) {
   const recommendations = new Set(
     report?.profile_version === state.profile.id ? view.shortlist.map((c) => c.listing_id) : [],
   );
-  const ashby = report?.sources.some(s => s.source === 'ashby');
-  let group = saved ? 'saved' : !ashby && recommendations.size ? 'recommended' : 'all';
+  const local = health.review?.local_matches && report?.sources.every(s => s.source !== 'fixture');
+  let group = saved ? 'saved' : !local && recommendations.size ? 'recommended' : 'all';
   let filters = { age: '', work: '', source: '' },
     selected = null,
     selection = 0;
@@ -46,7 +46,8 @@ export async function jobs(ctx) {
   main.append(template('results'));
   if (!saved) {
     const sample = report?.sources.some(s => s.source === 'fixture');
-    $('#page-title').textContent = sample ? 'Sample matches' : ashby ? 'Ashby jobs' : 'Job matches';
+    $('#page-title').textContent = sample ? 'Sample matches'
+      : local ? sourceName(health.review.source) + ' jobs' : 'Job matches';
     if (sample)
       $('#outcome').append(el('p', 'sample-note', 'These fictional listings use local skill matching.' +
         (health.review ? ' Sample decisions last until the preview closes.' : '')));
@@ -159,7 +160,7 @@ export async function jobs(ctx) {
       if (report.status !== 'succeeded')
         $('#outcome').append(box(report.status === 'failed'
           ? 'No usable listings from this search. Try Sample Search.'
-          : ashby ? 'Some board rows were skipped. You can still review the listings shown.'
+          : local ? 'Some listings could not be loaded. You can still review the results shown.'
             : 'Some AI matches are unavailable. You can still review each listing.'));
     }
   } else setupScans();
@@ -227,7 +228,8 @@ export async function jobs(ctx) {
   function update(entry, status) {
     run(async () => {
       const card = entry.card;
-      const result = await api('/listings/' + card.listing_id + '/status', 'PUT', {
+      const source = health.review_sources?.includes(card.posting.source) ? '?source=' + card.posting.source : '';
+      const result = await api('/listings/' + card.listing_id + '/status' + source, 'PUT', {
         expected_revision: card.revision,
         operation_id: operation(),
         status,
@@ -278,7 +280,7 @@ export async function jobs(ctx) {
       );
     });
     if (!saved) {
-      const controls = Object.entries(ashby && !recommendations.size
+      const controls = Object.entries(local && !recommendations.size
         ? { all: 'All jobs' } : { recommended: 'Recommended', all: 'All jobs' }).map(
         ([key, title]) => {
           const node = button(
@@ -336,7 +338,7 @@ export async function jobs(ctx) {
       list.append(node);
     }
     select(matches.includes(selected) ? selected : matches[0]);
-    if (!saved && !ashby && report?.current_profile && !recommendations.size && entries.length && group === 'all') {
+    if (!saved && !local && report?.current_profile && !recommendations.size && entries.length && group === 'all') {
       list.prepend(box('No new supported matches. Showing all listings from this scan.'));
     }
     if (!matches.length) {
@@ -350,7 +352,7 @@ export async function jobs(ctx) {
               ? 'No ' + group + ' jobs'
               : !report
                 ? 'Ready for your first scan'
-                : ashby ? 'No Ashby listings' : 'No recommendations',
+                : local ? 'No listings for this search' : 'No recommendations',
           filtered
             ? 'Change your search or filters.'
             : saved

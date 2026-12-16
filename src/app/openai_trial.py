@@ -98,7 +98,7 @@ def read_ledger(path, source, call=receiver_call, *, namespace=None):
 def saved_report(path=JOBS, call=receiver_call, *, source="usajobs"):
     ledger = read_ledger(path, source, call)
     with ledger.transaction(read_only=True) as state:
-        check(state.complete and state.report is not None and state.spent.get(source) == "succeeded")
+        check(state.report is not None and state.published_spent.get(source) == "succeeded")
         report = ReviewReport.model_validate_json(json.dumps(state.report))
     check(report.profile_id == SAMPLE.profile_id and report.profile_version == SAMPLE.id)
     check(all(outcome.source == source for outcome in report.sources))
@@ -193,14 +193,14 @@ async def compare(report, key, access, transport_factory=network, *, source="usa
     return comparison
 
 
-def ashby_local_evidence(card, failed_support):
-    """Display exact shared terms without turning a failed model fit into a recommendation."""
-    if failed_support.status != "unavailable" or card.posting.eligibility == "ineligible":
-        return failed_support
+def local_skill_evidence(card, support):
+    """Find exact shared terms without treating them as a model recommendation."""
+    if support.status not in ("unavailable", "unevaluated") or card.posting.eligibility == "ineligible":
+        return support
     try:
         listing = validated_listing(card.listing_id, card.posting)
     except AppError:
-        return failed_support
+        return support
     citations = []
     for term, detail in skill_evidence(listing, ASHBY_PATTERNS).items():
         pattern = ASHBY_PATTERNS[term]
@@ -210,12 +210,20 @@ def ashby_local_evidence(card, failed_support):
         sentences = re.split(r"(?<=[.!?])\s+|\n+", detail)
         excerpt = next((text.strip() for text in sentences if pattern.search(text)), detail)
         citations.append((claim.id, tuple(item.id for item in claim.evidence), excerpt, term))
-    return Support(status="local_match", citations=tuple(citations)) if citations else failed_support
+    return Support(status="local_match", citations=tuple(citations)) if citations else Support(status="no_match")
+
+
+def local_overlay(report, supports=None):
+    supports = supports or {}
+    cards = tuple(card.model_copy(update={
+        "support": local_skill_evidence(card, supports.get(card.listing_id, card.support)),
+    }) for card in report.cards)
+    return report.model_copy(update={"profile_id": JORDAN.profile_id, "profile_version": JORDAN.id, "cards": cards})
 
 
 def ashby_overlay(report, path=ASHBY_TRIAL, call=receiver_call):
-    """Show only receipt-verified results for the exact current board snapshot and resume."""
-    original = report.model_copy(update={"profile_id": JORDAN.profile_id, "profile_version": JORDAN.id})
+    """Combine local evidence with verified Terra results for the current snapshot."""
+    supports = {}
     try:
         ledger = read_ledger(path, None, call, namespace="ashby-openai")
         with ledger.transaction(read_only=True) as state:
@@ -227,10 +235,8 @@ def ashby_overlay(report, path=ASHBY_TRIAL, call=receiver_call):
             check(0 < len(supports) == len(result["results"]) <= len(FIT_SLOTS))
             check(supports.keys() <= {card.listing_id for card in report.cards})
     except (*SAFE_ERRORS, KeyError):
-        return original
-    cards = tuple(card.model_copy(update={"support": ashby_local_evidence(card, supports[card.listing_id])})
-                  if card.listing_id in supports else card for card in report.cards)
-    return original.model_copy(update={"cards": cards})
+        supports = {}
+    return local_overlay(report, supports)
 
 
 def main():
@@ -242,6 +248,12 @@ def main():
     try:
         os.umask(0o077)
         check(os.geteuid() == APP_UID)
+        if action == "result" and source == "ashby":
+            ledger = read_ledger(ASHBY_TRIAL, None, namespace="ashby-openai")
+            with ledger.transaction(read_only=True) as state:
+                check(state.complete and state.report is not None)
+                print(json.dumps(state.report, ensure_ascii=True))
+            return
         with (SECRETS / "openai_api_key").open("rb") as secret:
             key = secret.read(514).rstrip(b"\r\n")
         report = saved_report(ASHBY_JOBS if source == "ashby" else JOBS, source=source)

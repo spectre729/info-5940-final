@@ -140,3 +140,11 @@ The [Ashby integration](construction/plans/docker-live-demo-code-generation-plan
 [Browser overlay and trial results](construction/plans/docker-live-demo-code-generation-plan.md#ashby-match-insights-results) are recorded. Mocked citations worked in Chrome. The two approved live fits failed local evidence checks. The browser displays the evaluated cards with unavailable insights, alongside the unchanged Ashby board archive. The Ashby Terra allowance is spent.
 
 The Ashby browser now shows verified local skill overlap on both assessed cards beneath an explicit Terra-unavailable message. The protected Terra report and both original debit counts were verified after restart. Future evidence failures can be diagnosed by rule code.
+
+### Ashby repeat search and insight coverage
+
+The [approved Docker demo update](construction/plans/docker-live-demo-code-generation-plan.md#approved-ashby-search-and-insight-coverage) supports repeated manual board searches and Match Insights for every loaded or tracked card. Two live searches and a restart passed browser verification. The final 25 cards included 18 with cited overlap and seven with no confirmed overlap. The full suite passed 299 tests. Team review of U01 remains open.
+
+### Docker demo employer coverage
+
+[Cross-employer live search](construction/plans/docker-live-demo-code-generation-plan.md#approved-live-search-across-employers) was approved and verified in Chrome for both Adzuna and Greenhouse. Greenhouse returned 25 Product Engineer listings across four employers with 15 cited skill overlaps. Adzuna returned 25 across four employers. The full suite passed 300 tests. [Recorded decision](construction/plans/docker-demo-employer-search-questions.md#question-1)

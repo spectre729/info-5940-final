@@ -98,3 +98,31 @@ The live comparison used two paid Terra requests on the original saved Ashby run
 - [x] Add allowlisted evidence-validation rule codes for future Terra failures. Verify the previous live cards and the offline regressions without additional provider requests.
 
 All 285 tests passed with seed `5940` and the existing Starlette TestClient warning. In Chrome, both live Ashby cards displayed the local TypeScript, React, GraphQL, Node.js, and Redis citations. The persisted Terra report still shows both failed attempts and the original two debits. The board remained at one original request.
+
+#### Approved Ashby search and insight coverage
+
+- [x] Inspect the current saved board and allowance. The one-read Ashby allowance is spent. Two of 25 cards display insights. An offline check found exact resume-to-listing skill overlap on 18 cards, including all eight product-engineering cards.
+- [x] Confirm that the [public job board documentation](https://developers.ashbyhq.com/docs/public-job-posting-api) publishes no quota. Remove the demo's count and enrollment-expiry limits for this board. Keep one request per manual confirmation, with no retries. Preserve the last successful results on a failed refresh, keep saved decisions, and recover after an interrupted search using the existing receipt-backed controls.
+- [x] Compute local skill overlaps for every loaded or tracked Ashby card using the fictional resume. Show citations where evidence exists and an explicit no-overlap state elsewhere. Keep Terra as a separate optional trial and bind its displayed results to the exact evaluated snapshot.
+- [x] Verify repeat searches, state across restart, HTTP 429 handling, and browser insight coverage. Confirm that the default workflow uses no model calls.
+
+All 299 tests passed with seed `5940` and the existing Starlette TestClient warning. Tests cover an expired board enrollment, an interrupted search, an HTTP 429 followed by a fresh confirmation, saved jobs across filtered searches, and generated ledger histories. In Docker and Chrome, a product-engineering search returned eight cards with citations and a subsequent blank search returned 25 cards. After restarting the app, Chrome opened Match Insights for all 25 cards. Eighteen showed citations and seven showed no confirmed overlap. The board ledger recorded exactly two additional public reads. The original two Terra results remained readable in the separate archive.
+
+For this demo change, the security review verified owner confirmation, a fixed board endpoint, and matching independent receipts. Resiliency checks verified preservation of the prior report on a failed refresh and recovery after interruption. Property-based testing exercised repeated ledger replay and single-search locking. Production deployment and recovery requirements are outside this demo change.
+
+<a id="proposed-live-search-across-employers"></a>
+
+#### Approved live search across employers
+
+This U01 B6 follow-up expands the demo's US-18 live discovery path. The Ashby public endpoint returns postings for the configured employer. The eight Product Engineer results came from Ashby's own board. Ashby directs aggregators to partner feeds. Adzuna's search API queries a listing database across employers, and the project already has an Adzuna adapter and local key setup. [Ashby Job Postings API](https://developers.ashbyhq.com/docs/public-job-posting-api) · [Ashby integration guidance](https://developers.ashbyhq.com/docs/integration-partners) · [Adzuna search API](https://developer.adzuna.com/docs/search)
+
+- [x] Verify source coverage and review the existing Compose overlays. Document the expanded demo scope for approval.
+- [x] Add Adzuna and Greenhouse alongside Ashby in the Docker demo's source selector. Route one request to Adzuna or to each configured Greenhouse board after confirmation. Reuse the Adzuna adapter and attribution, and keep the existing receipt histories. The Adzuna option mounts its two search credentials and requires a pinned request count. Greenhouse reads the public boards for River AI, Coefficient, Proton, and Ketryx by default. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service) · [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html#list-jobs)
+- [x] Apply the Jordan Park resume's local Match Insights to Adzuna and Greenhouse results. Keep posting links, employer names and source labels. Display the existing no-overlap state when the available text supports no shared terms. This path makes no model calls.
+- [x] Verify source selection, request counts, rate-limit handling, duplicate listings, and local insights with fixtures. Run live Product Engineer searches in Docker and record the number of distinct employers and listings. Update the teammate runbook.
+
+Once the search route and result contract are agreed, the local insight work can proceed alongside the source configuration and request handling. The live browser check depends on both and on an eligible Adzuna account.
+
+Chrome verified 25 Greenhouse cards across Coefficient, Ketryx, Proton, and River AI after accepting the documented board's European posting URLs. Fifteen cards showed cited skill overlap. Adzuna returned 25 cards across four employers. Its results included manufacturing roles, and the returned excerpts produced no confirmed skill overlap. The eight prior Ashby cards remained available after rebuild. The Greenhouse search made four public requests and the Adzuna search made one credentialed request. No model calls were sent. All 300 tests passed with seed `5940` and the existing Starlette TestClient warning.
+
+The change verifies source-bound confirmation, protected credentials and receipts, bounded requests, and validation of posting destinations. Tests cover preserving the previous report on rate limiting, duplicate suppression within a Greenhouse employer feed, exhaustion of the Adzuna evaluation allowance, and replay of repeated searches. Single-source and archived trial behavior remain covered by the existing suite.

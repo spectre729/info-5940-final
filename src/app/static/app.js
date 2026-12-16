@@ -18,6 +18,7 @@ const context = {
   main,
   go,
   notify,
+  reviewPath: (path) => context.reviewSource ? path + '?source=' + encodeURIComponent(context.reviewSource) : path,
   state: {},
 };
 let busy = false,
@@ -155,7 +156,7 @@ async function load(preferred = null) {
   const route = ['profile', 'saved', 'settings'].includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : 'discover';
-  const [account, health] = await Promise.all([api('/profile'), api('/health')]);
+  const [account, health] = await Promise.all([api('/profile'), api(context.reviewPath('/health'))]);
   const profile = account.profile;
   context.state = { profile, health, route, preferred };
   main.classList.remove('reading');

@@ -19,6 +19,25 @@ SLUG = re.compile(r"[A-Za-z0-9_-]{1,80}")
 WORK = {"Remote": "remote", "Hybrid": "hybrid", "OnSite": "onsite"}
 
 
+async def fetch_board(board, transport, options):
+    try:
+        async with httpx.AsyncClient(transport=transport, trust_env=False, follow_redirects=False,
+                                     timeout=SOURCE_TIMEOUT) as client:
+            async with client.stream("GET", board.endpoint, headers={"Accept": "application/json"}) as response:
+                if response.status_code != 200:
+                    code = ErrorCode.RATE_LIMITED if response.status_code == 429 else ErrorCode.UNAVAILABLE
+                    raise AppError(code)
+                body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    require(len(body) + len(chunk) <= MAX_RESPONSE_BYTES)
+                    body.extend(chunk)
+                return board.decode(bytes(body), options, datetime.now(UTC))
+    except httpx.TimeoutException:
+        raise AppError(ErrorCode.TIMEOUT) from None
+    except httpx.HTTPError:
+        raise AppError(ErrorCode.UNAVAILABLE) from None
+
+
 @dataclass(frozen=True, slots=True)
 class AshbyBoard:
     slug: str
@@ -67,19 +86,4 @@ class AshbyBoard:
         return SearchPage(tuple(postings.values())[:MAX_RESULTS], rejected)
 
     async def search_page(self, transport: httpx.AsyncBaseTransport, options: SearchOptions) -> SearchPage:
-        try:
-            async with httpx.AsyncClient(transport=transport, trust_env=False, follow_redirects=False,
-                                         timeout=SOURCE_TIMEOUT) as client:
-                async with client.stream("GET", self.endpoint, headers={"Accept": "application/json"}) as response:
-                    if response.status_code != 200:
-                        code = ErrorCode.RATE_LIMITED if response.status_code == 429 else ErrorCode.UNAVAILABLE
-                        raise AppError(code)
-                    body = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        require(len(body) + len(chunk) <= MAX_RESPONSE_BYTES)
-                        body.extend(chunk)
-                    return self.decode(bytes(body), options, datetime.now(UTC))
-        except httpx.TimeoutException:
-            raise AppError(ErrorCode.TIMEOUT) from None
-        except httpx.HTTPError:
-            raise AppError(ErrorCode.UNAVAILABLE) from None
+        return await fetch_board(self, transport, options)
