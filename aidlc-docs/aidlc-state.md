@@ -4,7 +4,7 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Code Generation, Step 8. B6 and [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged. Ten T1 criteria have recorded passes. Team code review and formal Build and Test approval remain open.
+- Current stage: U01 Code Generation, Step 8. B6 and [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged. All 49 T1 acceptance criteria have recorded passes. Team code review and formal Build and Test approval remain open.
 - Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State
@@ -43,7 +43,8 @@ All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction expl
 
 ## Next Step
 - [x] Alyssa Cohen (ac2726) recorded four replay passes. [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed six more on December 16. [Acceptance update](construction/build-and-test/alyssa-t1.md#acceptance-update) covers all ten criteria in PR #24.
-- [ ] Continue the remaining 39 [P4 criteria](inception/plans/p4-acceptance-checklist.md), Step 8 documentation and team review. Don coordinates the formal gates.
+- [x] Yiyang Cheng (yc3259) recorded the team confirmation for 39 further criteria. The [T1 report](construction/build-and-test/t1-acceptance.md) maps all 49 results to the evidence. Backup scheduling, encrypted restore, protected logs and denial alerts were manually confirmed.
+- [ ] Complete remaining Step 8 documentation and team review. Don coordinates formal code and Build and Test approvals.
 
 B4 is Done. [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged as `9c88eda` after Alyssa’s cross-part review, as confirmed by Yiyang. The [B4 handoff](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff) records CI and resolution of all ten review threads.
 
@@ -113,6 +114,8 @@ December 14, 2026 · [Discover implementation and offline evidence](construction
 Local Step 7.M6 [card selection regression](construction/job-application-agent/code/b6-browser-review.md#card-selection-regression--december-14-2026) passed. The authenticated browser was refreshed for Yiyang's review. No additional provider usage, publication or formal stage change.
 
 ## B6 merge and recovery preflight · December 15, 2026
+
+The [December 16 manual confirmation](construction/build-and-test/t1-acceptance.md#manual-validation-boundaries) supersedes the open recovery status in this historical entry.
 
 [B6 merged](https://github.com/spectre729/info-5940-final/pull/21) as `ba73f9e`. Dennis completed the [offline backend and recovery preflight](inception/plans/prototype-team-handoff.md#denniss-recovery-preflight--december-15-2026). All 119 focused tests passed and the inspected backup restored without resurrecting the deleted profile. Automated backup cadence and the deployment recovery drill remain open. U01 code approval and formal T1 acceptance remain pending.
 
