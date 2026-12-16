@@ -47,18 +47,18 @@ class Ledger:
     """
 
     def __init__(self, path, receipt, seal, unseal, *, authorization=AUTHORIZATION, source="adzuna",
-                 request_slots=(), request_limit=None):
+                 request_slots=(), request_limit=None, fit_slots=FIT_SLOTS):
         self.path, self.receipt = Path(path), receipt
         self.seal, self.unseal = seal, unseal
         self.authorization = authorization
         self.source = source
         self.limits = (one_search_limits(source) if source is not None else
-                       {"adzuna": 0, "usajobs": 0, "openai": len(FIT_SLOTS), "total": len(FIT_SLOTS)})
+                       {"adzuna": 0, "usajobs": 0, "openai": len(fit_slots), "total": len(fit_slots)})
         self.request_slots = ("ashby",) if source == "ashby" else request_slots
         self.request_limit = request_limit
         if request_limit is not None:
             self.limits = {source: request_limit, "gemini": 0, "total": request_limit}
-        self.fit_slots = () if self.request_slots else FIT_SLOTS
+        self.fit_slots = () if self.request_slots else fit_slots
 
     def provision(self):
         # An operator invokes this explicitly once. Loss of the primary cannot

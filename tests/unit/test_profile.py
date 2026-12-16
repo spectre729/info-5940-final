@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+from hypothesis import given, strategies as st
 from pypdf import PdfWriter
 from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
@@ -20,7 +21,8 @@ from app.contracts.types import (
 )
 from app.model_gateway.client import Gemini, ModelGateway
 from app.model_gateway.validation import Listing
-from app.profile.service import InvalidImport, ProfileService, Review, Source, _bullet_excerpts
+from app.profile.layout import ResumeLayout
+from app.profile.service import InvalidImport, ProfileService, Review, Source
 
 USER = Principal(PrincipalId("student"))
 OTHER = Principal(PrincipalId("other"))
@@ -395,17 +397,17 @@ def test_bullet_long_internal_whitespace_has_bounded_preprocessing():
     body = "a" + " " * 58_000 + "b"
     text = "  - " + body + "  "
     start = process_time()
-    assert _bullet_excerpts(text) == {body, "- " + body}
+    assert ResumeLayout(text).bullet_excerpts == {body, "- " + body}
     # Generous CPU ceiling for one near-limit line. The old pattern took seconds.
     assert process_time() - start < 1.0
 
 
 @pytest.mark.parametrize("marker", list("-*•‣▪◦"))
 def test_bullet_preserves_single_line_forms_and_boundaries(marker):
-    assert _bullet_excerpts(f"  {marker}\tBuilt a dashboard.  \nHeader\n  other text") == {
+    assert ResumeLayout(f"  {marker}\tBuilt a dashboard.  \nHeader\n  other text").bullet_excerpts == {
         f"{marker}\tBuilt a dashboard.", "Built a dashboard.",
     }
-    assert not _bullet_excerpts(f"{marker}  \n{marker}No separator\nPlain text")
+    assert not ResumeLayout(f"{marker}  \n{marker}No separator\nPlain text").bullet_excerpts
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
@@ -415,23 +417,24 @@ def test_multiline_bullet_requires_whole_verbatim_entry(service, newline):
     body = newline.join([first, "  with a team", "  of five."])
     marked = "- " + body
     text = newline.join([marked, "• Ran ETL.", "", "  Unrelated note"])
-    assert _bullet_excerpts(text) == {marked, body, "• Ran ETL.", "Ran ETL."}
+    assert ResumeLayout(text).bullet_excerpts == {marked, body, "• Ran ETL.", "Ran ETL."}
     excerpts = [first, "- " + first, body, marked, "with a team"]
     provider.generate.return_value = json.dumps({"claims": [
         {"source": 0, "excerpt": excerpt, "fact_key": None} for excerpt in excerpts
     ]}).encode()
     draft = asyncio.run(profiles.propose_profile(USER, PID, (Source("text", text.encode()),)))
-    saved = confirm(profiles, draft, tuple(Review(c.id, "accept") for c in draft.claims))
-    assert [c.text for c in saved.claims if c.is_resume_bullet] == [body, marked]
-    model, provider = gateway({"claim_ids": [saved.claims[0].id]})
-    with pytest.raises(AppError, match="validation"):
-        asyncio.run(model.arrange(saved, JOB))
-    assert list(json.loads(provider.generate.call_args.args[1])["claims"].values()) == [body, marked]
+    claim, = draft.claims
+    assert claim.text == claim.evidence[0].excerpt == body
+    saved = confirm(profiles, draft, (Review(claim.id, "accept"),))
+    assert [c.text for c in saved.claims if c.is_resume_bullet] == [body]
+    model, provider = gateway({"claim_ids": [claim.id]})
+    assert asyncio.run(model.arrange(saved, JOB)).claim_ids == (claim.id,)
+    assert list(json.loads(provider.generate.call_args.args[1])["claims"].values()) == [body]
 
 
 def test_multiline_bullet_indented_neighbors_and_exact_spacing():
     text = "  * First  \n    continuation\n  * Second\n  Heading\n    separate"
-    assert _bullet_excerpts(text) == {
+    assert ResumeLayout(text).bullet_excerpts == {
         "* First  \n    continuation", "First  \n    continuation", "* Second", "Second",
     }
 
@@ -446,6 +449,76 @@ def test_expanded_fact_key_rejected_before_draft(service, key):
         asyncio.run(profiles.propose_profile(USER, PID, (Source("paste", "Graduation: 2026"),)))
     assert not profiles._pending
     store.confirm_profile.assert_not_called()
+
+
+@pytest.mark.parametrize("kind", ["text", "pdf"])
+def test_resume_review_groups_and_expands_multiple_experiences(service, kind):
+    profiles, _, provider = service
+    lines = (
+        "EXPERIENCE", "Analyst | Campus Library", "- Built SQL reports",
+        "for the library operations team.", "- Reviewed Tableau dashboards.",
+        "Developer | Campus Lab", "- Built a Python tool.",
+        "PROJECTS", "- Published example charts.",
+    )
+    if kind == "pdf":
+        writer = PdfWriter()
+        page = writer.add_blank_page(400, 400)
+        font = DictionaryObject({NameObject("/Type"): NameObject("/Font"),
+                                 NameObject("/Subtype"): NameObject("/Type1"),
+                                 NameObject("/BaseFont"): NameObject("/Helvetica")})
+        page[NameObject("/Resources")][NameObject("/Font")] = DictionaryObject({NameObject("/F1"): font})
+        content = DecodedStreamObject()
+        commands = " T* ".join(f"({line}) Tj" for line in lines)
+        content.set_data(f"BT /F1 12 Tf 14 TL 10 360 Td {commands} ET".encode())
+        page[NameObject("/Contents")] = content
+        stream = BytesIO()
+        writer.write(stream)
+        source = Source("pdf", stream.getvalue())
+    else:
+        source = Source("text", "\n".join(lines).encode())
+    excerpts = ("Built SQL reports", "for the library operations team.", "Reviewed Tableau dashboards.",
+                "Built a Python tool.", "Published example charts.")
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": 0, "excerpt": excerpt, "fact_key": None} for excerpt in excerpts
+    ]}).encode()
+    draft = asyncio.run(profiles.propose_profile(USER, PID, (source,)))
+    reports, review, tool, charts = draft.claims
+    assert reports.text == reports.evidence[0].excerpt == "Built SQL reports\nfor the library operations team."
+    assert reports.group == review.group
+    assert reports.group.section == tool.group.section == "EXPERIENCE"
+    assert reports.group.experience == "Analyst | Campus Library"
+    assert tool.group.experience == "Developer | Campus Lab"
+    assert charts.group.section == "PROJECTS" and charts.group.experience is None
+    assert all(claim.is_resume_bullet for claim in draft.claims)
+
+
+def test_ambiguous_resume_excerpts_use_source_level_group(service):
+    profiles, _, provider = service
+    sources = (
+        Source("text", b"OTHER NOTES\nBuilt reports.\nEXPERIENCE\n- Built reports."),
+        Source("text", b"- Built reports."),
+    )
+    provider.generate.return_value = json.dumps({"claims": [
+        {"source": index, "excerpt": "Built reports.", "fact_key": None} for index in (0, 1)
+    ]}).encode()
+    draft = asyncio.run(profiles.propose_profile(USER, PID, sources))
+    assert [item.text for item in draft.claims] == ["Built reports.", "Built reports."]
+    assert all(item.group is None for item in draft.claims)
+    assert draft.claims[0].evidence[0].source_ref != draft.claims[1].evidence[0].source_ref
+
+
+@given(newline=st.sampled_from(("\n", "\r\n")), indent=st.integers(0, 8),
+       width=st.integers(0, 20))
+def test_wrapped_bullet_ranges_stop_at_next_experience(newline, indent, width):
+    continuation = " " * indent + "for the library operations team" + "x" * width + "."
+    body = newline.join(("Built SQL reports", continuation))
+    source = newline.join(("EXPERIENCE", "Analyst | Library", "- " + body,
+                           "Researcher | Campus Lab", "- Built Python charts."))
+    layout = ResumeLayout(source)
+    group, bullet = layout.locate("Built SQL reports")
+    assert source[bullet.body:bullet.end] == body
+    assert group.experience == "Analyst | Library"
+    assert layout.locate("Built Python charts.")[0].experience == "Researcher | Campus Lab"
 
 
 def test_normalized_fact_key_at_storage_limit_can_confirm(service):

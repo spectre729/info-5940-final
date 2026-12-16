@@ -217,6 +217,40 @@ function postingActions(ctx, posting, active) {
   actions.append(link, copy);
 }
 
+function hasCitationEvidence([id, ids], claims) {
+  const claim = claims.get(id);
+  return Boolean(claim && ids.every((key) => claim.evidence.some((e) => e.id === key)));
+}
+
+function quickSummary(card, claims, current) {
+  const text = card.posting.text.replace(/\s+/gu, ' ').trim();
+  const [first, second] = new Intl.Segmenter(undefined, { granularity: 'sentence' }).segment(text);
+  const opening = ((first?.segment || '') + (second?.segment || '')).trim();
+  const characters = Array.from(opening);
+  const prefix = characters.slice(0, 320).join('');
+  const excerpt = characters.length > 320 ? prefix.replace(/\s+\S*$/u, '') + '…' : opening;
+  const { status, citations, unconfirmed } = card.support;
+  let fit = {
+    no_match: 'No confirmed fit',
+    excluded: 'Eligibility mismatch',
+    unevaluated: 'Fit not assessed',
+  }[status] || 'Fit unavailable';
+  if (status === 'supported' || status === 'local_match') {
+    if (citations.length && citations.every((citation) => hasCitationEvidence(citation, claims))) {
+      fit = status === 'local_match' || unconfirmed.length ? 'Potential fit' : 'Promising fit';
+    }
+  }
+  if (!current) fit = 'Fit needs a new scan for your current profile';
+  return el(
+    'section',
+    'insights',
+    el('h3', '', 'Role overview'),
+    el('p', '', excerpt),
+    el('h3', '', 'Fit at a glance'),
+    el('p', '', fit),
+  );
+}
+
 function insights(card, claims, demoLocal) {
   const fit = card.support;
   const local = fit.status === 'local_match';
@@ -231,6 +265,8 @@ function insights(card, claims, demoLocal) {
         unevaluated: 'No skill review for this listing. Check the original job details.',
       }[fit.status] || 'No verified explanation available.',
     );
+  if (!fit.citations.every((citation) => hasCitationEvidence(citation, claims)))
+    return box('Evidence changed. Refresh your results.');
   const section = el(
     'section',
     'insights',
@@ -238,10 +274,8 @@ function insights(card, claims, demoLocal) {
   );
   if (local)
     section.append(el('p', 'meta', 'Local evidence from the resume and listing.'));
-  for (const [id, ids, detail, term] of fit.citations) {
+  for (const [id, , detail, term] of fit.citations) {
     const claim = claims.get(id);
-    if (!claim || !ids.every((key) => claim.evidence.some((e) => e.id === key)))
-      return box('Evidence changed. Refresh your results.');
     const summary = el('summary', '', 'Listing evidence');
     summary.dataset.testid = 'listing-evidence';
     section.append(
@@ -369,12 +403,14 @@ export function detail(ctx, entry, statuses, update, back, active) {
     tab = key;
     for (const t of $('#tabs').children) t.setAttribute('aria-pressed', String(t.dataset.testid === key));
     if (focus) $('#tabs [aria-pressed=true]').focus();
+    if (key === 'summary-tab') return content.replaceChildren(quickSummary(c, claims, current));
     if (!current && key !== 'description-tab')
       return content.replaceChildren(
         box('Earlier profile version. Scan again to see current evidence and arrange bullets.'),
       );
     if (key === 'match-tab') {
-      const demoLocal = state.health.review?.local_matches && ['ashby', 'adzuna', 'greenhouse'].includes(p.source);
+      const demoLocal = state.demoProfiles?.selected === 'resume' ||
+        state.health.review?.local_matches && ['ashby', 'adzuna', 'greenhouse'].includes(p.source);
       return content.replaceChildren(insights(c, claims, demoLocal));
     }
     if (!current) return content.replaceChildren(jobText(p));
@@ -401,6 +437,7 @@ export function detail(ctx, entry, statuses, update, back, active) {
     }
   }
   for (const [key, name] of [
+    ['summary-tab', 'Quick summary'],
     ['match-tab', 'Match insights'],
     ['description-tab', 'Job details'],
     ...(state.health.review ? [] : [['bullets-tab', 'Resume bullets']]),

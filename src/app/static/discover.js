@@ -29,7 +29,7 @@ export function discover(ctx, scan) {
     ctx.search?.keywords, 120);
   const location = field('location', 'Location', 'Any location',
     ctx.search?.location, 100);
-  const who = review ? 'Sample resume' : 'Your profile';
+  const who = review && state.demoProfiles?.selected !== 'resume' ? 'Sample resume' : 'Your profile';
   const edit = button('review-profile', who + ' · ' + profile.claims.length + ' confirmed claims',
     () => run(() => go('profile')), 'text', 'check');
   section.append(el('div', 'row', el('h1', '', 'Discover jobs'), edit));
@@ -40,23 +40,25 @@ export function discover(ctx, scan) {
   const sample = button('scan', 'Sample Search', () => search(false), ready ? '' : 'primary', 'spark');
   if (health.review_sources?.length) {
     const sources = Object.fromEntries(health.review_sources.map(id => [id, sourceNames[id]]));
-    const select = choice('review-source', sources, review.source, 'Job source');
+    const select = choice('review-source', sources, review.source, 'Live search provider');
     select.onchange = () => run(async () => {
       ctx.reviewSource = select.value;
       ctx.search = { keywords: keywords.input.value, location: location.input.value };
       ctx.sampleSearch = null;
       await load();
     });
-    form.append(el('label', '', 'Job source', select));
+    form.append(el('label', '', 'Live search provider', select));
   }
   form.append(keywords.label, location.label, el('div', 'actions', live, sample));
   form.onsubmit = event => { event.preventDefault(); search(false); };
-  section.append(form, el('p', 'meta', ready
+  section.append(form, el('p', 'meta', health.review_sources?.length
+    ? 'Results show the latest listings from all sources. Live Search refreshes ' + sourceName + '.'
+    : ready
     ? board ? 'Live Search reads ' + (ashby ? 'the Ashby employer board' : 'the configured Greenhouse employer boards') + '. Filters run locally.'
       : review?.local_matches ? 'Live Search searches Adzuna across employers. Match Insights use the demo resume locally.'
       : 'Live Search uses job providers and AI matching. Sample Search uses fictional listings and local skill matches.'
     : 'Live Search is unavailable. Explore sample jobs with your confirmed skills, entirely offline.'));
-  if (review && ctx.sampleSearch && review.completed)
+  if (review && ctx.sampleSearch && (review.completed || health.review_sources?.length))
     section.append(button('return-live', 'Show previous live results', () => run(async () => {
       ctx.sampleSearch = null;
       await load();

@@ -12,6 +12,7 @@ from contextlib import closing
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Lock
+from typing import Literal
 
 import httpx
 from fastapi import Request
@@ -30,10 +31,11 @@ from app.foundation.windows import WindowsAccess, private_root, unseal
 from app.main import create_app
 from app.model_gateway.client import Gemini, ModelGateway
 from app.model_gateway.validation import FitEvidenceError, FitRule, Listing, ToolIntent
+from app.profile.demo import ResumeSessions, resume_profile
 from app.shortlist.decisions import Observation, merge_observations
 from app.shortlist.explanations import Support, explain, validated_listing
 from app.shortlist.ranking import classify_posting, posting_time, rank_key
-from app.web.routes import Identifier, Input, StatusInput
+from app.web.routes import SESSION, Identifier, ImportSource, Input, StatusInput
 
 MODEL = "gemini-3.8-flash"
 MODEL_URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
@@ -64,6 +66,15 @@ class ReviewReport(ScanReport):
 class Confirmation(Input):
     nonce: Identifier
     version: Identifier
+
+
+class DemoResume(ImportSource):
+    kind: Literal["pdf", "text"]
+
+
+class DemoProfileSelection(Input):
+    profile: Literal["sample", "resume"]
+    draft_version: Identifier | None = None
 
 
 class Guard(httpx.AsyncBaseTransport):
@@ -159,7 +170,8 @@ class SkillGateway(ModelGateway):
         return replace(result, matches=tuple(matches))
 
 
-async def discover(access, run, connected, transport_factory, options: SearchOptions, *, model=MODEL):
+async def discover(access, run, connected, transport_factory, options: SearchOptions, *, model=MODEL,
+                   allow_models=True):
     source = access.ledger.source
     if source in ("ashby", "greenhouse"):
         return await discover_boards(access, run, connected, transport_factory, options)
@@ -190,7 +202,7 @@ async def discover(access, run, connected, transport_factory, options: SearchOpt
         observations = [Observation(p) for p in rows]
         merged, _ = merge_observations(db, SAMPLE.profile_id, observations)
     candidates = []
-    for key, item in (() if local_only else merged.items()):
+    for key, item in (merged.items() if allow_models and not local_only else ()):
         job = item.posting
         if job.source != source or job.eligibility == "ineligible":
             continue
@@ -286,10 +298,15 @@ def network():
 class Review:
     def __init__(self, access=None, transport_factory=network, *, readiness=None, model=MODEL,
                  blockers=BLOCKERS, source="adzuna", profile=SAMPLE, report_overlay=None,
-                 local_matches=False):
+                 local_matches=False, session_profiles=False):
         check(readiness is None or access is None)
         self.readiness = readiness
-        self.sessions = LocalSessions(Principal(PrincipalId("local-student")))
+        sessions = ResumeSessions if session_profiles else LocalSessions
+        self.sessions = sessions(Principal(PrincipalId("local-student")))
+        self.model_replay = None
+        if session_profiles:
+            from app.model_gateway.demo_replay import ModelReplay
+            self.model_replay = ModelReplay(self.sessions)
         self.access = access
         self.transport_factory = transport_factory
         self.model = model
@@ -306,7 +323,8 @@ class Review:
         self.recovery_pending = self.repeat
         self.samples = {}
 
-    def sample_report(self, options):
+    def sample_report(self, options, profile=None):
+        profile = profile or self.profile
         now = datetime.now(UTC)
         if not self.samples:
             for job in sample_jobs(now):
@@ -314,8 +332,10 @@ class Review:
                     listing_id=job.listing_id, posting=job, stale=False,
                     freshness=classify_posting(posting_time(job), now), support=sample_support(self.profile, job))
         rows = [card for card in self.samples.values() if options.matches(card.posting)]
-        return ReviewReport(run_id=ScanId("sample"), profile_id=self.profile.profile_id,
-                            profile_version=self.profile.id,
+        if profile.id != self.profile.id:
+            rows = [card.model_copy(update={"support": sample_support(profile, card.posting)}) for card in rows]
+        return ReviewReport(run_id=ScanId("sample"), profile_id=profile.profile_id,
+                            profile_version=profile.id,
                             status=ScanStatus.SUCCEEDED, finished_at=now,
                             sources=(SourceOutcome(source="fixture", last_success=now),),
                             cards=_ordered(rows, now))
@@ -341,6 +361,8 @@ class Review:
 
     async def stop(self):
         self.pending = None
+        if isinstance(self.sessions, ResumeSessions):
+            self.sessions.close()
 
     def usage(self):
         info = dict(query=QUERY, blockers=self.blockers, source=self.source, local_matches=self.local_matches,
@@ -367,21 +389,21 @@ class Review:
             return self.alternatives[source]
         raise AppError(ErrorCode.VALIDATION)
 
-    def report(self, *, include_saved=False):
+    def report(self, *, include_saved=False, resume=None):
         if not self.access:
             return None
         with self.access.ledger.transaction() as state:
             if not state.report:
                 return None
             report = ReviewReport.model_validate_json(json.dumps(state.report))
-            if self.report_overlay is not None:
+            if resume is None and self.report_overlay is not None:
                 report = self.report_overlay(report)
             if include_saved and state.saved_cards:
                 current = {card.listing_id for card in report.cards}
                 history = tuple(Card.model_validate_json(json.dumps(raw))
                                 for identifier, raw in state.saved_cards.items()
                                 if identifier not in current)
-                if history and self.report_overlay is not None:
+                if history and resume is None and self.report_overlay is not None:
                     history = self.report_overlay(report.model_copy(update={"cards": history})).cards
                 report = report.model_copy(update={"cards": report.cards + history})
             cards = []
@@ -390,22 +412,61 @@ class Review:
                 if data:
                     card = Card.model_validate({**card.model_dump(), **data})
                 cards.append(card)
-            return report.model_copy(update={"cards": tuple(cards)})
+            report = report.model_copy(update={"cards": tuple(cards)})
+            if resume is not None:
+                from app.openai_trial import local_overlay
+                report = local_overlay(report, profile=resume)
+            return report
 
     def review_routes(self, api, Owner):
+        if self.model_replay is not None:
+            self.model_replay.register(api, Owner)
+
+        def uploaded(request):
+            if isinstance(self.sessions, ResumeSessions):
+                state = self.sessions.snapshot(request.cookies.get(SESSION, ""))
+                if state.use_resume:
+                    return state.uploaded
+            return None
+
         @api.get("/profile")
-        def profile(_: Owner):
+        def profile(_: Owner, request: Request):
+            if isinstance(self.sessions, ResumeSessions):
+                session = request.cookies.get(SESSION, "")
+                state = self.sessions.snapshot(session)
+                return {"profile": state.active(self.profile), "demo_profiles": {
+                    "selected": "resume" if state.use_resume else "sample",
+                    "has_resume": state.uploaded is not None, "draft": state.draft,
+                }, "session_remaining_ms": self.sessions.remaining_ms(session)}
             return {"profile": self.profile}
+
+        if isinstance(self.sessions, ResumeSessions):
+            @api.post("/review/profile/resume", status_code=204)
+            async def preview_resume(_: Owner, request: Request, data: DemoResume):
+                draft = await asyncio.to_thread(lambda: resume_profile(data.source().read()))
+                self.sessions.preview(request.cookies.get(SESSION, ""), draft)
+
+            @api.put("/review/profile/selection", status_code=204)
+            def select_profile(_: Owner, request: Request, data: DemoProfileSelection):
+                if data.draft_version is not None and data.profile != "resume":
+                    raise AppError(ErrorCode.VALIDATION)
+                self.sessions.select(request.cookies.get(SESSION, ""), use_resume=data.profile == "resume",
+                                     draft_version=data.draft_version)
+
+            @api.delete("/review/profile/drafts/{version}", status_code=204)
+            def discard_resume(_: Owner, request: Request, version: Identifier):
+                self.sessions.discard(request.cookies.get(SESSION, ""), version)
 
         @api.get("/health")
         def health(_: Owner, source: str | None = None):
             return {"review": self.selected(source).usage(), "sources": [], "model_mode": "manual",
+                    "model_replay": self.model_replay is not None,
                     "review_sources": [self.source, *self.alternatives] if self.alternatives else []}
 
         @api.post("/review/sample")
-        async def sample(_: Owner, options: SearchOptions):
+        async def sample(_: Owner, request: Request, options: SearchOptions):
             # Memory-only fictional records. Never claim, read credentials or dispatch.
-            report = self.sample_report(options)
+            report = self.sample_report(options, uploaded(request))
             return {"report": report, "shortlist": report.shortlist}
 
         @api.post("/review/confirm")
@@ -428,6 +489,7 @@ class Review:
             options, review = self.pending[3:]
             self.pending = None
             check(not review.usage()["locked"])
+            allow_models = uploaded(request) is None
             run_id = review.access.ledger.claim()
             review.running = True
             lock = asyncio.Lock()
@@ -439,7 +501,7 @@ class Review:
 
             try:
                 report = await discover(review.access, run_id, connected, review.transport_factory, options,
-                                        model=review.model)
+                                        model=review.model, allow_models=allow_models)
                 with review.access.ledger.transaction() as state:
                     state.append("publish", report.model_dump(mode="json"))
                 result = {"status": report.status}
@@ -455,17 +517,21 @@ class Review:
                 review.running = False
 
         @api.get("/shortlist")
-        def shortlist(_: Owner, source: str | None = None):
-            report = self.selected(source).report()
+        def shortlist(_: Owner, request: Request, source: str | None = None):
+            report = self.selected(source).report(resume=uploaded(request))
             return {"report": report, "shortlist": report.shortlist if report else []}
 
         @api.get("/tracked")
-        async def tracked(_: Owner):
-            reports = [review.report(include_saved=True) for review in (self, *self.alternatives.values())]
+        async def tracked(_: Owner, request: Request):
+            resume = uploaded(request)
+            reports = [review.report(include_saved=True, resume=resume) for review in (self, *self.alternatives.values())]
             live = [(report.run_id, c) for report in reports if report for c in report.cards]
             samples = [("sample", c) for c in self.samples.values()]
+            if resume is not None:
+                samples = [(run, c.model_copy(update={"support": sample_support(resume, c.posting)}))
+                           for run, c in samples if c.status]
             return [dict(card=c, current_profile=True, run_id=run_id,
-                         profile_version=self.profile.id) for run_id, c in live + samples if c.status]
+                         profile_version=(resume or self.profile).id) for run_id, c in live + samples if c.status]
 
         @api.get("/scans/{run_id}/listings/{listing_id}")
         def detail(_: Owner, run_id: Identifier, listing_id: Identifier):

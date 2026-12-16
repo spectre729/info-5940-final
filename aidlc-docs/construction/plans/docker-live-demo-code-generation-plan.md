@@ -126,3 +126,107 @@ Once the search route and result contract are agreed, the local insight work can
 Chrome verified 25 Greenhouse cards across Coefficient, Ketryx, Proton, and River AI after accepting the documented board's European posting URLs. Fifteen cards showed cited skill overlap. Adzuna returned 25 cards across four employers. Its results included manufacturing roles, and the returned excerpts produced no confirmed skill overlap. The eight prior Ashby cards remained available after rebuild. The Greenhouse search made four public requests and the Adzuna search made one credentialed request. No model calls were sent. All 300 tests passed with seed `5940` and the existing Starlette TestClient warning.
 
 The change verifies source-bound confirmation, protected credentials and receipts, bounded requests, and validation of posting destinations. Tests cover preserving the previous report on rate limiting, duplicate suppression within a Greenhouse employer feed, exhaustion of the Adzuna evaluation allowance, and replay of repeated searches. Single-source and archived trial behavior remain covered by the existing suite.
+
+#### Combined demo results
+
+- [x] Review the existing review routes and source filter. The user requested a combined results view in the approved Docker demo. Each provider's latest report already supplies the listing, run, and evidence required to display it.
+- [x] Make Discover show the latest results from all configured sources in one list. Keep per-source filtering, source attribution, original links, Match Insights, and Saved jobs. Label the existing search selector as the provider for the next manual refresh. Opening the list or changing its filter uses local reports and consumes no provider allowance.
+- [x] Verify combined and filtered results in Chrome, preserve provider-scoped details and decisions, confirm that the offline sample flow still works, and document the combined view in the runbook.
+
+Chrome showed 58 saved provider results together, with 25 Greenhouse, eight Ashby, and 25 Adzuna listings. The source filters and original listing detail routes worked for all three. A mocked save verified the correct provider route without changing saved jobs. The offline sample and return flow passed, with no live searches or changes in usage. All 300 repository tests passed.
+
+- [x] Add a visible results source filter beside the dashboard search box. Default to All sources and keep it in sync with the filter dialog. Chrome verified all 58 results by default, all three source choices, and the filter on desktop and mobile. The filter made zero live searches. All 300 tests passed.
+
+<a id="proposed-session-only-resume-profile"></a>
+
+#### Approved session-only resume profile
+
+This Docker demo follow-up extends US-01, US-02, and US-18. The demo currently exposes a fixed synthetic profile. The authenticated app session already survives a refresh via its session cookie. Signing in again starts a new session, and restarting the Docker app invalidates existing sessions. The full app's persistent profile store is outside this change.
+
+- [x] Review the existing authentication, resume parser, and local Match Insights. The existing PDF and UTF-8 text parser can be reused without the full app's model-assisted extraction.
+- [x] On **Resume and profile**, add **Sample profile**, **My resume**, and **Add resume**. Accept one text-based PDF or TXT file within the existing parser limits. Show the extracted evidence before activating the uploaded profile. Let the user switch between the two profiles and replace the uploaded resume.
+- [x] Keep the uploaded profile, evidence, and active selection in app memory bound to the authenticated session. A refresh or another tab in the same session reads the current selection. Sign-out, expiry, a new sign-in, or restarting the app clears the uploaded profile and returns to the sample. Bind draft confirmation and profile changes to the current session.
+- [x] Use the selected profile for local Match Insights on sample and live results, including already loaded jobs. Reuse the existing provider search flow. Resume text, evidence, and derived insights stay out of provider requests, durable job reports, Docker volumes, and logs. Existing public job results and saved job statuses remain available when a session resets.
+- [x] Verify import validation, switching, refresh, logout, expiry, a fresh sign-in, and app restart. Test that an old session cannot retrieve or activate an upload and that changing profiles updates citations without a provider request. Exercise session transitions with generated test sequences and verify the flow in local Docker with a fictional resume.
+
+The session controls and local evidence integration can proceed alongside the profile UI after the API contract is agreed. Docker verification depends on all three. The security extension applies to upload validation, session authorization, TLS, and keeping private data out of persistent stores and logs. The resiliency and property-based testing extensions apply to resets and stale requests.
+
+All 303 tests passed with seed `5940`. Tests rejected invalid files, missing CSRF authorization, and stale drafts and sessions. The receipt-backed report retained the same public listing after personal matching, and the test profile excerpt was absent from the persisted ledger. Generated lifecycle sequences preserved the active session's state and cleared expired or revoked uploads. Chrome verified both file formats with fictional data, refresh and second-tab persistence, switching and cited evidence, sign-out, and restart. The browser made zero live searches. Persistent and production recovery checks do not apply to session-only resume data.
+
+<a id="proposed-llm-feature-demonstration"></a>
+
+#### Approved LLM feature demonstration
+
+This Docker follow-up covers US-01, US-02, US-08, US-12, and US-18. The full app implements model-assisted claim extraction, grounded fit explanations, and reviewable bullet arrangement. Existing T1 fixtures cover the model-output validation path. The public-board demo currently uses local skill matching, and its earlier Ashby Terra attempts failed evidence validation. Those attempts remain historical observations. See the [T1 report](../build-and-test/t1-acceptance.md) and [Ashby comparison results](#ashby-match-insights-results).
+
+- [x] Review the existing profile, fit, and bullet proposal flows and identify the fixtures and validation used by the full app.
+- [x] Add a clearly labeled **Model replay** walkthrough using a fixed fictional resume and listing. Run the canned responses through the existing validators. Let the presenter confirm, correct, or reject proposed claims and inspect their source excerpts. Use the confirmed claims in subsequent steps.
+- [x] Show a validated fit explanation in the replay with a resume citation, a listing citation, and an explicit gap or unknown. Include a reproducible rejected-output case that leaves the factual listing readable.
+- [x] Let the presenter request a replayed bullet arrangement for the same job, inspect the original text, and accept or reject the order. Validate that the proposed IDs are unique, confirmed, and eligible. Keep the replay profile and decisions within the session.
+- [x] Add an optional **Live model explanation** for one fictional case. Reuse the existing Docker model adapter, validation, and protected request accounting. Make one explicitly confirmed attempt per eligible allowance with no automatic retries. Label the actual provider and outcome. On failure, keep the listing and show the unavailable state. The replay stays available independently. A real provider test requires authorization to use the configured account for that attempt.
+- [x] Verify the walkthrough in Docker with no provider credentials in replay mode. Test claim correction and rejection, both fit citations, invalid output, accept/reject of a bullet order, session cleanup, and the existing private-resume path. Update the runbook and the recording script with accurate labels for replay, local matching, and any successful live output.
+
+The replay uses only repository-owned fictional inputs and synthetic responses. Uploaded resumes and their excerpts stay out of both replay inputs and live provider requests. The profile review and proposal screens can proceed alongside the fit screen after the replay case is fixed. End-to-end browser verification and recording depend on all three screens.
+
+Chrome verified claim review and provenance, cited fit and unsupported output, bullet evidence and accept/reject, refresh, and reset on new sign-in. The browser made zero live requests. The optional Compose overlay passed configuration validation. Mocked OpenAI responses verified that the optional path sends only the fixed profile and listing, consumes at most one receipt-backed attempt, and rejects invalid citations. No actual OpenAI request was made. All 307 tests passed with seed `5940`. The runbook and Docker recording instructions cover the verified walkthrough.
+
+Security checks cover session authorization, CSRF, fixed live inputs and one-request accounting. Resiliency checks cover invalid model output and a usable listing when the result is unavailable. Property-based tests cover conflicting updates and prior-session replay data. Private-data persistence and production recovery checks are outside this synthetic walkthrough.
+
+<a id="proposed-full-app-docker-deployment"></a>
+
+#### Approved full-app Docker deployment
+
+The requested deliverable is the existing full application running under Compose. The restricted Docker app currently registers `Review` routes. The native launcher instantiates `Backend`, which supplies the full profile import and confirmation flow, scheduled and manual scans, fit explanations, saved decisions, bullet review, and optional SMTP. Its bootstrap currently requires macOS Keychain, three attested and independent encrypted volumes, and a separate Unix audit collector.
+
+- [x] Identify native launcher dependencies and confirm that the full browser UI, API routes, scheduler, validators, and SQLite services already exist. Reuse these components in the Docker launcher.
+- [x] Add a separate Compose deployment for the full app. Reuse the locked image build, run the existing `Backend` on localhost HTTPS, and use a separate unprivileged collector service with a restricted Unix socket. Verify sign-in, current origin and CSRF handling, and fail-closed behavior on collector loss. Initially publish port 8444 so the current demo stays available during verification. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
+- [x] Use the approved persistent encrypted storage scope. The host launcher verifies the three independent APFS mounts and creates fresh state directories. The app checks the attested bind mounts, and the collector uses a separate directory on the encrypted recovery volume. The default model mode uses synthetic responses against those stores and is labeled in the UI.
+- [x] Allow explicit live configuration using mounted Compose secrets and the existing native model and search adapters. Keep a labeled credential-free replay option for verification, keep email off by default, and document which feature path is active. Provider tests use doubles unless a real run is separately authorized. [Docker Compose secrets](https://docs.docker.com/compose/how-tos/use-secrets/)
+- [x] Verify the full profile and claim review, paste and search routes, grounded fit, accepted bullet order, saved decisions, delivery settings, and deletion through the browser. Test startup and shutdown, the collector boundary, and reopening persisted state. Update the teammate runbook and recording instructions to point to the full app.
+- [x] Use host-attested encryption before enabling private writes. Preserve independent recovery and deletion checkpoint protections, protect secrets separately, validate the storage identity, and run encrypted backup, restore, and deletion drills. Start with fresh stores. Copying an existing native database is a separate migration task.
+
+The persistent adapter uses the verified macOS APFS volumes already provisioned for the native app. Recovery uses snapshots generated from fresh Docker-specific state directories. The initial provider set is Adzuna and USAJOBS, matching the native app. Bringing over the restricted demo's Ashby and Greenhouse adapters is a separate full-app integration.
+
+On Apple Silicon macOS, Chrome verified profile import and correction, sample and pasted search, cited fit, saved status, accepted bullet arrangement, delivery settings, CSRF, and deletion in the full app on port 8444. A stopped-app recovery drill restored the fictional profile, saved job, and accepted order into a fresh encrypted slot. With the collector stopped, an audited write failed and its previous saved status persisted. The same backup restored into another fresh slot after deleting the test profile, and the profile stayed deleted. The collector journal is on the encrypted recovery volume and runs under a distinct container UID. The browser showed a verified startup backup. No live provider or SMTP requests were sent. The live Compose configuration validated, and all 308 tests passed.
+
+#### Live activation and proposed grouped resume review
+
+- [x] Trace split bullets to line-oriented synthetic extraction and model excerpts that may cover only part of a paragraph. Ask the live extractor to return each complete wrapped bullet verbatim. Keep the existing original-text eligibility checks.
+- [x] Enable the full app's live Docker configuration with manual searches during activation. This prevents an automatic startup scan from dispatching the already stored profile. Retain explicit live import and Live Search actions.
+- [x] Verify live Gemini extraction and both existing job providers using fictional inputs. From the live Docker app container, one request per source returned three usable listings from Adzuna and three from USAJOBS. Gemini returned one validated claim and included both lines of the test's wrapped bullet. The stored profile stayed local during activation and the smoke test. All 308 tests passed.
+- [x] Derive section and experience boundaries from source headings and layout where the source supports them. Fall back to grouping by source if a boundary is uncertain. Present each identifiable complete resume bullet as one review item, preserve its source excerpt, and keep neighboring bullets or headings separate.
+- [x] Provide section and experience headings, an explicit group accept action for non-conflicting pending claims, and individual correction, rejection, and conflict resolution. Only choices confirmed by the user enter the active profile. Keep the previous confirmed profile available until the new draft is confirmed.
+- [x] Verify wrapped PDF and TXT bullets, multiple experiences, unclear headings, conflicts across files, and original bullet eligibility. Review the grouped layout and a fresh import in the full Docker browser.
+
+All 312 tests passed with seed `5940`, including wrapped PDF and TXT text, multiple experiences, source fallback, and original bullet eligibility. The synthetic Chrome test verified group acceptance, conflict exclusion, preservation of individual decisions, and draft discard. The first fictional live Gemini import failed output schema validation. After the prompt named the required JSON fields explicitly, the full Docker app accepted three claims, displayed two experience groups, and displayed the wrapped bullet as one item. The fictional draft was discarded without confirming a replacement. Docker remains in live mode with manual searches.
+
+### Full Docker app switch to GPT-6.1 Terra
+
+Use `gpt-6.1-terra` in the full app for resume extraction (US-01), search planning (US-04 and US-06), Match Insights (US-08), and resume bullet ordering (US-12). The restricted demo proved the model for fit using an adapter with a fixed fit schema. The full app needs that integration to accept the schema for each gateway task. The existing Docker OpenAI secret file is present.
+
+- [x] Trace both Docker entry points and verify the OpenAI secret file exists without reading the credential.
+- [x] Reuse the Responses API transport and parsing from `src/app/openai_trial.py` in the model gateway. Pass the appropriate schema and bounded output budget for each task. Keep the existing source, fit, and bullet validators. Preserve the restricted demo's receipt and allowance behavior.
+- [x] Wire the OpenAI provider into `src/app/docker_full.py`, `docker/full/`, and `scripts/docker_full.py`. Mount the OpenAI key as a file secret, preserve Adzuna and USAJOBS, and allow an explicit switch back to Gemini. Keep local live activation on manual scans.
+- [x] Test all four model tasks with mocked OpenAI responses, including invalid output and rate limits. Verify Compose startup and run a bounded live smoke test with repository-owned fictional data for extraction and fit. Record results and update the full-app runbook.
+
+The gateway and Docker wiring can be developed in parallel after the provider interface is agreed. Activation depends on both and on the mocked checks. Security review covers credential mounts, redacted diagnostics, and validation. Resiliency review covers provider errors, timeouts, and rollback. Property coverage applies to schema and evidence validation. Storage and recovery design already exist for the full app.
+
+The full app started healthy with OpenAI and manual scans. OpenAI and Gemini Compose configurations both validated. The live container mounted only the OpenAI model secret alongside the configured job-source secrets. Terra returned four validated fictional resume claims. The first fit response failed the exact shared-term check. After the prompt explicitly required a whole word or phrase shared by both cited texts, a single live retry produced two validated citations. These requests used only the fictional replay fixture. All 316 tests passed with seed `5940`, including mocked coverage of all four tasks, refusal, invalid output, rate limiting, redacted diagnostics, and the restricted trial's receipt limits. The existing recovery path had no changes. [OpenAI structured output guide](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+[Approval](docker-full-app-openai-questions.md)
+
+### Accept all resume claims
+
+- [x] Add a draft-wide **Accept all** action that shares the group acceptance rules. Select pending non-conflicting claims across all sources and preserve individual decisions. Keep **Confirm profile** as the save action.
+- [x] Verify draft-wide acceptance and conflict handling in the existing browser journey. Rebuild the full live Docker app with manual scans and update the runbook.
+
+Chrome verified selection across sources, preservation of corrections and rejections, exclusion of conflicts, and the separate confirmation step. All 316 tests passed. The rebuilt full app is healthy on port 8444 and serves the new control. Verification used fictional data and made zero model requests.
+
+### Quick job summary
+
+- [x] Add a **Quick summary** button to the job detail view (US-08). Display a short excerpt from the saved role description and an overall fit label from the existing assessment for the current profile. Keep citations and qualification details in **Match insights**.
+- [x] Verify the summary alongside Match Insights in the browser. Cover supported, no-match, unavailable, and earlier-profile results. Rebuild the full Docker app with manual scans and update the runbook.
+
+The summary is a local view of saved listing text and evidence. The fit label must never imply a current match without current cited evidence, and the role excerpt must stay within the display limit.
+
+The Chrome journey verified the role excerpt and fit labels for supported, no-match, unavailable, and earlier-profile results. It also verified the excerpt limit and that Match Insights still shows the supporting evidence. All 316 tests passed. The full Docker app is healthy and serves the new button with GPT-6.1 Terra and manual scans.

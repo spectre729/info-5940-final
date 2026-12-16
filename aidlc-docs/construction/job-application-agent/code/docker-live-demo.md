@@ -1,6 +1,6 @@
 # Docker live demo
 
-The Compose demo presents public listings against a fictional, fixed resume. Use Sample Search to rehearse. The Ashby overlay supports repeated manual Live Search with local Match Insights. The Adzuna and USAJOBS overlays allow one live search and up to two Gemini requests per enrolled allowance. This setup keeps a separate audit receipt journal, but its Docker volumes share the Docker host's storage. Use the native launcher and deployment drill for private-data recovery evidence.
+The Compose demo presents public listings against the sample resume or a resume uploaded for the current session. Use Sample Search to rehearse. The Ashby overlay supports repeated manual Live Search with local Match Insights. The Adzuna and USAJOBS overlays allow one live search and up to two Gemini requests per enrolled allowance when the sample profile is active. This setup keeps a separate audit receipt journal, but its Docker volumes share the Docker host's storage. Use the native launcher and deployment drill for private-data recovery evidence.
 
 ## Team quick start
 
@@ -79,7 +79,7 @@ docker compose --env-file "$demoEnv" -f docker/demo/compose.yaml -f docker/demo/
 
 ### 4. Search across employers
 
-Add the Greenhouse and Adzuna search overlays after completing the Ashby quick start. The browser offers **Greenhouse**, **Ashby**, and **Adzuna** under **Job source**. Greenhouse queries the public boards for River AI, Coefficient, Proton, and Ketryx. Adzuna searches across US employers. Each source presents its own results with local Match Insights from the Jordan Park resume. **Saved jobs** shows decisions across the three sources.
+Add the Greenhouse and Adzuna search overlays after completing the Ashby quick start. **Discover** shows the latest results from all configured sources in one list. The dropdown beside the results search box defaults to **All sources**. Select a provider there to filter the listings. **Live search provider** selects which source the next confirmation refreshes. Greenhouse queries the public boards for River AI, Coefficient, Proton, and Ketryx. Adzuna searches across US employers. All sources show local Match Insights from the Jordan Park resume, and **Saved jobs** shows decisions across sources.
 
 For Greenhouse only, omit the final overlay and enroll just `greenhouse`. To add Adzuna, copy your own `ADZUNA_APP_ID` and `ADZUNA_API_KEY` values into private one-line files named `adzuna_app_id` and `adzuna_api_key` under `DEMO_PROVIDER_DIR` in your external `demo.env`. Use an Adzuna account eligible for the evaluation. `DEMO_ADZUNA_MAX_REQUESTS` defaults to 3. Set the count appropriate to your account before enrolling. The count is pinned to the local enrollment. [Adzuna API terms](https://developer.adzuna.com/docs/terms_of_service)
 
@@ -96,7 +96,19 @@ Replace `YOUR_GREENHOUSE_BINDING` with the binding command's output. For Adzuna,
 
 In **Discover**, select a source, enter **Product Engineer**, and confirm **Live Search**. Open a job to see **Match Insights**. Greenhouse filters on this device. Adzuna receives the search terms and returns excerpts that can contain fewer skill details than the full ad. Use terms such as **TypeScript** to narrow Adzuna toward software roles. Each search displays up to 25 cards. [Greenhouse Job Board API](https://docs.greenhouse.io/job-board.html#list-jobs) · [Adzuna search API](https://developer.adzuna.com/docs/search)
 
-### 5. Optional Terra Match Insights
+### 5. Use a resume for this session
+
+Open **Resume and profile**, choose a text-based PDF or UTF-8 TXT file up to 5 MiB, and select **Preview resume**. Review the excerpts and select **Use this resume** to activate it. Switch between **Sample profile** and **My resume** under **Profile used for matching**. Match Insights uses the selection immediately on existing results. Keep using the same signed-in session if you refresh or open another tab.
+
+The demo keeps the upload and selection in app memory. Sign-out, expiry, a new sign-in, or restarting Docker clears both and returns to the sample. Existing public listings and saved job decisions stay available. Resume excerpts are used for local matching and are never sent to job or model providers.
+
+### 6. Demonstrate the model workflows
+
+Open **Model replay** in the top navigation. The walkthrough uses synthetic model responses and a fictional reporting analyst listing. It works without credentials or job-provider requests. Use **Replay claim extraction** to review the source excerpts, correct or reject a claim, and confirm. Next, replay the fit explanation and open both citations. The listing requires Tableau experience and leaves work authorization unknown. **Replay a rejected response** shows what happens when validation rejects an invented claim ID. Replay a bullet arrangement, reject it, then replay it again and accept the order. The original confirmed wording stays visible.
+
+An optional **Live model explanation** panel is available with `docker/demo/replay-openai.yaml`. Add that overlay to every Compose command for the chosen setup and provide your private `openai_api_key` file as described below. After the operator approves one paid attempt, run the demo CLI's `binding --source replay-openai` in the app container, `approve --source replay-openai --binding YOUR_REPLAY_BINDING` in the receiver container, and `provision --source replay-openai` in the app container. Use the same invocation and interpreter as for Greenhouse enrollment. Restart the app with that overlay. On **Model replay**, select **Request live explanation** and confirm to send one request. The request uses the fixed fictional input. The walkthrough and uploaded resumes stay local, and failures leave the synthetic replay and listing available.
+
+### 7. Optional Terra Match Insights
 
 For a separately approved paid run, take only the value of `OPENAI_API_KEY` from your own `.env` and place it in a private one-line file named `openai_api_key` outside the checkout. The file contains the key itself, without quotes or the variable name. Add `DEMO_PROVIDER_DIR` with the absolute path to that private directory to `demo.env`. Compose mounts that single file for the trial service. Follow [Ashby Match Insights](#ashby-match-insights) after the board import. A fresh checkout gets its own local ledger and starts with the imported listings.
 

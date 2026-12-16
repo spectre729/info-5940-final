@@ -17,7 +17,7 @@ from app.discovery.ashby import AshbyBoard
 from app.discovery.greenhouse import GreenhouseBoard
 from app.foundation.access import CredentialPurpose
 from app.foundation.audit import _listen
-from app.foundation.review_budget import Ledger, check, connect
+from app.foundation.review_budget import FIT_SLOTS, Ledger, check, connect
 from app.foundation.windows import KEYS, Receiver
 from app.main import create_app
 from app.model_gateway.client import Gemini
@@ -30,6 +30,7 @@ STATE = Path("/var/lib/demo")
 JOURNAL = Path("/var/lib/receiver/receipts.sqlite3")
 OPENAI_JOURNAL = JOURNAL.with_name("openai-receipts.sqlite3")
 ASHBY_OPENAI_JOURNAL = JOURNAL.with_name("ashby-openai-receipts.sqlite3")
+REPLAY_OPENAI_JOURNAL = JOURNAL.with_name("replay-openai-receipts.sqlite3")
 GREENHOUSE_JOURNAL = JOURNAL.with_name("greenhouse-receipts.sqlite3")
 ADZUNA_SEARCH_JOURNAL = JOURNAL.with_name("adzuna-search-receipts.sqlite3")
 AUDIT_SOCKET = Path("/run/demo-receiver/receipts.sock")
@@ -142,6 +143,8 @@ def receiver_server(journal, *, public_board=False, additional=False):
         routes.update(greenhouse=(GREENHOUSE_JOURNAL, True, True))
     if os.environ.get("DEMO_ADZUNA_SEARCH") == "1":
         routes["adzuna-search"] = (ADZUNA_SEARCH_JOURNAL, False, True)
+    if os.environ.get("DEMO_REPLAY_OPENAI") == "1":
+        routes["replay-openai"] = (REPLAY_OPENAI_JOURNAL, False, False)
     with _listen(AUDIT_SOCKET, GROUP) as listener:
         while True:
             peer, _ = listener.accept()
@@ -178,13 +181,13 @@ def receiver_call(*message):
 
 class Access:
     def __init__(self, path, model, credentials, binding, call=receiver_call, *, source="adzuna", board=None,
-                 boards=(), request_limit=None):
+                 boards=(), request_limit=None, fit_slots=FIT_SLOTS):
         self.model, self._credentials, self.binding, self.call = model, credentials, binding, call
         # Only fictional claims and public listings can enter this demo store.
         # The independent receipt chain authenticates the exact event bytes.
         slots = tuple(board.slug.casefold() for board in boards) or (("adzuna",) if request_limit else ())
         self.ledger = Ledger(path, self.receipt, bytes, bytes, authorization=f"docker-{binding}", source=source,
-                             request_slots=slots, request_limit=request_limit)
+                             request_slots=slots, request_limit=request_limit, fit_slots=fit_slots)
         self.board = board
         self.boards = boards
 
@@ -215,18 +218,41 @@ def live_review(source):
     from app.openai_trial import ashby_overlay, local_overlay
     local = source in ("greenhouse", "adzuna-search") or (
         source == "ashby" and os.environ.get("DEMO_ASHBY_INSIGHTS") == "1")
-    insights = {"profile": JORDAN, "local_matches": True,
-                "report_overlay": ashby_overlay if source == "ashby" else local_overlay} if local else {}
+    options = {"session_profiles": True}
+    if local:
+        options.update(profile=JORDAN, local_matches=True,
+                       report_overlay=ashby_overlay if source == "ashby" else local_overlay)
     blockers = ["Enroll this source and verify its Docker receiver to enable Live Search."]
     if os.environ.get("DEMO_LIVE") == "1":
         try:
             access = access_from_secrets(source)
             if access.ledger.path.is_file():
-                return Review(access, model=access.model, blockers=blockers, **insights)
+                return Review(access, model=access.model, blockers=blockers, **options)
         except SAFE_ERRORS:
             pass
     return Review(source="adzuna" if source == "adzuna-search" else source,
-                  readiness={"blockers": blockers}, **insights)
+                  readiness={"blockers": blockers}, **options)
+
+
+def configure_replay_live(backend):
+    from app.model_gateway.demo_replay import LISTING, LIVE_PROFILE
+    from app.openai_trial import MODEL, replay_trial, run_replay_trial
+
+    backend.model_replay.live_model = MODEL
+    try:
+        access, key = replay_trial(LIVE_PROFILE, LISTING)
+    except SAFE_ERRORS:
+        return
+
+    def ready():
+        try:
+            access.authorize()
+            return not access.ledger.usage()["locked"]
+        except SAFE_ERRORS:
+            return False
+
+    backend.model_replay.live_ready = ready
+    backend.model_replay.live_fit = lambda connected: run_replay_trial(access, key, connected)
 
 
 def serve_token(listener, sessions):
@@ -252,6 +278,8 @@ def serve(source):
             backend.alternatives["greenhouse"] = greenhouse
     if source == "ashby" and os.environ.get("DEMO_ADZUNA_SEARCH") == "1":
         backend.alternatives["adzuna"] = live_review("adzuna-search")
+    if os.environ.get("DEMO_REPLAY_OPENAI") == "1":
+        configure_replay_live(backend)
     for name in ("httpx", "httpcore"):
         logging.getLogger(name).disabled = True
     app = create_app(backend, origin=ORIGIN)
@@ -276,7 +304,7 @@ def main():
                                            "approve-ashby-openai", "provision", "token"))
     parser.add_argument("--binding")
     parser.add_argument("--hours", type=int, default=1)
-    parser.add_argument("--source", choices=("greenhouse", "adzuna-search"))
+    parser.add_argument("--source", choices=("greenhouse", "adzuna-search", "replay-openai"))
     args = parser.parse_args()
     try:
         os.umask(0o077)
@@ -287,11 +315,25 @@ def main():
         source = configured_source()
         journal = JOURNAL if source == "adzuna" else JOURNAL.with_name(f"{source}-receipts.sqlite3")
         if args.source:
-            flag = "DEMO_GREENHOUSE" if args.source == "greenhouse" else "DEMO_ADZUNA_SEARCH"
-            check(args.action in ("approve", "binding", "provision") and source == "ashby"
-                  and os.environ.get(flag) == "1")
+            flag, journal = {
+                "greenhouse": ("DEMO_GREENHOUSE", GREENHOUSE_JOURNAL),
+                "adzuna-search": ("DEMO_ADZUNA_SEARCH", ADZUNA_SEARCH_JOURNAL),
+                "replay-openai": ("DEMO_REPLAY_OPENAI", REPLAY_OPENAI_JOURNAL),
+            }[args.source]
+            check(args.action in ("approve", "binding", "provision") and os.environ.get(flag) == "1")
+            check(source == "ashby" or args.source == "replay-openai")
             source = args.source
-            journal = GREENHOUSE_JOURNAL if source == "greenhouse" else ADZUNA_SEARCH_JOURNAL
+        if source == "replay-openai" and args.action != "approve":
+            from app.model_gateway.demo_replay import LISTING, LIVE_PROFILE
+            from app.openai_trial import replay_trial
+            access, _ = replay_trial(LIVE_PROFILE, LISTING)
+            if args.action == "binding":
+                print(access.binding)
+            else:
+                access.authorize()
+                access.ledger.provision()
+                print("Live model demo allowance provisioned.")
+            return
         if args.action == "serve":
             serve(source)
         elif args.action == "receiver":

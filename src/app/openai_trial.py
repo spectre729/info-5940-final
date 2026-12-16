@@ -11,72 +11,24 @@ from contextlib import closing
 from dataclasses import asdict
 from pathlib import Path
 
-import httpx
-
 from app.ashby_profile import ASHBY_SKILLS, JORDAN
 from app.contracts.types import AppError, ErrorCode
 from app.docker_demo import APP_UID, SAFE_ERRORS, SECRETS, STATE, Access, receiver_call
 from app.foundation.review_budget import FIT_SLOTS, Ledger, check, connect
-from app.model_gateway.client import TIMEOUT, ProviderFailure
-from app.model_gateway.validation import Fit, FitEvidenceError
+from app.model_gateway.openai import ENDPOINT, MODEL, Terra
+from app.model_gateway.validation import FitEvidenceError
 from app.shortlist.explanations import Support, explain, validated_listing
-from app.windows_review import SAMPLE, ReviewReport, SkillGateway, attempt, network, skill_evidence, skill_patterns
+from app.windows_review import SAMPLE, ReviewReport, SkillGateway, _PATTERNS, attempt, network, skill_evidence, skill_patterns
 
-MODEL = "gpt-6.1-terra"
-ENDPOINT = "https://api.openai.com/v1/responses"
 OUTPUT_LIMIT = 512
 JOBS = STATE / "usajobs-usage.sqlite3"
 TRIAL = Path("/var/lib/openai/usage.sqlite3")
 ASHBY_JOBS = STATE / "ashby-usage.sqlite3"
 ASHBY_TRIAL = Path("/var/lib/openai/ashby-usage.sqlite3")
+REPLAY_TRIAL = STATE / "replay-openai-usage.sqlite3"
 ASHBY_PATTERNS = skill_patterns(ASHBY_SKILLS)
+RESUME_PATTERNS = _PATTERNS | ASHBY_PATTERNS
 logger = logging.getLogger(__name__)
-
-
-class Terra:
-    def __init__(self, key: bytes, transport: httpx.AsyncBaseTransport):
-        self.key, self.transport = key, transport
-
-    async def generate(self, instruction: str, data: str) -> bytes:
-        payload = {
-            "model": MODEL,
-            "store": False,
-            "instructions": instruction,
-            "input": data,
-            "reasoning": {"effort": "none"},
-            "max_output_tokens": OUTPUT_LIMIT,
-            "text": {"format": {"type": "json_schema", "name": "fit", "strict": True,
-                                "schema": Fit.model_json_schema()}},
-        }
-        headers = {"Authorization": f"Bearer {self.key.decode('ascii')}", "Accept-Encoding": "identity"}
-        async with httpx.AsyncClient(transport=self.transport, trust_env=False, timeout=TIMEOUT,
-                                     follow_redirects=False, headers=headers) as client:
-            async with client.stream("POST", ENDPOINT, json=payload) as response:
-                status = response.status_code
-                if status != 200:
-                    code = {429: ErrorCode.RATE_LIMITED, 408: ErrorCode.TIMEOUT,
-                            504: ErrorCode.TIMEOUT}.get(status, ErrorCode.UNAVAILABLE)
-                    raise ProviderFailure(code, "provider_http", status=status)
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > 262_144:
-                        raise ProviderFailure(ErrorCode.VALIDATION, "response_size", status=200)
-                    body.extend(chunk)
-        try:
-            envelope = json.loads(body)
-            if envelope["status"] != "completed":
-                raise ProviderFailure(ErrorCode.UNAVAILABLE, "response_incomplete", status=200)
-            content = [part for item in envelope["output"]
-                       if item["type"] == "message" and item["role"] == "assistant"
-                       for part in item["content"]]
-            if any(part["type"] == "refusal" for part in content):
-                raise ProviderFailure(ErrorCode.UNAVAILABLE, "response_refusal", status=200)
-            text, = [part["text"] for part in content if part["type"] == "output_text"]
-            if isinstance(text, str):
-                return text.encode("utf-8")
-        except (KeyError, TypeError, ValueError, RecursionError):
-            pass
-        raise ProviderFailure(ErrorCode.UNAVAILABLE, "response_envelope", status=200)
 
 
 def read_ledger(path, source, call=receiver_call, *, namespace=None):
@@ -126,6 +78,38 @@ def trial_access(report, key, path=TRIAL, call=receiver_call, *, source="usajobs
     return Access(path, MODEL, {}, binding, lambda *message: call(namespace, *message), source=None)
 
 
+def replay_trial(profile, listing, path=REPLAY_TRIAL, call=receiver_call, *, key=None):
+    if key is None:
+        with (SECRETS / "openai_api_key").open("rb") as secret:
+            key = secret.read(514).rstrip(b"\r\n")
+    check(bool(re.fullmatch(rb"sk-[A-Za-z0-9_-]{1,509}", key)))
+    fixture = json.dumps((asdict(profile), asdict(listing)), sort_keys=True).encode()
+    binding = hashlib.sha256(MODEL.encode() + b"\0" + hashlib.sha256(key).digest() + fixture).hexdigest()
+    access = Access(path, MODEL, {}, binding, lambda *message: call("replay-openai", *message),
+                    source=None, fit_slots=FIT_SLOTS[:1])
+    return access, key
+
+
+async def run_replay_trial(access, key, connected, transport_factory=network):
+    from app.model_gateway.client import ModelGateway
+    from app.model_gateway.demo_replay import LISTING, LIVE_PROFILE
+
+    access.authorize()
+    run = access.ledger.claim()
+
+    async def fit(guard):
+        return await ModelGateway(Terra(lambda: key, transport=guard, fit_output_tokens=OUTPUT_LIMIT)).explain(LIVE_PROFILE, LISTING)
+
+    try:
+        explanation = await attempt(access, run, FIT_SLOTS[0], connected, transport_factory, fit, model_url=ENDPOINT)
+        status = "supported" if explanation else "no_match"
+    except AppError:
+        explanation, status = None, "unavailable"
+    with access.ledger.transaction() as state:
+        state.append("publish", {"run_id": run, "status": status, "model": MODEL})
+    return explanation, status
+
+
 def ashby_candidates(report):
     ranked = []
     for card in report.cards:
@@ -166,7 +150,7 @@ async def compare(report, key, access, transport_factory=network, *, source="usa
         rule = None
 
         async def fit(guard):
-            provider = Terra(key, guard)
+            provider = Terra(lambda: key, transport=guard, fit_output_tokens=OUTPUT_LIMIT)
             gateway = SkillGateway(provider, profile=profile, patterns=ASHBY_PATTERNS) if source == "ashby" else SkillGateway(provider)
             return await explain(gateway, profile, card.listing_id, card.posting)
 
@@ -193,18 +177,20 @@ async def compare(report, key, access, transport_factory=network, *, source="usa
     return comparison
 
 
-def local_skill_evidence(card, support):
+def local_skill_evidence(card, support, profile, patterns):
     """Find exact shared terms without treating them as a model recommendation."""
-    if support.status not in ("unavailable", "unevaluated") or card.posting.eligibility == "ineligible":
+    if card.posting.eligibility == "ineligible":
+        return Support(status="excluded")
+    if support.status not in ("unavailable", "unevaluated"):
         return support
     try:
         listing = validated_listing(card.listing_id, card.posting)
     except AppError:
         return support
     citations = []
-    for term, detail in skill_evidence(listing, ASHBY_PATTERNS).items():
-        pattern = ASHBY_PATTERNS[term]
-        claim = next((claim for claim in JORDAN.claims if pattern.search(claim.text)), None)
+    for term, detail in skill_evidence(listing, patterns).items():
+        pattern = patterns[term]
+        claim = next((claim for claim in profile.claims if pattern.search(claim.text)), None)
         if claim is None:
             continue
         sentences = re.split(r"(?<=[.!?])\s+|\n+", detail)
@@ -213,12 +199,17 @@ def local_skill_evidence(card, support):
     return Support(status="local_match", citations=tuple(citations)) if citations else Support(status="no_match")
 
 
-def local_overlay(report, supports=None):
+def local_overlay(report, supports=None, *, profile=JORDAN):
     supports = supports or {}
+    sample = profile.id == JORDAN.id
+    patterns = ASHBY_PATTERNS if sample else RESUME_PATTERNS
     cards = tuple(card.model_copy(update={
-        "support": local_skill_evidence(card, supports.get(card.listing_id, card.support)),
+        "support": local_skill_evidence(
+            card, supports.get(card.listing_id, card.support) if sample else Support(status="unevaluated"),
+            profile, patterns,
+        ),
     }) for card in report.cards)
-    return report.model_copy(update={"profile_id": JORDAN.profile_id, "profile_version": JORDAN.id, "cards": cards})
+    return report.model_copy(update={"profile_id": profile.profile_id, "profile_version": profile.id, "cards": cards})
 
 
 def ashby_overlay(report, path=ASHBY_TRIAL, call=receiver_call):

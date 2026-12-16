@@ -196,7 +196,7 @@ def _read_fixture(filename: str | None) -> bytes | None:
     return data
 
 
-def _smtp(config: dict) -> SmtpTransport | None:
+def _smtp(config: dict, *, credential=macos_credential) -> SmtpTransport | None:
     enabled = config.get("enabled", False)
     if type(enabled) is not bool:
         raise ValueError("Expected an explicit boolean SMTP setting")
@@ -206,13 +206,13 @@ def _smtp(config: dict) -> SmtpTransport | None:
     if username is not None and (not isinstance(username, str) or not username or not username.isascii()):
         raise ValueError("Invalid SMTP username")
 
-    def credential() -> tuple[str, str]:
+    def login() -> tuple[str, str]:
         assert username is not None
-        password = macos_credential(CredentialPurpose.SMTP_PASSWORD).decode("ascii")
+        password = credential(CredentialPurpose.SMTP_PASSWORD).decode("ascii")
         return username, password
 
     return SmtpTransport(
-        config["host"], config["sender"], credential if username is not None else None,
+        config["host"], config["sender"], login if username is not None else None,
         port=config.get("port", 465),
     )
 

@@ -2,6 +2,7 @@ import { $, hydrate, template, button, el, empty, time, operation, box, label } 
 import { diagnostics, review } from './review.js';
 import { jobs } from './jobs.js';
 import { profileScreen } from './profile.js';
+import { modelReplay } from './model-replay.js';
 
 const main = $('#workspace'),
   dialog = $('dialog'),
@@ -86,7 +87,7 @@ function lock(message = '') {
   main.classList.remove('reading');
   main.replaceChildren();
   context.state = {};
-  context.search = context.sampleSearch = null;
+  context.search = context.sampleSearch = context.resultsSource = null;
   nav.hidden = $('#logout').hidden = true;
   login.hidden = false;
   login.reset();
@@ -153,12 +154,18 @@ function go(route) {
 }
 async function load(preferred = null) {
   if (dialog.open) dialog.close();
-  const route = ['profile', 'saved', 'settings'].includes(location.hash.slice(1))
+  const destination = ['profile', 'saved', 'settings', 'model-replay'].includes(location.hash.slice(1))
     ? location.hash.slice(1)
     : 'discover';
   const [account, health] = await Promise.all([api('/profile'), api(context.reviewPath('/health'))]);
+  if (Number.isInteger(account.session_remaining_ms)) {
+    clearTimeout(sessionTimer);
+    sessionTimer = setTimeout(() => lock('Session ended. Sign in again.'), account.session_remaining_ms);
+  }
   const profile = account.profile;
-  context.state = { profile, health, route, preferred };
+  const route = destination === 'model-replay' && !health.model_replay ? 'discover' : destination;
+  $('#model-replay').hidden = !health.model_replay;
+  context.state = { profile, demoProfiles: account.demo_profiles, health, route, preferred };
   main.classList.remove('reading');
   nav
     .querySelectorAll('a')
@@ -178,7 +185,8 @@ async function load(preferred = null) {
         'Model disabled. Existing records remain readable. Profile extraction, new explanations and bullet previews need a configured provider.',
       ),
     );
-  if (health.review) await review(context);
+  if (route === 'model-replay') await modelReplay(context);
+  else if (health.review) await review(context);
   else if (route === 'profile') profileScreen(context);
   else if (route === 'settings') await settings();
   else if (!profile)
@@ -224,7 +232,9 @@ async function settings() {
     ],
     [
       'Scheduler',
-      health.scheduler_error
+      health.automatic_scans === false
+        ? 'Manual searches only'
+        : health.scheduler_error
         ? 'Error · ' + health.scheduler_error
         : profile && health.sources.length
           ? 'Every four hours while running'

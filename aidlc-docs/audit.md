@@ -2061,3 +2061,245 @@ any Git submission.
 **Context**: Completed the approved Docker demo plan amendment. The teammate runbook covers the optional overlays and source enrollment. The local demo is running.
 
 ---
+
+## U01 Step 8 · Combined demo results
+
+**Timestamp**: 2026-12-16T16:07:38Z
+
+**User Input**: can we group all the job sources into 1? it looks a bit odd to have 3 separate job sources. At the very least, add an option to show results from all job sources.
+
+**AI Response**: Continued the approved Docker demo with the requested combined display. The plan uses the existing provider reports so a grouped view can show all sources without consuming provider requests or losing each card's original run and evidence.
+
+---
+
+## U01 Step 8 · Combined demo verification
+
+**Timestamp**: 2026-12-16T16:09:33Z
+
+**AI Response**: Rebuilt the local Docker demo and verified the unified list in Chrome. It contained 58 listings across all three enrolled sources. Verified the source filters, the source-specific Match Insights panels and listing detail routes, and the offline sample and return flow. A mocked save verified routing to the right source without changing saved decisions. Provider request counts did not change. All 300 tests passed. Updated the demo plan, runbook, and state.
+
+---
+
+## U01 Step 8 · Dashboard source filter
+
+**Timestamp**: 2026-12-16T16:22:21Z
+
+**User Input**: The dashboard has the option for selecting the search provider. It currently has 3 options and doesnt allow the user to filter. Let's add a filter with all search providers as the default option.
+
+**AI Response**: Added a visible dashboard results filter within the combined demo view. All sources is the initial selection. The source filter stays in sync with the filter dialog.
+
+---
+
+## U01 Step 8 · Dashboard source filter verification
+
+**Timestamp**: 2026-12-16T16:23:23Z
+
+**AI Response**: Rebuilt the running Docker demo. Chrome verified all 58 listings by default, immediate filtering for all three providers, synchronization with the filter dialog, and visibility on a mobile viewport. Verified that changing the live search provider preserves the active results filter. No live searches were made. All 300 tests passed.
+
+---
+
+## U01 Step 8 · Docker session profile planning
+
+**Timestamp**: 2026-12-16T16:36:00Z
+
+**User Input**: ok, understood. I also want to add one more thing. In the profile, we only have the option to use the synthetic data. I would like to add an option add a resume as a new profile and have the option to choose the sample profile versus an user-added profile. It should also reset when the user restarts a new session but not on page refresh.
+
+**AI Response**: Reviewed the authenticated session lifecycle, existing PDF and TXT parser, and local Match Insights. Added a code generation plan for memory-only resume import, profile switching, and a reset at the next session boundary. The plan keeps uploaded content and derived evidence out of provider requests and durable reports.
+
+**Approval prompt**: Select the scope in the [session profile approval](construction/plans/docker-demo-session-profile-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Session-only resume approval
+
+**Timestamp**: 2026-12-16T16:40:15Z
+
+**User Input**: done.
+
+**Answer in approval file**: Let's go with answer choice A since that is what I asked for. choice b is jut what we have been doing already.
+
+**AI Response**: Proceeded with the approved session-only PDF and TXT upload, profile switching, and local Match Insights plan.
+
+---
+
+## U01 Step 8 · Session resume verification
+
+**Timestamp**: 2026-12-16T16:45:19Z
+
+**AI Response**: Verified fictional PDF and TXT uploads in the Docker browser. The preview and active selection survived refresh, the active resume appeared in a second tab, and Match Insights cited the uploaded resume while preserving existing public results. Sign-out and app restart reset the profile. The browser dispatched no live searches. The integration and generated lifecycle tests cover expiry, invalid imports, stale sessions and drafts, and absence of private excerpts in the durable ledger. All 303 tests passed.
+
+---
+
+## U01 Step 8 · User-story coverage review
+
+**Timestamp**: 2026-12-16T16:58:43Z
+
+**User Input**: can you review the user stories and see if we are missing anything?
+
+**AI Response**: Reviewed all 18 stories against the T1 report, current Docker demo evidence, code paths, and rehearsal script. The recorded 49 acceptance passes stand. Identified a demo-script mismatch, remaining cross-platform and keyboard evidence, combined-view deduplication and partial-board preservation gaps, and native deployment evidence gaps around backup scheduling, alert visibility, and live Gmail delivery. Formal code generation and Build and Test approvals remain open. No product changes or provider runs.
+
+---
+
+## U01 Step 8 · LLM demo feature planning
+
+**Timestamp**: 2026-12-16T17:02:32Z
+
+**User Input**: the current docker demo doesn't show evidence of some of the features. can we add them?
+
+**AI Response**: Identified the full-app model-assisted extraction, grounded fit, and bullet arrangement paths and reviewed the synthetic validation fixtures. Proposed a clearly labeled Docker replay for all three and an optional credential-backed live fit on fictional inputs. Kept the uploaded-resume path local. No model requests or application changes.
+
+**Approval prompt**: Select the scope in the [LLM demo approval](construction/plans/docker-demo-llm-features-questions.md#question-1).
+
+---
+
+## U01 Step 8 · LLM demo approval
+
+**Timestamp**: 2026-12-16T17:19:04Z
+
+**User Input**: done
+
+**Answer in approval file**: Let's go with A
+
+**AI Response**: Implemented the approved synthetic model replay for claim extraction and review, fit validation, and bullet arrangement, plus a separately enrolled one-request live fit option for fixed fictional inputs. The replay uses the existing validators and retains state only for the active session.
+
+---
+
+## U01 Step 8 · LLM walkthrough verification
+
+**Timestamp**: 2026-12-16T17:21:49Z
+
+**AI Response**: Rebuilt the local Docker demo and verified the Model replay page in Chrome. The fictional example shows source-backed claim correction and rejection, fit citations and a rejected citation, original bullet sources, and accepted and rejected orders. Refresh preserved the replay and a new sign-in reset it. The optional overlay passed Compose validation and mocked provider tests covered fixed fictional inputs, valid and invalid output, and a one-request independent allowance. No live model requests were made. All 307 tests passed with seed 5940.
+
+---
+
+## U01 Step 8 · Full-app Docker deployment planning
+
+**Timestamp**: 2026-12-16T17:53:26Z
+
+**User Input**: i see what the problem is now. the demo that we have been working was not correct. I needed to use the full app on docker. can we move the full app to docker?
+
+**AI Response**: Confirmed the desired Docker target is the full Backend and browser workflow. Reviewed the native dependencies for Keychain, TLS, encrypted storage, and the audit collector. Added a deployment plan and a decision between a disposable full-app evaluation first or encrypted persistence in the initial deployment. No runtime or data changes.
+
+**Approval prompt**: Record the initial deployment scope in the [full app Docker approval](construction/plans/docker-full-app-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Full app Docker persistence approval
+
+**Timestamp**: 2026-12-16T18:04:39Z
+
+**User Input**: done, i've chosen choice B
+
+**Answer in approval file**: B
+
+**AI Response**: Continued the approved full-app deployment with persistent encrypted storage and recovery. Verified the three existing unlocked APFS volumes and chose fresh Docker-only paths on them. Reused the native backend, data and recovery services, and separate collector process. Started the full workflow in synthetic mode on port 8444. No native data was migrated.
+
+---
+
+## U01 Step 8 · Full-app Docker recovery verification
+
+**Timestamp**: 2026-12-16T18:07:45Z
+
+**AI Response**: Verified the running full app on port 8444 in Chrome. The synthetic journey exercised resume import and correction, sample and pasted search, fit evidence, saved status, original-bullet arrangement, delivery settings, CSRF, and deletion. The encrypted backup restored the test profile, saved job, and accepted order in a fresh slot. Collector loss blocked an audited write without changing its saved status. A separate restore of the same snapshot after deletion kept the test profile deleted. The encrypted audit directory is distinct from app data. Returned the full app to the active slot after testing. All 308 tests passed and the opt-in live Compose configuration validated. No live job, model, or SMTP requests were made.
+
+---
+
+## U01 Step 8 · Live activation and grouped resume review
+
+**Timestamp**: 2026-12-16T18:16:58Z
+
+**User Input**: ok, i think we can bring in live API calls for this. additionally, when confirming the claims, it seems to do this line by line. is it possible to do this by section or by experience? it looks like some of the bullet points were split in half
+
+**AI Response**: Enabled live Gemini, Adzuna, and USAJOBS on the full Docker app with manual searches to avoid an automatic scan of the existing profile. One fictional request to each job provider returned three usable listings each. One Gemini extraction returned one validated claim and preserved the complete two-line test bullet after the prompt change. No stored profile text was sent by the smoke test. All 308 tests passed. Prepared the proposed grouped review with complete bullet preservation and individual decisions.
+
+**Approval prompt**: Select the grouped review scope in the [resume review approval](construction/plans/docker-grouped-resume-review-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Grouped resume review approval
+
+**Timestamp**: 2026-12-16T18:22:12Z
+
+**User Input**: done
+
+**Answer in approval file**: A
+
+**AI Response**: Implemented source-based grouping and group acceptance for pending non-conflicting claims. Combined model fragments into one exact original bullet when they resolve unambiguously to the same source bullet. Retained individual choices, conflict validation, and the confirmed profile boundary.
+
+---
+
+## U01 Step 8 · Grouped resume review verification
+
+**Timestamp**: 2026-12-16T18:27:08Z
+
+**AI Response**: Verified 312 tests with seed 5940. A disposable Chrome fixture confirmed exact wrapped text, separate experience groups, group acceptance, conflict exclusion, retained individual rejection, and draft discard. A first fictional live Docker import reached Gemini and failed output schema validation. The extraction prompt now states the exact response fields. The rebuilt Docker app accepted three claims from the next fictional import and displayed two groups and a complete wrapped bullet. The fictional draft was discarded. The full app remains healthy in live mode with manual searches. Updated the runbook, execution checklist, and workflow state.
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra switch plan
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: gemini doesnt seem to be working. let's switch to gpt 6.1 terra like the demo
+
+**AI Response**: Reviewed the brownfield Docker wiring and the approved demo trial. The full app uses Gemini for all four gateway tasks. The demo's Terra adapter is fixed to the fit schema and its OpenAI secret file is present. Documented a full-app provider change with per-task schemas, manual activation, and a fictional live check. Implementation awaits the repository's AI-DLC code generation plan approval.
+
+**Approval prompt**: Select the scope in the [full Docker app OpenAI switch approval](construction/plans/docker-full-app-openai-questions.md#question-1).
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra approval
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: done
+
+**Answer in approval file**: A
+
+**AI Response**: Began the approved full-app switch, including activation with manual scans and fictional live extraction and fit verification. The shared Responses API transport now receives the gateway schema for each task. The restricted trial retains its 512-token fit limit and receipt accounting.
+
+---
+
+## U01 Step 8 · Full Docker app GPT-6.1 Terra activation
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Activated the full Docker app with GPT-6.1 Terra and manual scans. Both provider overlays validated and Docker is healthy. All 316 tests passed with Hypothesis seed 5940. One fictional live extraction returned four validated claims. The first fictional fit response failed the exact shared-term rule. Clarified the existing fit prompt and rebuilt. One fit retry then returned two validated citations. The three live requests used only repository-owned fictional resume and job content. Updated the runbook and completed the provider-switch checklist.
+
+---
+
+## U01 Step 8 · Accept all resume claims
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: can we add an "accept all" function
+
+**AI Response**: Applying the existing grouped resume review rules to a draft-wide action. Pending non-conflicting claims are eligible. Individual decisions, conflict resolution, and explicit confirmation remain part of the workflow.
+
+---
+
+## U01 Step 8 · Accept all resume claims verification
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Chrome verified draft-wide acceptance across sources, preserved correction and rejection decisions, and blocked confirmation until conflicts were resolved. All 316 tests passed. Rebuilt the full Docker app with GPT-6.1 Terra and manual scans and verified that local HTTPS serves the new control and handler. The browser journey used fictional data and made zero model requests.
+
+---
+
+## U01 Step 8 · Quick job summary
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**User Input**: ok, it looks good. one last thing that I would like to add is a quick summary explaining the role and if it's a good fit for the user or not. let's turn that into a button. save the details on why it's a good fit for now, we can assume that the details are in the match insights
+
+**AI Response**: Adding a quick summary view using saved listing text and the existing validated fit assessment. Match Insights remains the place for supporting details.
+
+---
+
+## U01 Step 8 · Quick job summary verification
+
+**Timestamp**: $(date -u '+%Y-%m-%dT%H:%M:%SZ')
+
+**AI Response**: Chrome verified the role excerpt, fit labels, excerpt bound, older-profile handling, and retained Match Insights evidence. The browser journey used fictional data. The full suite passed 316 tests. Rebuilt the full Docker app with GPT-6.1 Terra and manual scans and verified the new button in the JavaScript served over local HTTPS. Updated the coordination plan, state, and runbook.
+
+---
