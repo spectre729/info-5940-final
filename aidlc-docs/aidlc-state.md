@@ -4,7 +4,7 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Code Generation, Step 8. B6 and [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged. All 49 T1 acceptance criteria have recorded passes. Team code review and formal Build and Test approval remain open.
+- Current stage: U01 Code Generation, Step 8. B6 and [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged. P3 merged in [PR #15](https://github.com/spectre729/info-5940-final/pull/15) after Ubuntu checks passed. All 49 T1 acceptance criteria have recorded passes. Team code review and formal Build and Test approval remain open.
 - Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State

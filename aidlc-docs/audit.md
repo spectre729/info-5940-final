@@ -2303,3 +2303,7 @@ any Git submission.
 **AI Response**: Chrome verified the role excerpt, fit labels, excerpt bound, older-profile handling, and retained Match Insights evidence. The browser journey used fictional data. The full suite passed 316 tests. Rebuilt the full Docker app with GPT-6.1 Terra and manual scans and verified the new button in the JavaScript served over local HTTPS. Updated the coordination plan, state, and runbook.
 
 ---
+
+## 2026-12-16 · P3 and submission README
+
+Yiyang Cheng requested P3 completion and submission documentation. Codex updated #15 with main, verified no open inline threads and merged as `130472c` after [Ubuntu tests and dependency audit](https://github.com/spectre729/info-5940-final/actions/runs/49894521229) passed. Native Windows fixture setup failed at private storage permissions. Updated the README and handoff. Formal U01 and T1 approvals remain open.
