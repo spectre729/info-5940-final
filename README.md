@@ -1,121 +1,64 @@
-# info-5940-final
+# Job Application Agent · INFO 5940
 
-## Team name and netID
+Students often read the same listings across several boards and compare each one with multiple resumes. This app builds a profile from evidence the student confirms, then shows why a job may fit, what is missing and which details remain unknown.
 
-- Yiyang Cheng yc3259
-- Alyssa Cohen ac2726
-- Don Seo ds2549
-- Dennis Chen dc777
-## Coding Agent and AI-DLC version
+## Team and process
 
+| Member | NetID | Contributions |
+| --- | --- | --- |
+| Don Seo | ds2549 | AI-DLC coordination, bullet review, evaluation fixtures and acceptance review |
+| Yiyang Cheng | yc3259 | Product scope, profile and model gateway, discovery, frontend integration and acceptance evidence |
+| Dennis Chen | dc777 | Storage, backend, delivery and Docker launchers |
+| Alyssa Cohen | ac2726 | Profile and shortlist review, matching evidence and evaluation |
 
-- Coding Agent: Codex
+The team used **Codex** with **AI-DLC v1.0.1**. One teammate drove the agent during shared sessions. The team coordinated implementation through [handoffs](aidlc-docs/inception/plans/prototype-team-handoff.md), pull requests and cross-part review. The [T1 report](aidlc-docs/construction/build-and-test/t1-acceptance.md) distinguishes automated checks from team observations.
 
-- AI-DLC version: 1.0.1
+## What the full app does
 
-## Run the team demo
+1. Import resumes or paste profile text. Confirm, correct, defer or reject extracted claims before matching.
+2. Run a sample or live search. The app deduplicates listings, prioritizes postings within 72 hours and labels missing dates as unknown. Review evidence and gaps in Match Insights, then save or hide jobs.
+3. Preview a job-specific order of existing resume bullets. Accept to save it for that job or reject to retain the previous order. The app leaves the original text intact. Applications and recruiter outreach stay with the user.
 
-For the integrated product workflow, use the [full Docker app](aidlc-docs/construction/job-application-agent/code/docker-full-app.md). It opens on port 8444 and uses separate encrypted storage.
+An LLM can recognize related experience when a listing and a resume use different wording. In live mode it proposes profile claims, plans searches, explains fit and orders bullet IDs. The app validates references against the confirmed profile and listing, handles retrieval, scheduling and persistence, and can show factual listings when explanations fail. Sample mode uses scripted responses. It tests the workflow without measuring live model accuracy.
 
-The [Docker demo setup](aidlc-docs/construction/job-application-agent/code/docker-live-demo.md#team-quick-start) covers macOS, Windows, and Linux. Start with the public Ashby board and the included [fictional Jordan Park resume](aidlc-docs/construction/job-application-agent/code/output/pdf/ashby-demo-resume.pdf). The setup also explains how to use your own `.env` for an approved model run.
+## Install and test
 
-## Problem and rationale for using LLMs
+Install Git and uv. Run these commands in a shell on Linux (CI uses Ubuntu 24.04). The storage tests require POSIX filesystem permissions.
 
-Students and recent graduates looking for jobs and internships often have to search across job boards, read lengthy descriptions, and decide whether each opportunity fits their background. Broad search results and recommendations can leave candidates spending time on roles that do not match their skills, experience level, or preferences. Repeating this process to find newly posted opportunities adds to the effort. Our project aims to reduce that manual screening by providing scheduled, personalized recommendations that prioritize jobs and internships posted within the last 72 hours.
+```sh
+git clone https://github.com/spectre729/info-5940-final.git
+cd info-5940-final
+uv sync --locked --python 3.12
+uv run --locked pytest
+uv run --locked pip-audit --local
+```
 
-An LLM is useful for comparing the varied language in job descriptions with the skills, projects, and experiences described in a candidate's resumes and profile. Candidates may maintain several resumes that emphasize different parts of their background, so the product will bring that information, pasted profile text, and manual additions into a user-reviewed profile. The LLM can use this context to identify relevant connections and explain why a role may be worth considering, including gaps or uncertain requirements. Recommendations should link to source listings, with posting dates and eligibility details grounded in those sources rather than assumed by the model. The goal is to help candidates make informed application decisions and spend less time repeatedly screening listings. Networking, recruiter discovery, and application essay assistance are stretch goals beyond the core discovery workflow.
+For a focused [P3 evaluation](tests/fixtures/p3-evaluation.md), run `uv run --locked pytest -q tests/integration/test_p3_discovery.py tests/integration/test_b5_profile_handoff.py tests/integration/test_bullet_review.py tests/property/test_bullet_arrangement.py`. Synthetic tests need no provider credentials.
 
-## Planned LLM integration
+## Start the review demo on Windows, macOS or Linux
 
-The planned workflow uses an LLM to extract skills, projects, and experience from uploaded resumes and pasted profile text, then combine them with manually entered preferences into a profile the user can review and correct. During job discovery, the LLM will compare retrieved listings with this profile, prioritize potentially relevant opportunities, and generate explanations grounded in the candidate's experience and the listing. It should highlight missing qualifications or unclear requirements rather than inventing a match. The proposed agentic component will use a limited set of retrieval tools to search supported sources and inspect listing details before producing recommendations; the supported live sources are Adzuna US and USAJOBS, supplemented by user-pasted job descriptions and demo fixtures. LinkedIn input is pasted text, with no account connection or automated LinkedIn search.
+Install Docker with Linux containers and Compose. Follow the [TLS setup](aidlc-docs/construction/job-application-agent/code/docker-live-demo.md#team-quick-start) to create a trusted certificate for 127.0.0.1. In an external `demo.env`, set `DEMO_TLS_CERT` and `DEMO_TLS_KEY` to absolute PEM file paths. Replace the env path below and run from the repository root.
 
-Scheduling, saved results, duplicate detection, and notification delivery will be handled by application code. Users will receive results in the app by default, with email delivery available as an option. Posting dates and other factual details must come from retrieved sources, with unavailable information marked as unknown. The reviewed vision names OpenAI's hosted API with planned model `gpt-6.1-terra`. It records Anthropic `claude-haiku-5-5` as a deliberately configured fallback. Actual model access, cost, and extraction/matching quality will be validated before implementation depends on that choice.
+```sh
+docker compose --env-file /absolute/path/demo.env -f docker/demo/compose.yaml up --build -d
+docker compose --env-file /absolute/path/demo.env -f docker/demo/compose.yaml exec -T app /opt/job-agent/.venv/bin/python -m app.docker_demo token
+```
 
-## Project scope and feasibility
+Open [the demo](https://127.0.0.1:8443) within two minutes, enter the token and choose **Sample Search**. This restricted workflow uses fictional data and needs no API keys.
 
-By the December 16 final-project deadline, our target is a locally running application for students and recent graduates that accepts multiple resumes, pasted profile text, and manual preferences; builds a user-reviewed candidate profile; and periodically retrieves and explains relevant jobs and internships, prioritizing postings from the last 72 hours. The MVP will support reviewing and saving recommended opportunities, suppressing duplicate listings, and choosing in-app or email delivery. Scans run every four hours while the app is running, with a manual Scan now option. The closed app does not scan or send email; on launch it shows saved results and runs one catch-up scan if the last successful scan is more than four hours old. For a selected job, users can review and accept an arrangement of existing confirmed resume bullets; the product does not generate new resume claims. Networking opportunities, hiring-manager and recruiter discovery, application essay assistance, and automated resume rewriting are outside the committed MVP. Interview and online-assessment tracking from the reference system are also excluded.
+## Start the full app and configure models
 
-To keep the project manageable, we plan to limit retrieval to a small set of supported sources and focus on one complete profile-to-recommendation workflow. The product only needs to run on the team's laptops, so cloud deployment is not required. Source access, model quality and cost, resume extraction, and reliable scheduling and email delivery are the main feasibility risks to validate early. A fixed set of sample profiles and listings will support repeatable evaluation of matching explanations, factual grounding, freshness handling, and duplicate suppression, alongside a live retrieval demonstration. The team still needs to confirm source access and model availability before treating this scope as a validated implementation plan.
+The [full launcher](aidlc-docs/construction/job-application-agent/code/docker-full-app.md) requires macOS, Docker, uv, a native TOML configuration pointing to three distinct unlocked encrypted APFS volumes, and the external TLS settings above. Supply `--settings PATH` and `--env-file PATH` before the Compose command for custom locations.
 
-## Collaboration plan
+```sh
+uv run --locked python scripts/docker_full.py up --build -d
+uv run --locked python scripts/docker_full.py exec -T app /opt/job-agent/.venv/bin/python -m app.docker_full token
+```
 
-Four members share one project and one AI-DLC v1.0.1 workflow. Each member claims one part in the table by adding a full name and NetID. Claiming a part means owning those tasks through the December 16, 2026 final project. The whole team still reviews and approves each stage. If two people want the same part, they divide the tasks inside that part and record the division in the table.
+Enter the token at [the full app](https://127.0.0.1:8444) within two minutes. Start with the [fictional resume](aidlc-docs/construction/job-application-agent/code/output/pdf/ashby-demo-resume.pdf) and sample mode.
 
-### Meeting frequency
+For live use, set `DEMO_PROVIDER_DIR` in the external env file to a private directory containing one file per credential. Keep keys, tokens, private files and env files outside Git. Live requests may incur charges and send resume or listing text to the provider.
 
-The team meets twice a week through December 16, 2026. One meeting is a 90-minute working session. The other is a 45-minute review. The two weekly times are agreed in the group chat and then written into this section.
-
-### How meetings are conducted
-
-Meetings are online, with a shared screen on the repository and the coding agent. When all four members can be on campus for a session, that session is in person. One member runs the agent during the working session. The others stay in the session, answer questions, and review documents before the team approves a stage.
-
-### Communication between meetings
-
-Between meetings the team uses one group chat. A decision that changes scope, the model, the job sources, or the schedule is copied into the matching project document at the next working session, so the chat is not the only record.
-
-### How the work is shared
-
-Each member claims one of the four parts below. Implementation changes go through a branch and a pull request, and the reviewer is a member from a different part. Design decisions stay in one shared AI-DLC workflow, with the group's answers and approvals in a single record.
-
-| Part | Focus | Claimed by (full name, NetID) |
-|---|---|---|
-| 1 | Process, repository, and AI-DLC record | Don Seo, (ds2549)|
-| 2 | Product definition, stories | Yiyang Cheng, (yc3259)|
-| 3 | Technical environment and local backend | Dennis Chen, (dc777)|
-| 4 | Profile, matching quality, and evaluation | Alyssa Cohen, (ac2726) |
-
-Tasks everyone shares:
-
-- Attend both weekly meetings.
-- Read the documents for a stage and approve them together.
-- Answer the questions in the claimed part, and comment on the other parts.
-- Request changes when a proposal does not fit the product.
-- Keep API keys and private resume text out of the repository.
-- Complete an individual peer evaluation for the final submission.
-
-### Part 1 — Process, repository, and AI-DLC record
-
-Choose this part to run the shared agent session, keep the record complete, and manage submission.
-
-- Drive Construction one approved unit at a time, following the unit dependency order.
-- Keep `aidlc-docs/audit.md` and `aidlc-docs/aidlc-state.md` current through functional design, non-functional requirements, non-functional design, infrastructure design, and code generation for every unit.
-- Coordinate the build-and-test instructions and the record of test runs.
-- Keep the final checklist: demo video, recorded presentation, repository, and peer evaluation.
-- When the team pulls a stretch feature into scope, record that change through the workflow.
-
-### Part 2 — Product definition, stories, and presentation
-
-Choose this part to keep the written product consistent and to explain it at the end.
-
-- Keep the README, the vision, and the requirements consistent when the team changes a decision.
-- Check each Construction unit against the user stories and acceptance criteria.
-- Yiyang Cheng (yc3259) leads B2, the confirmed profile and model gateway, including import, review decisions, versioned claims and model-output validation. Dennis Chen reviews the gateway and storage interfaces.
-- Yiyang Cheng (yc3259) leads [B4 discovery and shortlist services](aidlc-docs/construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff), including source adapters, replay data, scheduling, freshness, eligibility checks, deduplication and saved statuses. Alyssa retains fit explanations and evidence review.
-- Write the demo script for the path from profile setup to a reviewed shortlist.
-- Outline and help record the team presentation, including why an LLM fits, what the product does, and what was left out.
-- If the team later adds them, write the stories for networking, recruiter or hiring-manager discovery, and interview or assessment tracking.
-
-### Part 3 — Technical environment and local backend
-
-This part owns the stack, model setup, storage and delivery. Yiyang took over Dennis’s B4 work under Part 2.
-
-- Keep the technical environment document current after the team agrees on the provider, model, language, frameworks, local commands, prohibited libraries, and security basics.
-- Maintain shared persistence, including the revision-checked listing decision store.
-- Implement in-app delivery and optional email delivery.
-- Add unit and integration tests. Use fixtures when a live call would spend money or depend on the network.
-- Write the local setup so any teammate can run the demo on a laptop.
-- Add further source adapters, or read-only mail and calendar ingestion, only after the team moves that work into scope.
-
-### Part 4 — Profile, matching quality, and evaluation
-
-This part covers profile requirements, matching quality, review screens and evaluation. Yiyang owns the B2 implementation under Part 2.
-
-- Keep the profile fields specific: education, skills, projects, experience, preferences, and the source of each claim.
-- Specify which extracted claims the user confirms before they are used, and how several resumes become one reviewed profile.
-- With Part 2, record whether recombining existing resume bullets for a selected job is inside the user-reviewed product. Automated resume rewriting stays outside the MVP unless the whole team changes that decision.
-- Supply synthetic profile examples and expected outcomes for B2 integration and evaluation.
-- Implement the profile review and correction screen.
-- Implement fit explanations that cite listing evidence and profile claims, and that surface gaps and unknowns.
-- Implement the shortlist review screen, including its empty and error states.
-- Build the fixture set, run the evaluation, and summarize the results for the demo and the presentation.
-- Add application-question preview, sample answers grounded in the confirmed profile, or user-reviewed bullet suggestions only after the team moves that work into scope.
+- For OpenAI `gpt-6.1-terra`, provide `openai_api_key`, `adzuna_app_id`, `adzuna_api_key`, `usajobs_api_key` and `usajobs_email`. Run `uv run --locked python scripts/docker_full.py --live --manual-scans up --build -d` to keep automatic scans paused.
+- For Gemini, add `--model-provider gemini` before `up`, set `DEMO_GEMINI_MODEL` and replace the OpenAI key file with `gemini_api_key`.
+- Optional email delivery requires SMTP settings in the native configuration, a private `smtp_password` file and the `--live --smtp` flags.
