@@ -1,0 +1,263 @@
+"""Compose entry point for the fictional candidate and manual live review."""
+
+import hashlib
+import json
+import logging
+import os
+import re
+import socket
+import sqlite3
+from contextlib import closing
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from threading import Thread
+
+from app.contracts.types import AppError
+from app.discovery.ashby import AshbyBoard
+from app.foundation.access import CredentialPurpose
+from app.foundation.audit import _listen
+from app.foundation.review_budget import Ledger, check, connect
+from app.foundation.windows import KEYS, Receiver
+from app.main import create_app
+from app.model_gateway.client import Gemini
+from app.windows_review import Review
+
+APP_UID = 10001
+RECEIVER_UID = 10002
+GROUP = 10000
+STATE = Path("/var/lib/demo")
+JOURNAL = Path("/var/lib/receiver/receipts.sqlite3")
+OPENAI_JOURNAL = JOURNAL.with_name("openai-receipts.sqlite3")
+ASHBY_OPENAI_JOURNAL = JOURNAL.with_name("ashby-openai-receipts.sqlite3")
+AUDIT_SOCKET = Path("/run/demo-receiver/receipts.sock")
+TOKEN_SOCKET = Path("/run/demo-app/token.sock")
+SECRETS = Path("/run/secrets")
+ORIGIN = "https://127.0.0.1:8443"
+SAFE_ERRORS = (AppError, OSError, sqlite3.Error, ValueError, TypeError, AttributeError)
+USAJOBS_KEYS = {
+    CredentialPurpose.USAJOBS_KEY: "USAJOBS_API_KEY",
+    CredentialPurpose.USAJOBS_USER_AGENT: "USAJOBS_EMAIL",
+    CredentialPurpose.MODEL_KEY: "GEMINI_API_KEY",
+}
+
+
+def configured_source():
+    source = os.environ.get("DEMO_SOURCE", "adzuna")
+    check(source in ("adzuna", "usajobs", "ashby"))
+    return source
+
+
+def ashby_board():
+    return AshbyBoard(os.environ.get("DEMO_ASHBY_BOARD", "Ashby"),
+                      os.environ.get("DEMO_ASHBY_COMPANY", "Ashby"))
+
+
+def live_config(directory=SECRETS, *, source="adzuna"):
+    if source == "ashby":
+        board = ashby_board()
+        binding = hashlib.sha256(json.dumps([source, board.slug, board.company]).encode()).hexdigest()
+        return None, {}, binding
+    model = os.environ.get("DEMO_GEMINI_MODEL", "")
+    Gemini(model, lambda: b"")  # Validate the identifier without contacting Gemini.
+    credentials = {}
+    for purpose, name in (USAJOBS_KEYS if source == "usajobs" else KEYS).items():
+        with (directory / name.lower()).open("rb") as file:
+            value = file.read(514).rstrip(b"\r\n")
+        pattern = rb"(?:AQ\.)?[A-Za-z0-9_-]{1,256}" if purpose == CredentialPurpose.MODEL_KEY else rb"[!-~]{1,512}"
+        check(bool(re.fullmatch(pattern, value)))
+        credentials[purpose] = value
+    material = [model, {name.value: value.decode("ascii") for name, value in credentials.items()}]
+    # Preserve the original Adzuna enrollment format. New sources are explicitly scoped.
+    if source != "adzuna":
+        material.insert(0, source)
+    binding = hashlib.sha256(json.dumps(material, sort_keys=True).encode()).hexdigest()
+    return model, credentials, binding
+
+
+def receive(journal, message):
+    """Accept a digest chain or check the operator-pinned allowance."""
+    kind, *args = message
+    if kind == "authorize":
+        binding, = args
+        authorize(journal, binding)
+    elif kind == "receipt":
+        binding, seq, head, change = args
+        check(type(seq) is int and seq >= 0 and bool(re.fullmatch("[a-f0-9]{64}", head)))
+        if change is not None:
+            name, _ = change
+            check(name != "extend")
+            if name in ("provision", "claim", "reserve"):
+                authorize(journal, binding)
+        Receiver(journal)(seq, head, change)
+    else:
+        check(False)
+
+
+def authorize(journal, binding):
+    with closing(connect(journal)) as db:
+        row = db.execute("SELECT binding, expires FROM allowance WHERE id = 1").fetchone()
+    check(row is not None and row[0] == binding and datetime.now(UTC) < datetime.fromisoformat(row[1]))
+
+
+def approve(journal, binding, hours):
+    """Only the receiver's operator can create the allowance and journal."""
+    check(bool(re.fullmatch("[a-f0-9]{64}", binding)) and 1 <= hours <= 24)
+    receiver = Receiver(journal)
+    receiver.provision()
+    expires = datetime.now(UTC) + timedelta(hours=hours)
+    with closing(connect(journal)) as db, db:
+        db.execute("CREATE TABLE allowance (id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT, expires TEXT)")
+        db.execute("INSERT INTO allowance VALUES (1, ?, ?)", (binding, expires.isoformat()))
+
+
+def receiver_server(journal):
+    with _listen(AUDIT_SOCKET, GROUP) as listener:
+        while True:
+            peer, _ = listener.accept()
+            with peer:
+                try:
+                    peer.settimeout(2)
+                    with peer.makefile("rb") as incoming:
+                        message = json.loads(incoming.readline(512))
+                    if message and message[0] == "openai":
+                        receive(OPENAI_JOURNAL, message[1:])
+                    elif message and message[0] == "ashby-openai":
+                        receive(ASHBY_OPENAI_JOURNAL, message[1:])
+                    else:
+                        receive(journal, message)
+                    peer.sendall(b"ok")
+                except (*SAFE_ERRORS, IndexError):
+                    continue
+
+
+def receiver_call(*message):
+    try:
+        check(AUDIT_SOCKET.parent.stat().st_uid == RECEIVER_UID
+              and AUDIT_SOCKET.parent.stat().st_mode & 0o022 == 0
+              and AUDIT_SOCKET.is_socket() and AUDIT_SOCKET.stat().st_uid == RECEIVER_UID
+              and not AUDIT_SOCKET.stat().st_mode & 0o007)
+        with socket.socket(socket.AF_UNIX) as peer:
+            peer.settimeout(2)
+            peer.connect(str(AUDIT_SOCKET))
+            peer.sendall(json.dumps(message).encode() + b"\n")
+            with peer.makefile("rb") as stream:
+                check(stream.read(3) == b"ok")
+    except OSError:
+        check(False)
+
+
+class Access:
+    def __init__(self, path, model, credentials, binding, call=receiver_call, *, source="adzuna", board=None):
+        self.model, self._credentials, self.binding, self.call = model, credentials, binding, call
+        # Only fictional claims and public listings can enter this demo store.
+        # The independent receipt chain authenticates the exact event bytes.
+        self.ledger = Ledger(path, self.receipt, bytes, bytes, authorization=f"docker-{binding}", source=source)
+        self.board = board
+
+    def authorize(self):
+        self.call("authorize", self.binding)
+
+    def credentials(self):
+        self.authorize()
+        return self._credentials
+
+    def receipt(self, seq, head, change):
+        self.call("receipt", self.binding, seq, head, change)
+
+
+def access_from_secrets(source):
+    filename = "usage.sqlite3" if source == "adzuna" else f"{source}-usage.sqlite3"
+    board = ashby_board() if source == "ashby" else None
+    return Access(STATE / filename, *live_config(source=source), source=source, board=board)
+
+
+def serve_token(listener, sessions):
+    while True:
+        peer, _ = listener.accept()
+        with peer:
+            try:
+                peer.sendall(sessions.issue_bootstrap().encode("ascii"))
+            except OSError:
+                continue
+
+
+def serve(source):
+    import uvicorn
+
+    backend = Review(source=source, readiness={
+        "blockers": ["Live Search requires the live Compose profile and a provisioned allowance."],
+    })
+    if os.environ.get("DEMO_LIVE") == "1":
+        try:
+            access = access_from_secrets(source)
+            if access.ledger.path.is_file():
+                # The receiver can restart independently. Review checks it on
+                # each readiness check and again before every dispatch.
+                insights = {}
+                if source == "ashby" and os.environ.get("DEMO_ASHBY_INSIGHTS") == "1":
+                    from app.ashby_profile import JORDAN
+                    from app.openai_trial import ashby_overlay
+                    insights = {"profile": JORDAN, "report_overlay": ashby_overlay}
+                backend = Review(access, model=access.model, **insights,
+                                 blockers=["Verify the Docker receiver and the active provider allowance."])
+        except SAFE_ERRORS:
+            pass  # Fixture mode remains available if live readiness fails.
+    for name in ("httpx", "httpcore"):
+        logging.getLogger(name).disabled = True
+    app = create_app(backend, origin=ORIGIN)
+    config = uvicorn.Config(app, host="0.0.0.0", port=8443, workers=1, proxy_headers=False,
+                            access_log=False, ssl_certfile=str(SECRETS / "tls_cert"),
+                            ssl_keyfile=str(SECRETS / "tls_key"))
+    config.load()
+    from ssl import TLSVersion
+    config.ssl.minimum_version = TLSVersion.TLSv1_2
+
+    with _listen(TOKEN_SOCKET, GROUP) as listener:
+        # The socket lives in the app's private tmpfs and is never published.
+        Thread(target=serve_token, args=(listener, backend.sessions), daemon=True).start()
+        uvicorn.Server(config).run()
+
+
+def main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("serve", "receiver", "binding", "approve", "approve-openai",
+                                           "approve-ashby-openai", "provision", "token"))
+    parser.add_argument("--binding")
+    parser.add_argument("--hours", type=int, default=1)
+    args = parser.parse_args()
+    try:
+        os.umask(0o077)
+        approvals = {"approve": None, "approve-openai": OPENAI_JOURNAL,
+                     "approve-ashby-openai": ASHBY_OPENAI_JOURNAL}
+        uid = RECEIVER_UID if args.action == "receiver" or args.action in approvals else APP_UID
+        check(os.geteuid() == uid)
+        source = configured_source()
+        journal = JOURNAL if source == "adzuna" else JOURNAL.with_name(f"{source}-receipts.sqlite3")
+        if args.action == "serve":
+            serve(source)
+        elif args.action == "receiver":
+            receiver_server(journal)
+        elif args.action == "binding":
+            print(live_config(source=source)[2])
+        elif args.action in approvals:
+            approve(approvals[args.action] or journal, args.binding or "", args.hours)
+            print("One Docker demo allowance recorded.")
+        elif args.action == "provision":
+            access = access_from_secrets(source)
+            access.authorize()
+            access.ledger.provision()
+            print("Usage ledger provisioned. Restart the app to enable the live review.")
+        elif args.action == "token":
+            with socket.socket(socket.AF_UNIX) as peer:
+                peer.settimeout(2)
+                peer.connect(str(TOKEN_SOCKET))
+                with peer.makefile("rb") as source:
+                    print(source.read(128).decode("ascii"))
+    except SAFE_ERRORS:
+        parser.exit(1, f"Docker demo {args.action} unavailable. Check the runtime setup.\n")
+
+
+if __name__ == "__main__":
+    main()

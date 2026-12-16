@@ -28,6 +28,15 @@ class Provider(Protocol):
     async def generate(self, instruction: str, data: str) -> bytes: ...
 
 
+class ProviderFailure(AppError):
+    """Allowlisted diagnostics for the gateway log, separate from provider error text."""
+
+    def __init__(self, code: ErrorCode, stage: str, *, status: int | None = None):
+        super().__init__(code)
+        self.stage = stage
+        self.status = status
+
+
 def _delay(header: str | None) -> float | None:
     if header is None:
         return 1.0
@@ -59,7 +68,7 @@ class Gemini:
         }
         key = self._credential()
         if not isinstance(key, bytes) or not re.fullmatch(rb"(?:AQ\.)?[A-Za-z0-9_-]{1,256}", key):
-            raise AppError(ErrorCode.UNAVAILABLE)
+            raise ProviderFailure(ErrorCode.UNAVAILABLE, "credential_format")
         async with httpx.AsyncClient(
             transport=self._transport, timeout=TIMEOUT, trust_env=False, follow_redirects=False,
             headers={"x-goog-api-key": key, "Accept-Encoding": "identity"},
@@ -72,35 +81,42 @@ class Gemini:
                         if status == 200:
                             return await self._content(response)
                         if status not in TRANSIENT:
-                            raise AppError(ErrorCode.UNAVAILABLE)
+                            raise ProviderFailure(ErrorCode.UNAVAILABLE, "provider_http", status=status)
                         delay = _delay(response.headers.get("retry-after"))
-                        failure = {429: ErrorCode.RATE_LIMITED, 408: ErrorCode.TIMEOUT,
-                                   504: ErrorCode.TIMEOUT}.get(status, ErrorCode.UNAVAILABLE)
+                        code = {429: ErrorCode.RATE_LIMITED, 408: ErrorCode.TIMEOUT,
+                                504: ErrorCode.TIMEOUT}.get(status, ErrorCode.UNAVAILABLE)
+                        failure = ProviderFailure(code, "provider_http", status=status)
                 except httpx.TimeoutException:
-                    failure = ErrorCode.TIMEOUT
+                    failure = ProviderFailure(ErrorCode.TIMEOUT, "transport_timeout")
                 except (httpx.ConnectError, httpx.ReadError):
-                    failure = ErrorCode.UNAVAILABLE
+                    failure = ProviderFailure(ErrorCode.UNAVAILABLE, "transport_error")
                 if not self._retry or attempt or delay is None or delay >= TIMEOUT:
-                    raise AppError(failure)
+                    raise failure
                 await asyncio.sleep(delay)
         raise AppError(ErrorCode.UNAVAILABLE)
 
     @staticmethod
     async def _content(response: httpx.Response) -> bytes:
-        require(response.headers.get("content-encoding", "identity") == "identity")
+        if response.headers.get("content-encoding", "identity") != "identity":
+            raise ProviderFailure(ErrorCode.VALIDATION, "response_encoding", status=200)
         body = bytearray()
         async for chunk in response.aiter_bytes():
-            require(len(body) + len(chunk) <= 262_144)
+            if len(body) + len(chunk) > 262_144:
+                raise ProviderFailure(ErrorCode.VALIDATION, "response_size", status=200)
             body.extend(chunk)
         try:
             candidate, = json.loads(body)["candidates"]
-            if candidate["finishReason"] == "STOP":
+            finish = candidate["finishReason"]
+            if finish == "STOP":
                 part, = candidate["content"]["parts"]
                 if isinstance(part["text"], str):
                     return part["text"].encode()
+            else:
+                stage = "response_truncated" if finish == "MAX_TOKENS" else "response_finish"
+                raise ProviderFailure(ErrorCode.UNAVAILABLE, stage, status=200)
         except (KeyError, IndexError, TypeError, ValueError, RecursionError):
             pass
-        raise AppError(ErrorCode.UNAVAILABLE)
+        raise ProviderFailure(ErrorCode.UNAVAILABLE, "response_envelope", status=200)
 
 
 class ModelGateway:
@@ -120,6 +136,8 @@ class ModelGateway:
             + task + "\n" + json.dumps(schema.model_json_schema())
         )
         operation = OperationId(uuid4().hex)
+        stage = "provider_request"
+        status = None
         try:
             if schema is Fit:
                 # B4 fits get their full execution budget after waiting for capacity.
@@ -129,17 +147,23 @@ class ModelGateway:
                 # Profile extraction, planning and bullet proposals retain a total deadline.
                 async with asyncio.timeout(TIMEOUT), self._slots:
                     raw = await self._provider.generate(instruction, data)
+            stage = "output_schema"
             return parse(schema, raw)
         except (TimeoutError, httpx.TimeoutException):
             code = ErrorCode.TIMEOUT
+        except ProviderFailure as error:
+            code, stage, status = error.code, error.stage, error.status
         except AppError as error:
             code = error.code
         except Exception:
             # An injected provider exception can contain credentials or raw user text.
             code = ErrorCode.UNAVAILABLE
-        logger.warning("Model request failed", extra={
-            "operation_id": operation, "task_name": schema.__name__, "error_code": code.value,
-        })
+        logger.warning(
+            "Model request failed operation_id=%s task=%s stage=%s http_status=%s error_code=%s",
+            operation, schema.__name__, stage, status, code.value,
+            extra={"operation_id": operation, "task_name": schema.__name__,
+                   "error_code": code.value, "failure_stage": stage, "http_status": status},
+        )
         raise AppError(code, operation)
 
     async def extract(self, sources: tuple[str, ...]) -> tuple[Span, ...]:

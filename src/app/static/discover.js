@@ -15,6 +15,7 @@ export function discover(ctx, scan) {
   const { main, run, api, load, modal, close, go, state } = ctx;
   const { health, profile } = state;
   const review = health.review;
+  const ashby = review?.source === 'ashby';
   const ready = review ? !review.locked && !review.blockers.length : health.sources.length > 0;
   const section = el('section', 'discover-panel panel');
   const preferences = new Map(profile.preferences);
@@ -35,7 +36,8 @@ export function discover(ctx, scan) {
   form.append(keywords.label, location.label, el('div', 'actions', live, sample));
   form.onsubmit = event => { event.preventDefault(); search(false); };
   section.append(form, el('p', 'meta', ready
-    ? 'Live Search uses job providers and AI matching. Sample Search uses fictional listings and local skill matches.'
+    ? ashby ? 'Live Search loads the Ashby board. Job and location filters run locally.'
+      : 'Live Search uses job providers and AI matching. Sample Search uses fictional listings and local skill matches.'
     : 'Live Search is unavailable. Explore sample jobs with your confirmed skills, entirely offline.'));
   if (review && ctx.sampleSearch && review.completed)
     section.append(button('return-live', 'Show previous live results', () => run(async () => {
@@ -55,8 +57,8 @@ export function discover(ctx, scan) {
       }, 'Matching sample listings…');
     }
     if (!ready) return;
-    const query = { ...options, keywords: options.keywords || role };
-    if (!query.keywords) {
+    const query = { ...options, keywords: ashby ? options.keywords : options.keywords || role };
+    if (!query.keywords && !ashby) {
       keywords.input.focus();
       ctx.notify('Enter a job title or skill for Live Search.', true);
       return;
@@ -77,12 +79,14 @@ export function discover(ctx, scan) {
             throw { safe: 'Check Developer Settings for the search status. No automatic retry.' };
           }
           await load();
-        }, 'Finding jobs and checking your fit…');
+        }, ashby ? 'Loading Ashby listings…' : 'Finding jobs and checking your fit…');
       }, 'primary', 'arrow');
       modal('Confirm live search', el('div', 'review-confirm',
-        el('h3', '', query.keywords + ' · ' + (query.location || 'Any location')),
-        el('p', '', review
-          ? 'Send these search terms to Adzuna. Gemini receives only the synthetic claims and recognized skills from up to two listings.'
+        el('h3', '', (query.keywords || 'All job titles') + ' · ' + (query.location || 'Any location')),
+        el('p', '', ashby ? 'Load the public Ashby board once and filter the listings on this device.'
+          : review
+          ? 'Send these search terms to ' + (review.source === 'usajobs' ? 'USAJOBS' : 'Adzuna')
+            + '. Gemini receives only the synthetic claims and recognized skills from up to two listings.'
           : 'Send these terms to configured job providers. AI matching may use your confirmed profile and listing text.'),
         box('Use job keywords and place names only. Do not include personal information.'),
         el('div', 'actions', button('cancel-review', 'Cancel', close), confirm)));

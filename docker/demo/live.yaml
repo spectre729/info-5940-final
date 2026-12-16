@@ -1,0 +1,17 @@
+services:
+  app:
+    environment:
+      DEMO_LIVE: "1"
+      DEMO_GEMINI_MODEL: ${DEMO_GEMINI_MODEL:?Set the approved Gemini model}
+    secrets:
+      - adzuna_app_id
+      - adzuna_api_key
+      - gemini_api_key
+
+secrets:
+  adzuna_app_id:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/adzuna_app_id
+  adzuna_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/adzuna_api_key
+  gemini_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set a private provider secrets directory}/gemini_api_key

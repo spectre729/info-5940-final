@@ -82,7 +82,7 @@ export function evidence(claim) {
       return el(
         'blockquote',
         '',
-        el('strong', '', label(type) + ' source ' + index),
+        el('strong', '', index ? label(type) + ' source ' + index : e.source_ref),
         el('div', 'verbatim', e.excerpt),
       );
     }),

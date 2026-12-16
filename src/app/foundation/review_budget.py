@@ -19,14 +19,23 @@ CUMULATIVE = {**LIMITS, "adzuna": 2, "total": 4}
 EMPTY = "0" * 64
 
 
+def one_search_limits(source):
+    if source == "ashby":
+        return {"ashby": 1, "gemini": 0, "total": 1}
+    check(source in ("adzuna", "usajobs"))
+    return {**LIMITS, "adzuna": int(source == "adzuna"), "usajobs": int(source == "usajobs")}
+
+
 def check(condition):
     if not condition:
         raise AppError(ErrorCode.UNAVAILABLE)
 
 
-def connect(path):
-    db = sqlite3.connect(Path(path).resolve().as_uri() + "?mode=rw", uri=True, timeout=2)
-    db.execute("PRAGMA synchronous=FULL")
+def connect(path, *, read_only=False):
+    mode = "ro" if read_only else "rw"
+    db = sqlite3.connect(Path(path).resolve().as_uri() + f"?mode={mode}", uri=True, timeout=2)
+    if not read_only:
+        db.execute("PRAGMA synchronous=FULL")
     return db
 
 
@@ -37,9 +46,14 @@ class Ledger:
     second local journal. If either write is interrupted the mismatch locks use.
     """
 
-    def __init__(self, path, receipt, seal, unseal):
+    def __init__(self, path, receipt, seal, unseal, *, authorization=AUTHORIZATION, source="adzuna"):
         self.path, self.receipt = Path(path), receipt
         self.seal, self.unseal = seal, unseal
+        self.authorization = authorization
+        self.source = source
+        self.limits = (one_search_limits(source) if source is not None else
+                       {"adzuna": 0, "usajobs": 0, "openai": len(FIT_SLOTS), "total": len(FIT_SLOTS)})
+        self.fit_slots = () if source == "ashby" else FIT_SLOTS
 
     def provision(self):
         # An operator invokes this explicitly once. Loss of the primary cannot
@@ -48,12 +62,13 @@ class Ledger:
         with closing(connect(self.path)) as db, db:
             db.execute("CREATE TABLE events (seq INTEGER PRIMARY KEY, item BLOB NOT NULL)")
         with self.transaction(initial=True) as state:
-            state.append("provision", AUTHORIZATION)
+            state.append("provision", self.authorization)
 
     @contextmanager
-    def transaction(self, *, initial=False):
-        with closing(connect(self.path)) as db, db:
-            db.execute("BEGIN IMMEDIATE")
+    def transaction(self, *, initial=False, read_only=False):
+        check(not (initial and read_only))
+        with closing(connect(self.path, read_only=read_only)) as db, db:
+            db.execute("BEGIN" if read_only else "BEGIN IMMEDIATE")
             state = State(self, db)
             for seq, blob in db.execute("SELECT seq,item FROM events ORDER BY seq"):
                 event = json.loads(self.unseal(blob))
@@ -70,9 +85,12 @@ class Ledger:
 
     def usage(self):
         with self.transaction() as state:
-            counts = {"adzuna": int(state.source_slot not in state.spent)}
-            counts["gemini"] = sum(slot not in state.spent for slot in FIT_SLOTS)
-            return dict(limits=CUMULATIVE if state.extended else LIMITS,
+            counts = ({self.source: int(state.source_slot not in state.spent)}
+                      if self.source is not None else {})
+            if self.fit_slots:
+                counts["gemini" if self.source is not None else "openai"] = sum(
+                    slot not in state.spent for slot in self.fit_slots)
+            return dict(limits=CUMULATIVE if state.extended else self.limits,
                         remaining=counts, attempts=state.spent, used=len(state.spent),
                         locked=bool(state.run), completed=state.complete)
 
@@ -86,7 +104,7 @@ class Ledger:
 
     def reserve(self, run, slot):
         with self.transaction() as state:
-            check(run and state.run == run and not state.complete and slot in SLOTS)
+            check(run and state.run == run and not state.complete)
             state.append("reserve", state.slot_for(slot))
 
     def finish(self, run, slot, result):
@@ -110,18 +128,19 @@ class State:
 
     @property
     def source_slot(self):
-        return SECOND if self.extended else "adzuna"
+        return SECOND if self.extended else self.ledger.source
 
     def slot_for(self, slot):
-        check(slot in SLOTS)
-        return self.source_slot if slot == "adzuna" else slot
+        check(slot in self.ledger.fit_slots or self.ledger.source is not None and slot == self.ledger.source)
+        return self.source_slot if slot == self.ledger.source else slot
 
     def advance(self, event, blob):
         name, data = event["name"], event["data"]
         if name == "provision":
-            check(not self.seq and data == AUTHORIZATION)
+            check(not self.seq and data == self.ledger.authorization)
         elif name == "extend":
             # The first report and all debits remain in the immutable prefix.
+            check(self.ledger.authorization == AUTHORIZATION and self.ledger.source == "adzuna")
             check(self.seq == 5 and not self.extended and self.run and self.complete)
             check(data == dict(previous=self.run, limits=CUMULATIVE))
             check(self.spent == {"adzuna": "succeeded"} and not self.decisions)
@@ -137,8 +156,9 @@ class State:
             self.run = data
         elif name == "reserve":
             check(self.run and not self.complete and data not in self.spent)
-            check(data == self.source_slot or
-                  (data in FIT_SLOTS and self.spent.get(self.source_slot) == "succeeded"))
+            check((self.source_slot is not None and data == self.source_slot) or
+                  (data in self.ledger.fit_slots and
+                   (self.source_slot is None or self.spent.get(self.source_slot) == "succeeded")))
             self.spent[data] = "uncertain"
         elif name in ("succeeded", "failed"):
             check(self.spent.get(data) == "uncertain" and not self.complete)
