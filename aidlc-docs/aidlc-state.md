@@ -4,11 +4,11 @@
 - Project: INFO 5940 final project; product name AI Job Application Agent.
 - Project type: Greenfield.
 - Start date: 2026-11-19T17:18:08Z
-- Current stage: U01 Code Generation, Step 8. B6 merged. [Alyssa’s fixture and T1 evidence](construction/build-and-test/alyssa-t1.md) is recorded. Team review and formal acceptance remain open.
+- Current stage: U01 Code Generation, Step 8. B6 and [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged. Ten T1 criteria have recorded passes. Team code review and formal Build and Test approval remain open.
 - Installed version: v1.0.1 verified against the tagged core and rule details; see the functional design plan.
 
 ## Workspace State
-- Existing application code: B1 through B5 on main. The local `yiyang/b6-frontend-integration` branch includes Dennis’s B6 backend and delivery commit and Yiyang’s uncommitted browser integration.
+- Existing application code: B1 through B6 and the Step 8 replay fixtures are on `main`.
 - Proposed build system/language: Python 3.12 with uv; FastAPI local application per completed technical environment, input baseline accepted in Question 10.
 - Reverse Engineering needed: No.
 - Workspace root: /Users/dchen/Code/info-5940-final
@@ -42,7 +42,8 @@
 All full rule files loaded. Follow-ups 1-3 confirmed A; recovery correction explicitly supplied in chat. Requirements-level coverage recorded in requirements-extension-compliance.md. No runtime compliance claimed. All Inception stage approvals recorded; future Construction retains its separate design/code/test gates.
 
 ## Next Step
-- [x] Alyssa Cohen (ac2726) completed the Step 8 automated fixture evaluation for US-08, US-09, US-12 and US-18.1. [Results and remaining evidence](construction/build-and-test/alyssa-t1.md).
+- [x] Alyssa Cohen (ac2726) recorded four replay passes. [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed six more on December 16. [Acceptance update](construction/build-and-test/alyssa-t1.md#acceptance-update) covers all ten criteria in PR #24.
+- [ ] Continue the remaining 39 [P4 criteria](inception/plans/p4-acceptance-checklist.md), Step 8 documentation and team review. Don coordinates the formal gates.
 
 B4 is Done. [PR #18](https://github.com/spectre729/info-5940-final/pull/18) merged as `9c88eda` after Alyssa’s cross-part review, as confirmed by Yiyang. The [B4 handoff](construction/plans/job-application-agent-code-generation-plan.md#b4-service-handoff) records CI and resolution of all ten review threads.
 
