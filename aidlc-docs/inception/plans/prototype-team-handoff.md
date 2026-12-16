@@ -97,6 +97,29 @@ These are Dennis’s inputs for Don’s shared review. Functional Design approva
 3. Recover the backup key on a clean setup and restore from the same verified backup. Before opening the restored data for normal access, verify that the retained profile version and listing decisions are present and the deleted profile ID is excluded. Confirm the deleted profile stays unavailable through normal access after restore. Separately try a wrong key or modified backup and confirm that partial data stays hidden.
 4. Measure from simulated loss to usable profile and shortlist. Compare the newest pre-loss write with the newest recoverable write. Record both measurements at T1 against the four-hour recovery and 24-hour data-loss targets.
 
+#### Dennis's recovery preflight · December 15, 2026
+
+Merged B6 revision `ba73f9e`, Apple Silicon macOS, Python 3.12.16. The drill used disposable directories, a synthetic volume verifier, a synthetic audit receiver, and an in-memory integrity key. The test suite separately exercised the local audit collector. Provider and delivery tests used fixtures.
+
+- [x] Inspect the exact verified SQLite snapshot before deletion. Backup `7a6b60ffb3794d039195cb9d22e29bab` contained synthetic profiles `keep` and `deleted` and was captured at `2026-12-16T00:01:38.448420Z` (December 15 local time).
+- [x] Update the retained profile to v2, delete the second profile, move the working directory aside, and reopen the preserved deletion ledger and checkpoint. The deletion generation advanced by one.
+- [x] Restore into a fresh directory. The retained profile's v1 evidence and saved and hidden decisions survived. The deleted row was absent before opening the store and the normal profile read returned `not_found`.
+- [x] Verify rejection of a wrong integrity key before database publication. Automated tests also passed for backup corruption, a stale copy of the same deletion ledger, a missing checkpoint, and fresh email opt-in after restore.
+- [x] Record the fixture timings. Recovery and readback took 5.6 ms. The most recent recoverable write was `2026-12-16T00:01:38.448106Z` and the latest pre-loss write was `2026-12-16T00:01:38.454553Z`, a 6.4 ms gap.
+- [x] Run focused backend integration and property tests. All 119 passed in 3.85 seconds with Hypothesis seed `5940`. The sandbox blocked four Unix socket tests at bind. All four passed on the rerun with local socket access.
+- [ ] Verify an independent encrypted backup and checkpoint on a clean teammate setup, recover the key from its configured store, and repeat the timed drill with retained upload evidence. Verify automated cadence during active use. On `ba73f9e`, `BackupManager.is_due()` has a tested 12-hour threshold and normal startup uses the backup manager for schema upgrades only. A snapshot currently contains SQLite and its integrity metadata.
+
+Run the focused checks with the project's locked environment and local Unix socket access.
+
+```sh
+uv run --locked pytest -q --hypothesis-seed=5940 \
+  tests/integration/test_restore.py tests/integration/test_foundation_restart.py \
+  tests/integration/test_access.py tests/integration/test_delivery.py \
+  tests/integration/test_scan.py tests/integration/test_bullet_review.py tests/property
+```
+
+Security and resiliency evidence covers the exercised integrity, deletion, recovery and consent checks. Protected storage, key recovery and active-use backup cadence await the deployment drill. The focused run includes the enabled property-based tests with the recorded seed. Don coordinates formal U01 and T1 approval.
+
 **Items for the shared reviews.** Bring the Gemini evidence and property-based testing framework candidate to NFR Requirements. Bring secure local setup, backup cadence and retention, rollback, and incident handling to the applicable design reviews. Resolve in Functional Design whether an untouched listing emailed in one scan should appear in a later digest. The current draft covers retries within a delivery attempt. [Approved requirements](../requirements/requirements.md) · [U01 Functional Design draft](../../construction/job-application-agent/functional-design/business-logic-model.md)
 
 - [x] Map approved requirements to proposed backend and recovery checks.
