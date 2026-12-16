@@ -2057,3 +2057,15 @@ Do not mark anything as team-approved. Do not touch any other file. Then commit 
 **Context**: [test_scan.py](../tests/integration/test_scan.py#L43) defines the clock and checks freshness at line 202 against [listings.json](../tests/fixtures/listings.json). [test_freshness.py](../tests/property/test_freshness.py#L33) covers the 72-hour boundary. [test_fixture_journey.py](../tests/integration/test_fixture_journey.py#L39) checks freshness (39), zero shortlisted and no_match for synthetic-3 (46–48), and four inputs yielding two cards with saved and hidden decisions retained (65–85).
 
 ---
+
+## U01 Step 8 · US-08.1 single live Gemini service result
+
+**Timestamp**: 2026-12-16T23:53:04Z
+
+**User Input**: "Do not change any file yet except as stated. I ran one live fit with my own free Gemini key, using the corrected synthetic P-02 profile (v2) and listing synthetic-1, exactly as your steps said: model gemini-3.8-flash, retry off, one request, no sources, no email, no resume extraction. The service-level result: status supported; one citation, claim python, evidence source-span, listing text "Python dashboard work. Clearance required.", matched phrase "Python dashboard"; unconfirmed: ["Python dashboard work. Clearance required."]; unknowns: ["work authorization", "clearance"]. Append this to alyssa-t1.md and audit.md as service-level live-model evidence, one run only, not browser display evidence, and not repeatability evidence. Note the observations: a populated gap was produced by the live model, whereas the replay stub never does; the unconfirmed entry is the whole listing sentence including the Python phrase, and clearance is also listed under unknowns, so gap wording is coarse. Tell me whether US-08.1 should change from Blocked, and what remains open (browser display and formal T1 acceptance). Do not change any criterion status yourself, do not mark anything team-approved, touch no other file, then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Appended [Alyssa’s single live service result](construction/build-and-test/alyssa-t1.md#us-081--one-live-gemini-fit-at-the-service-level). The live response populated a gap where the replay stub always returns none. The coarse entry included the supported Python phrase and clearance also appeared under unknowns. No additional request was made.
+
+**Context**: Alyssa Cohen (ac2726) reported one service-level live fit on synthetic inputs. The audit timestamp records documentation time. The run’s build revision was not supplied. No browser display or repeatability evidence. Criterion statuses remain unchanged and formal T1 acceptance remains open.
+
+---

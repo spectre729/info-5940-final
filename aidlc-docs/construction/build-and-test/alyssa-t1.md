@@ -116,3 +116,21 @@ Developer Settings showed no configured live sources, Last successful live scan 
 ### Limits of this synthetic replay session
 
 Alyssa did not observe a populated gap in Chrome, US-08.2 invalid-explanation screens, partial source failure, scheduler execution or four-hour catch-up, email delivery, restart persistence, recovery or a fresh-laptop run. Partial source failure has automated coverage only.
+
+## US-08.1 · One live Gemini fit at the service level
+
+Alyssa Cohen (ac2726) reported one request to Google Gemini `gemini-3.8-flash` using her own free key. Retries were disabled. The run used only the corrected synthetic P-02 profile `v2` (“Built a Python dashboard for transit.”) and listing `synthetic-1`. It skipped resume extraction, external job sources and email. The exact build revision for the run was not reported.
+
+| Service result | Observed value |
+|---|---|
+| Status | `supported` |
+| Citation count | 1 |
+| Claim and evidence | `python` and `source-span` |
+| Listing text | Python dashboard work. Clearance required. |
+| Matched phrase | Python dashboard |
+| Unconfirmed | `["Python dashboard work. Clearance required."]` |
+| Unknowns | `["work authorization", "clearance"]` |
+
+The live fit produced a populated gap. The [synthetic preview stub](../../../tests/integration/browser_preview.py#L61) always returns an empty gaps list. The gap wording was coarse. The service returned the entire listing detail, including the supported Python phrase, and also listed clearance under unknowns. The result does not establish that the candidate lacks clearance.
+
+This single service result provides no browser display or repeatability evidence. Verification of a populated gap alongside uncertainty in the browser and formal T1 acceptance remain open. No criterion status or team approval changed.
