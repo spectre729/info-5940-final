@@ -1530,3 +1530,37 @@ any Git submission.
 **AI Response**: The standard offline mock now uses Sample Search and saved decisions to reach an empty recommendation list. The regression failed before the selection change and passed with it. The locked preview passed. A separate browser journey hit a mocked health-route race at line 415 on both the original PR code and isolated patch after its posting checks passed. Keep that independent test harness change local. GitHub checks remain pending at preparation time.
 
 ---
+
+## U01 Step 7 · T1 recovery preflight
+
+**Timestamp**: 2026-12-16T00:01:19Z
+
+**User Input**: Why dont we work on that right now?
+
+**AI Response**: Run the backend integration checks and time a recovery drill on the merged B6 revision using disposable fixtures. Capture evidence for the shared T1 review.
+
+**Context**: The formal U01 approval remains open.
+
+---
+
+## U01 Step 7 · T1 preflight evidence
+
+**Timestamp**: 2026-12-16T00:08:26Z
+
+**AI Response**: Recorded the timed synthetic recovery and 119 passing backend integration and property tests on merged B6. The first test run hit the sandbox Unix socket restriction. The rerun passed with socket access. The restored database excluded the profile that was verified in the original snapshot and deleted afterward. Recorded the open automated backup cadence and protected deployment checks.
+
+**Context**: Preflight evidence for Don's team review. U01 and T1 approvals remain pending.
+
+---
+
+## U01 Step 7 · Local fixture demo
+
+**Timestamp**: 2026-12-16T00:11:15Z
+
+**User Input**: got it. we can quickly test the 4 hour recovery tonight. In the meantime, is there anything else missing? If not, I would like to be able to see a working demo
+
+**AI Response**: Opened the merged B6 synthetic preview in a disposable Chrome window. The launcher signed in, ran Sample Search, and verified six cards and a visible match explanation. The preview uses fixture data and makes no live provider calls or sends email.
+
+**Context**: The clean-machine recovery drill, automated backup cadence, live integration evidence and team acceptance remain open.
+
+---

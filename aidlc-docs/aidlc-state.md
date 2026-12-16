@@ -108,3 +108,7 @@ December 14, 2026 · [Discover implementation and offline evidence](construction
 ### B6 selection fix · December 14, 2026
 
 Local Step 7.M6 [card selection regression](construction/job-application-agent/code/b6-browser-review.md#card-selection-regression--december-14-2026) passed. The authenticated browser was refreshed for Yiyang's review. No additional provider usage, publication or formal stage change.
+
+## B6 merge and recovery preflight · December 15, 2026
+
+[B6 merged](https://github.com/spectre729/info-5940-final/pull/21) as `ba73f9e`. Dennis completed the [offline backend and recovery preflight](inception/plans/prototype-team-handoff.md#denniss-recovery-preflight--december-15-2026). All 119 focused tests passed and the inspected backup restored without resurrecting the deleted profile. Automated backup cadence and the deployment recovery drill remain open. U01 code approval and formal T1 acceptance remain pending.
