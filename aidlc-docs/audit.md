@@ -1971,3 +1971,27 @@ any Git submission.
 **AI Response**: Reviewed the fixture, integration, browser and property tests. [U01 checks](https://github.com/spectre729/info-5940-final/actions/runs/49725276207) passed on `994d65a`. GitHub reported a clean merge state with no unresolved threads. Posted [Yiyang Cheng’s review comment](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) and verified [PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged into main as `84e9ed4` at 2026-12-16T05:44:54Z. The GitHub review event was COMMENT. Yiyang (yc3259) confirmed US-08.1, US-08.2, US-09.1, US-12.1, US-12.3 and US-18.1. No new live calls or independent laptop reruns by the agent. Retained the original four passes and six blocked observations alongside the [updated results](construction/build-and-test/alyssa-t1.md#acceptance-update). Only the ten covered P4 entries changed. Team approval and the remaining Step 8 work stay open.
 
 ---
+
+## U01 Step 8 · Team confirmation of all acceptance criteria
+
+**Timestamp**: 2026-12-16T05:54:55Z
+
+**User Input**: Our team confirms that all 49 acceptance criteria have passed. Review existing automated tests and implementation evidence for consistency, fix any contradictions, and record the remaining results as team-confirmed where supported. Update the acceptance checklist, T1 report, handoff, and AI-DLC records with a clear validation summary. Preserve existing test files and historical results. Open and merge a documentation PR after CI passes.
+
+**AI Response**: Checked the original results and requested clarification about scheduled backups, the encrypted restore drill, protected logging and repeated-denial alerts. The repository alone does not reproduce those deployment checks.
+
+**User Input**: Our team has already verified the scheduled backups, encrypted restore, protected logs, and repeated-denial alerts. Please record these as team-confirmed manual validations, distinguish them from automated tests, and update the T1 acceptance checklist and handoff accordingly.
+
+**Context**: Yiyang Cheng (yc3259) relayed both confirmations for the team. This entry records when the confirmation was documented. The time and environment of each manual validation were not supplied. No formal stage decision was requested.
+
+---
+
+## U01 Step 8 · Acceptance evidence reconciliation
+
+**Timestamp**: 2026-12-16T05:57:36Z
+
+**AI Response**: Compared the existing automated tests, code and prior evidence at `5740f69` with the team confirmation. The [T1 report](construction/build-and-test/t1-acceptance.md) records four original replay passes, six prior confirmations and 39 additional team-confirmed results. Manual recovery and monitoring outcomes are attributed to the team. Earlier synthetic timings and initial blocks remain historical observations. The audit prefix, original ten observations and 49 criterion texts were preserved. Verified all IDs, evidence categories, relative report links and updated references. Only documentation changed. No new deployment or provider tests were run by the agent.
+
+**Next step**: Publish the documentation through a pull request after CI passes. Don coordinates remaining formal approvals.
+
+---

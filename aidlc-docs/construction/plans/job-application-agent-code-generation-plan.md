@@ -21,7 +21,12 @@ Read the [functional design](../job-application-agent/functional-design/business
 
 - [x] Add versioned synthetic cases, integrated replay and generated saved-state checks for US-08, US-09, US-12 and US-18.1.
 - [x] Record [ten automated observations and reruns](../build-and-test/alyssa-t1.md) separately from formal acceptance.
-- [x] [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed the six remaining results on December 16, including the in-app explanation and fresh-laptop replay. See the [ten results](../build-and-test/alyssa-t1.md#acceptance-update). Step 8 remains open for the rest of the checklist, documentation and formal review.
+- [x] [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed the six remaining results on December 16, including the in-app explanation and fresh-laptop replay. See the [ten results](../build-and-test/alyssa-t1.md#acceptance-update). The ten results remain the original evaluation subset.
+
+### Step 8 · T1 acceptance reconciliation
+
+- [x] Record [49 passes across 18 stories](../build-and-test/t1-acceptance.md) on December 16. Yiyang relayed the team's confirmation of the other 39 criteria. The team separately confirmed the recovery and monitoring checks as manual validations.
+- [ ] Finish the remaining Step 8 documentation and formal team reviews. Preserve the prototype and deployment distinctions when presenting the results.
 
 ## B6 posting revision
 

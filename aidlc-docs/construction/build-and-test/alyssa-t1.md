@@ -1,5 +1,7 @@
 # Step 8 · Synthetic replay evidence
 
+> **Current status.** [All 49 acceptance results](t1-acceptance.md) are recorded. This report preserves the original ten-case evaluation, including the six initial blocks and the subsequent confirmations.
+
 Alyssa Cohen (ac2726) drove this session on December 15, 2026 ET. Automated observations only. At the time of this run, independent review and formal T1 approval were open. See the [subsequent confirmation](#acceptance-update). Base revision `39aa331` plus the local test changes. macOS arm64, uv 0.13.16, Python 3.12.16, locked dependencies. The scan clock is December 14, 2026 at 12:00 UTC. The separate Chrome preview uses its own synthetic jobs and clock.
 
 [Expected outcomes v1](../../../tests/fixtures/t1-v1.json) (SHA-256 prefix `abc69da20e2a`) pair with [received listings](../../../tests/fixtures/listings.json). P-01 covers internship and adversarial cases. P-02 covers graduate fit and arrangement review. The [integration replay](../../../tests/integration/test_fixture_journey.py) uses real validation and disposable storage with synthetic model, HTTP and mail dependencies. No live AI, provider or email evidence. The [P4 checklist](../../inception/plans/p4-acceptance-checklist.md) remains the team acceptance record.
