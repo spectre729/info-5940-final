@@ -1,8 +1,27 @@
 # Step 8 · Synthetic replay evidence
 
-Alyssa Cohen (ac2726) drove this session on December 15, 2026 ET. Automated observations only. Independent review and formal T1 approval remain open. Base revision `39aa331` plus the local test changes. macOS arm64, uv 0.13.16, Python 3.12.16, locked dependencies. The scan clock is December 14, 2026 at 12:00 UTC. The separate Chrome preview uses its own synthetic jobs and clock.
+Alyssa Cohen (ac2726) drove this session on December 15, 2026 ET. Automated observations only. At the time of this run, independent review and formal T1 approval were open. See the [subsequent confirmation](#acceptance-update). Base revision `39aa331` plus the local test changes. macOS arm64, uv 0.13.16, Python 3.12.16, locked dependencies. The scan clock is December 14, 2026 at 12:00 UTC. The separate Chrome preview uses its own synthetic jobs and clock.
 
 [Expected outcomes v1](../../../tests/fixtures/t1-v1.json) (SHA-256 prefix `abc69da20e2a`) pair with [received listings](../../../tests/fixtures/listings.json). P-01 covers internship and adversarial cases. P-02 covers graduate fit and arrangement review. The [integration replay](../../../tests/integration/test_fixture_journey.py) uses real validation and disposable storage with synthetic model, HTTP and mail dependencies. No live AI, provider or email evidence. The [P4 checklist](../../inception/plans/p4-acceptance-checklist.md) remains the team acceptance record.
+
+## Acceptance update
+
+On December 16, 2026, [Yiyang Cheng (yc3259)](https://github.com/spectre729/info-5940-final/pull/24#pullrequestreview-6365527544) confirmed that all six criteria left open in the original run passed. The table records the source of each result. The confirmation did not supply separate screen captures, model transcripts or a machine log. The original run below retains its six blocked observations.
+
+| Criterion | Current result | Evidence |
+|---|---|---|
+| US-08.1 | Pass | Yiyang confirmed the in-app model explanation and its grounding. |
+| US-08.2 | Pass | Yiyang confirmed the unsupported evidence and injection cases. |
+| US-08.3 | Pass | Alyssa’s replay showed an empty shortlist for the accounting role. |
+| US-09.1 | Pass | Yiyang confirmed saved and hidden status across repeat scans and restart. |
+| US-09.2 | Pass | Alyssa’s replay collapsed four inputs to two persistent listings. |
+| US-09.3 | Pass | Alyssa’s detail-read test and replay distinguished viewing from explicit decisions. |
+| US-12.1 | Pass | Yiyang confirmed the displayed original bullets and provenance. |
+| US-12.2 | Pass | Alyssa’s replay rejected invented, repeated and withdrawn IDs. |
+| US-12.3 | Pass | Yiyang confirmed acceptance and rejection behavior. |
+| US-18.1 | Pass | Yiyang confirmed the independent fresh-laptop synthetic replay. |
+
+[PR #24](https://github.com/spectre729/info-5940-final/pull/24) merged as `84e9ed4`. [CI on `994d65a`](https://github.com/spectre729/info-5940-final/actions/runs/49725276207) passed the synthetic tests and dependency audit. The six confirmations are separate from CI. This closes ten items on the [P4 checklist](../../inception/plans/p4-acceptance-checklist.md). Don coordinates formal team approval.
 
 ## Results for this run
 

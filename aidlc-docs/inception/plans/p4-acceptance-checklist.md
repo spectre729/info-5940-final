@@ -4,6 +4,8 @@
 
 At G1, use this checklist to check code-plan coverage. At T1, use each criterion ID to record what happened on the integrated build. All 49 criteria start as **Not run**. Both approved personas apply throughout: P-01, the student seeking internships, and P-02, the recent graduate seeking entry-level roles. Use P-02 for the recording and retain P-01 in the fixture coverage. [Personas](../user-stories/personas.md) · [Approved stories and requirement coverage](../user-stories/stories.md)
 
+**December 16, 2026 update.** The [PR #24 results](../../construction/build-and-test/alyssa-t1.md#acceptance-update) cover ten passes. Alyssa recorded four automated passes and Yiyang confirmed six follow-ups. The other 39 criteria retain their prior status.
+
 **Prepare the run.** Obtain Alyssa’s versioned P3 synthetic inputs and expected outcomes. Record the build revision, fixture revision, clock and timezone, environment, and reviewer. Use disposable data for deletion and restore. Mark fixture replay, mock dependencies and live calls individually. Keep private resumes, credentials, recipient addresses and raw personal logs out of evidence.
 
 **Record a result.** Use one T1 row per criterion and link to the shared run details above. Suggested fields: `Criterion ID | persona / case | method | observed outcome | status | redacted evidence link`. Check the box only for **Pass**, after observing every applicable clause. For **Fail** record the mismatch; for **Blocked** record the missing prerequisite. Leave either box open and use the written status to distinguish it from **Not run**. Cite the approved design for conditional controls. For a rerun, retain the earlier observation and identify the new build or fixture.
@@ -97,11 +99,11 @@ As a student or recent graduate (P-01/P-02), I want to read an explanation groun
 
 U01 · Lead M03 · Support M02, M05. References: FR-06, NFR-06, MVP-03.
 
-- [ ] **US-08.1** **Given** a listing and confirmed profile, **when** the model proposes an explanation, **then** each accepted explanation references at least one confirmed claim and one actual listing detail, with missing qualifications and uncertainty stated.
+- [x] **US-08.1** **Given** a listing and confirmed profile, **when** the model proposes an explanation, **then** each accepted explanation references at least one confirmed claim and one actual listing detail, with missing qualifications and uncertainty stated.
   - Model evaluation and integration — Use Alyssa’s expected claim IDs and received listing text. For each accepted explanation, follow both citations and compare the corrected value and exact listing detail. Inspect a stated requirement without profile support and a listing silent on work authorization. Record the gap and unknown separately. For the actual in-app call, identify the build, configured model, profile version and listing ID; keep replay results and P2 preflight evidence separately labeled.
-- [ ] **US-08.2** **Given** a fabricated claim ID, unsupported evidence or attempted instruction injection, **when** the explanation is validated, **then** the output is rejected or shown unavailable instead of displaying invented experience, dates or eligibility.
+- [x] **US-08.2** **Given** a fabricated claim ID, unsupported evidence or attempted instruction injection, **when** the explanation is validated, **then** the output is rejected or shown unavailable instead of displaying invented experience, dates or eligibility.
   - Automated validation — Supply an unknown claim ID, an unsupported listing detail and a fixture containing instructions that would yield an unsupported claim. Compare each validation outcome with the resulting screen. Record whether the proposal was rejected or marked unavailable.
-- [ ] **US-08.3** **Given** no worthwhile matches, **when** I review the result, **then** the app permits an empty shortlist without filling a quota.
+- [x] **US-08.3** **Given** no worthwhile matches, **when** I review the result, **then** the app permits an empty shortlist without filling a quota.
   - Evidence to collect — Use a fixture with zero supported matches. Capture the empty result and count.
 
 ## US-09 · Save or hide without repeat recommendations
@@ -110,11 +112,11 @@ As a student or recent graduate (P-01/P-02), I want to save promising roles and 
 
 U01 · Lead M03 · Support M01, M05. References: FR-07, MVP-04.
 
-- [ ] **US-09.1** **Given** a listing I save or hide, **when** it reappears in a later scan or after restart, **then** my status is preserved and it is not presented as new.
+- [x] **US-09.1** **Given** a listing I save or hide, **when** it reappears in a later scan or after restart, **then** my status is preserved and it is not presented as new.
   - Integration and manual review — Save one role and hide a second. Record their IDs and statuses before refresh, after the listings repeat and after restart. Check both the saved/hidden records and the new-results view so a persisted record cannot mask a duplicate recommendation.
-- [ ] **US-09.2** **Given** two listings with the same source/requisition ID or fallback normalized employer/title/location/URL, **when** results are merged, **then** one listing is shown and existing saved/hidden status is retained.
+- [x] **US-09.2** **Given** two listings with the same source/requisition ID or fallback normalized employer/title/location/URL, **when** results are merged, **then** one listing is shown and existing saved/hidden status is retained.
   - Automated merge test — Use two cases: a repeat source/requisition ID, and two entries without IDs whose normalized employer/title/location/URL match. Replay each twice. Compare record count and saved/hidden status with the first merge; retain the input identity fields and observed count.
-- [ ] **US-09.3** **Given** a viewed listing, **when** I have not marked it applied, **then** the app does not infer an application; represented applied/rejected statuses survive refresh.
+- [x] **US-09.3** **Given** a viewed listing, **when** I have not marked it applied, **then** the app does not infer an application; represented applied/rejected statuses survive refresh.
   - Evidence to collect — Open a new role and refresh. Inspect its status. If applied/rejected are represented, set each explicitly on separate roles before refreshing.
 
 ## US-10 · Read results in the app
@@ -147,11 +149,11 @@ As a student or recent graduate (P-01/P-02), I want to choose which existing res
 
 U01 · Lead M04 · Support M02, M03, M01, M05. References: FR-09, MVP-06.
 
-- [ ] **US-12.1** **Given** a selected listing and confirmed original bullets, **when** I request an arrangement, **then** the proposal contains only a unique ordered subset of confirmed bullet IDs with original text and provenance.
+- [x] **US-12.1** **Given** a selected listing and confirmed original bullets, **when** I request an arrangement, **then** the proposal contains only a unique ordered subset of confirmed bullet IDs with original text and provenance.
   - Manual review — For one job, compare the ordered IDs, exact displayed bullet text and source references with the confirmed originals. Check each ID appears once and belongs to the confirmed set.
-- [ ] **US-12.2** **Given** an invented, duplicate or unconfirmed bullet ID, **when** a proposal is validated, **then** it is rejected without inventing text, skills, employers, dates or metrics.
+- [x] **US-12.2** **Given** an invented, duplicate or unconfirmed bullet ID, **when** a proposal is validated, **then** it is rejected without inventing text, skills, employers, dates or metrics.
   - Evidence to collect — Submit three invalid proposals separately, one with an unknown ID, one repeated ID and one unconfirmed ID. Compare original text and stored arrangements before and after.
-- [ ] **US-12.3** **Given** a valid proposal, **when** I accept or reject it, **then** acceptance saves the arrangement; rejection leaves my profile unchanged and no proposal is silently saved.
+- [x] **US-12.3** **Given** a valid proposal, **when** I accept or reject it, **then** acceptance saves the arrangement; rejection leaves my profile unchanged and no proposal is silently saved.
   - Integration and manual review — Record the profile version, original bullets and job’s saved arrangement before requesting a proposal. Reopen after rejection and compare all three with the baseline. Accept a fresh proposal and reopen the same job; compare its saved IDs and order with the accepted proposal.
 
 ## US-13 · Inspect and remove personal data
@@ -227,7 +229,7 @@ As a student or recent graduate (P-01/P-02), I want to review repeatable sample 
 
 U01 · Lead M05 · Support M01, M02, M03, M04. References: NFR-01, NFR-05, NFR-07, NFR-09, SECURITY-10, SECURITY-13. Also indexed: FR-01, FR-05, FR-07, FR-09.
 
-- [ ] **US-18.1** **Given** a teammate follows the approved local setup and locked dependencies, **when** the synthetic fixture demo runs, **then** it is clearly labeled replay and covers corrected claims, freshness boundaries, duplicates, unknown requirements, bullet rejection and dependency failures without live credentials.
+- [x] **US-18.1** **Given** a teammate follows the approved local setup and locked dependencies, **when** the synthetic fixture demo runs, **then** it is clearly labeled replay and covers corrected claims, freshness boundaries, duplicates, unknown requirements, bullet rejection and dependency failures without live credentials.
   - Evidence to collect — Have a teammate use the locked setup on a fresh laptop with zero live credentials. Record the fixture revision and observed results for every case named in the criterion.
 - [ ] **US-18.2** **Given** the reviewer navigates the workflow by keyboard, **when** profile and shortlist controls are used, **then** controls are labeled, errors readable and statuses do not rely solely on color.
   - Evidence to collect — Use the keyboard through import, correction, shortlist and an error path. Record labels, focus behavior and text cues.
