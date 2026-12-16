@@ -2045,3 +2045,15 @@ Do not mark anything as team-approved. Do not touch any other file. Then commit 
 **Context**: Alyssa Cohen (ac2726), December 16, 2026, approximately 11:08–11:21 UTC. Manual Chrome observations on macOS in the synthetic preview with the replay stub. No live-model evidence, live sources, email delivery or team approval.
 
 ---
+
+## U01 Step 8 · T1 fixture expectations
+
+**Timestamp**: 2026-12-16T11:50:35Z
+
+**User Input**: "Approved with changes. Edit tests/fixtures/t1-v1.json as proposed, except replace empty_shortlist with "synthetic-3": {"shortlist_count": 0, "card_status": "no_match"}. Also append a short entry to aidlc-docs/audit.md recording this fixture change, with my approval and the evidence you listed. Note in that entry that the new fields are documentation and are not yet read by any test. Change no other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Added the filename version, fixed UTC scan clock and expected outcomes to [t1-v1.json](../tests/fixtures/t1-v1.json). The new fields are documentation only. No test reads them yet.
+
+**Context**: [test_scan.py](../tests/integration/test_scan.py#L43) defines the clock and checks freshness at line 202 against [listings.json](../tests/fixtures/listings.json). [test_freshness.py](../tests/property/test_freshness.py#L33) covers the 72-hour boundary. [test_fixture_journey.py](../tests/integration/test_fixture_journey.py#L39) checks freshness (39), zero shortlisted and no_match for synthetic-3 (46–48), and four inputs yielding two cards with saved and hidden decisions retained (65–85).
+
+---

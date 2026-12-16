@@ -1,5 +1,19 @@
 {
+  "version": "v1",
   "mode": "synthetic replay",
+  "scan_clock": "2026-12-14T12:00:00Z",
+  "freshness": {
+    "synthetic-1": "fresh",
+    "synthetic-2": "older",
+    "synthetic-3": "unknown",
+    "synthetic-4": "unknown"
+  },
+  "duplicate_pair": {
+    "input_count": 4,
+    "expected_card_count": 2,
+    "retained_statuses": ["saved", "hidden"]
+  },
+  "synthetic-3": {"shortlist_count": 0, "card_status": "no_match"},
   "P-02": {
     "corrected": "Built a Python dashboard for transit.",
     "citation": ["python", "source-span", "Python dashboard work. Clearance required.", "Python"],
