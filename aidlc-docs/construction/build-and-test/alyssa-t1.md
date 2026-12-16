@@ -78,3 +78,41 @@ The initial ten integration cases passed. First full run had 291 passes and five
 Security checks used disposable synthetic inputs and rejected invented evidence. Resiliency checks included partial provider failure and storage reopen. Generated checks covered status isolation and revisions. Deployment, real recovery and live reliability were outside this run.
 
 With Chrome and Playwright 1.66.0 available to Node, run `node tests/integration/browser_journey.cjs`. The [browser journey](../../../tests/integration/browser_journey.cjs) initially timed out with an open dialog intercepting clicks in Settings. After waiting for the mobile scan details dialog to open before Escape, the rerun passed, including 448 generated posting cases and one intercepted navigation. The console also logged three HTTP 401 responses. The synthetic preview identified sample data and disabled live AI and email. Chrome exercised bullet rejection, acceptance, saved order and Applied after reload on separate preview data.
+
+## Second manual Chrome session · December 16, 2026
+
+Alyssa Cohen (ac2726) used Chrome on macOS from approximately 6:08 to 6:21 AM ET. Every observation in this section comes from the synthetic browser preview with the replay stub. No live model, source or email calls were made. These observations provide no live-model evidence and leave criterion statuses and team review unchanged.
+
+### US-02 · Profile review and matching after rejection
+
+Profile → Edit profile showed View source and a choice of Defer, Accept, Correct or Reject for each claim. The page said only accepted and corrected claims are confirmed and that rejected and deferred claims stay out of matching.
+
+After Alyssa rejected Tableau and confirmed, the banner read “Profile confirmed. Only your confirmed claims are used for matching.” Discover showed two confirmed claims and cleared the prior scan. After another Sample Search, Product Data Analyst cited only Python and SQL. Tableau was absent. Preview arrangement showed SQL followed by Python with original text and matching sources. The replay stub reversed the profile order.
+
+Profile listed two confirmed claims. Edit profile no longer offered the rejected Tableau claim for re-acceptance. Re-import would be needed to review it again through this flow. Discard draft left both confirmed claims unchanged.
+
+### US-07 · Freshness labels
+
+The list displayed Fresh for postings aged 2h, 5h, 9h and 1d. Older and Age unknown also appeared as text.
+
+### US-05 and US-08.1 · Pasted listing
+
+Add a job offered an optional title, a description and an optional source URL. The form said only pasted text is evaluated, links are never fetched, the scan replaces current results and tracked jobs remain available. Alyssa pasted the following text.
+
+> Entry-level analyst role. Requires SQL and Python. Applicants must hold an active security clearance.
+
+One card appeared with Location unknown, Age unknown, a “Simulated recommendations” banner and cited Python and SQL matches. Job details reproduced the text verbatim. Source ID was not supplied. Posted, Deadline, Work arrangement and Eligibility were unknown. Fetched showed a time.
+
+Match insights omitted clearance. Things to verify listed only work authorization and work arrangement as unknown. The [replay stub](../../../tests/integration/browser_preview.py#L61) always supplies an empty gaps list. This result is consistent with the stub and does not establish a display defect. US-08.1 remains Blocked.
+
+The pasted job disappeared after another Sample Search, consistent with the form’s notice. Saved jobs appeared only after a job was saved.
+
+### US-10, US-11, US-17 and US-15 · Settings and scan details
+
+Delivery stated that results always appear in the app and fixture replays never send email. Email my results was unchecked by default and remained off. The page said “Email relay unavailable. In-app delivery stays on.”
+
+Developer Settings showed no configured live sources, Last successful live scan Never, Fixture replay Available, Model Synthetic responses and Scheduler Inactive. Recovery showed backup and restore status Unavailable and warned that no backup evidence was reported. Scan details showed Last search Succeeded, Fixture Completed with a last success time and 0 skipped, and Email Not attempted.
+
+### Limits of this synthetic replay session
+
+Alyssa did not observe a populated gap in Chrome, US-08.2 invalid-explanation screens, partial source failure, scheduler execution or four-hour catch-up, email delivery, restart persistence, recovery or a fresh-laptop run. Partial source failure has automated coverage only.

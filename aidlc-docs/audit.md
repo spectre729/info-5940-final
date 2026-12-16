@@ -2021,3 +2021,27 @@ Not checked in this session: US-08.2 (invalid or unavailable explanations on scr
 **Context**: Alyssa Cohen (ac2726) used the synthetic preview with the replay stub. No live-model evidence, full accessibility assessment or team approval is claimed.
 
 ---
+
+## U01 Step 8 · Second manual synthetic preview session
+
+**Timestamp**: 2026-12-16T11:22:47Z
+
+**User Input**: "Do not change any file yet except as stated below. I ran a second manual session in the synthetic browser preview (Chrome on macOS, replay stub, no live model, sources or email) on December 16, 2026 about 6:08-6:21 AM ET. Please append these new observations to alyssa-t1.md and audit.md only, labeled as manual observations in the synthetic preview, not live-model evidence. Do not duplicate the earlier manual entries. Do not change any criterion status; instead list in your reply any status you would recommend changing and why. Keep US-08.1 Blocked.
+
+US-02 (profile review): Profile > Edit profile shows each claim with a dropdown offering Defer, Accept, Correct and Reject, and a View source link. The page states only accepted and corrected claims are confirmed and rejected and deferred claims stay out of matching. I rejected the Tableau claim and confirmed. A banner said "Profile confirmed. Only your confirmed claims are used for matching." Discover then showed 2 confirmed claims and cleared the earlier scan. After rerunning Sample Search, explanations for Product Data Analyst listed only Python and SQL, and Tableau appeared nowhere. Preview arrangement listed two bullets (SQL, then Python), original text with matching sources, order again the stub's reversal. The Profile page lists the two confirmed claims, and Edit profile no longer shows the rejected Tableau claim, so it cannot be re-accepted without re-importing. Discard draft left both confirmed claims unchanged.
+
+US-07 freshness labels: the list showed Fresh 2h, 5h, 9h and 1d ago, Older, and Age unknown, each as words.
+
+US-05 (pasted job): Add a job takes optional title, description and optional source URL, and states only pasted text is evaluated, links are never fetched, the scan replaces current results and tracked jobs stay available. I pasted: "Entry-level analyst role. Requires SQL and Python. Applicants must hold an active security clearance." It produced one card, Location unknown, Age unknown, with a banner "Simulated recommendations", and Python and SQL matches with citations. Job details showed the original listing text verbatim; Source ID not supplied; Posted unknown; Fetched with time; Deadline, Work arrangement and Eligibility unknown. Match insights did not show the clearance requirement; Things to verify listed only work authorization and work arrangement as unknown. Per your earlier explanation this is the replay stub always returning no gaps, so it is not an app defect, and a populated gap was not observed in Chrome. The pasted job was gone after rerunning Sample Search, consistent with the form's note. The Saved jobs tab only appears once something is saved.
+
+US-10 / US-11 / US-17 / US-15 (Settings): Delivery says results always appear in the app and fixture replays never send email; Email my results was unchecked by default; "Email relay unavailable. In-app delivery stays on." I did not enable it. Developer Settings showed Live sources none configured, Last successful live scan Never, Fixture replay Available, Model Synthetic responses, Scheduler Inactive, Recovery backup and restore status Unavailable with a warning that no backup evidence is reported. Scan details showed Last search Succeeded, Fixture Completed with last success time and 0 skipped, Email Not attempted.
+
+Not observed: a populated gap in Chrome, US-08.2 invalid-explanation screens, partial source failure (only automated), scheduler and four-hour catch-up, email delivery, restart persistence, recovery, and a fresh-laptop run.
+
+Do not mark anything as team-approved. Do not touch any other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Appended the second session’s profile review, freshness labels, pasted listing, delivery and operational observations and limitations to [Alyssa’s evaluation](construction/build-and-test/alyssa-t1.md#second-manual-chrome-session--december-16-2026). All criterion statuses remain unchanged, including US-08.1 Blocked.
+
+**Context**: Alyssa Cohen (ac2726), December 16, 2026, approximately 11:08–11:21 UTC. Manual Chrome observations on macOS in the synthetic preview with the replay stub. No live-model evidence, live sources, email delivery or team approval.
+
+---
