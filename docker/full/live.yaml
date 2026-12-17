@@ -1,0 +1,20 @@
+services:
+  app:
+    environment:
+      FULL_MODEL_MODE: live
+      FULL_LIVE_SOURCES: ${FULL_LIVE_SOURCES:-adzuna,usajobs}
+    secrets:
+      - adzuna_app_id
+      - adzuna_api_key
+      - usajobs_api_key
+      - usajobs_email
+
+secrets:
+  adzuna_app_id:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/adzuna_app_id
+  adzuna_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/adzuna_api_key
+  usajobs_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/usajobs_api_key
+  usajobs_email:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/usajobs_email

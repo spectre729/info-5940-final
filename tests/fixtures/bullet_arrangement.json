@@ -1,0 +1,33 @@
+{
+  "story": "US-12",
+  "usage": "Synthetic evaluation case. Import the sources, confirm the indicated claims, then map fixture aliases to the IDs returned by B2. Run each decision independently from the baseline.",
+  "sources": {
+    "resume-a": "- Built a Python dashboard for campus surveys.\n- Wrote SQL queries for weekly reports.\nEducation: Information Science",
+    "resume-b": "- Maintained the student club website."
+  },
+  "claims": {
+    "dashboard": {"source": "resume-a", "excerpt": "Built a Python dashboard for campus surveys.", "confirm": true},
+    "queries": {"source": "resume-a", "excerpt": "Wrote SQL queries for weekly reports.", "confirm": true},
+    "education": {"source": "resume-a", "excerpt": "Education: Information Science", "confirm": true},
+    "website": {"source": "resume-b", "excerpt": "Maintained the student club website.", "confirm": false}
+  },
+  "selected_listing": {"id": "reporting-intern", "description": "Write SQL queries for weekly reports and maintain a Python dashboard."},
+  "baseline_saved_order": ["dashboard"],
+  "proposal_cases": [
+    {"order": ["queries", "dashboard"], "expected": "valid"},
+    {"order": ["queries", "queries"], "expected": "invalid", "reason": "duplicate"},
+    {"order": ["invented"], "expected": "invalid", "reason": "unknown ID"},
+    {"order": ["website"], "expected": "invalid", "reason": "unconfirmed claim"},
+    {"order": ["education"], "expected": "invalid", "reason": "confirmed claim is not an original resume bullet"}
+  ],
+  "review_cases": [
+    {"action": "preview", "order": ["queries", "dashboard"], "saved_order_after_reopen": ["dashboard"]},
+    {"action": "reject", "order": ["queries", "dashboard"], "saved_order_after_reopen": ["dashboard"]},
+    {"action": "accept", "order": ["queries", "dashboard"], "saved_order_after_reopen": ["queries", "dashboard"]}
+  ],
+  "invariants": [
+    "Display each bullet's exact excerpt and source from the confirmed profile in the proposed order.",
+    "Across preview, invalid proposals, rejection, and acceptance, preserve the original profile version and claims.",
+    "An invalid proposal preserves the selected listing's previously saved arrangement."
+  ]
+}

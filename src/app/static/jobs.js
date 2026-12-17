@@ -22,35 +22,65 @@ export async function jobs(ctx) {
   const { api, run, main, state, modal, close, notify, load } = ctx;
   const saved = state.route === 'saved',
     health = state.health;
-  const view = saved ? null : health.review && ctx.sampleSearch
-    ? await api('/review/sample', 'POST', ctx.sampleSearch) : await api('/shortlist');
-  const report = view?.report;
+  const combined = !saved && !ctx.sampleSearch && Boolean(health.review_sources?.length);
+  const unavailable = [];
+  let views = [];
+  if (combined) {
+    const sources = health.review_sources;
+    const results = await Promise.allSettled(sources.map(source => api('/shortlist?source=' + encodeURIComponent(source))));
+    for (const [index, result] of results.entries()) {
+      if (result.status === 'fulfilled') views.push(result.value);
+      else if (result.reason?.code === 'unauthorized') throw result.reason;
+      else unavailable.push(sources[index]);
+    }
+  } else if (!saved) {
+    views = [health.review && ctx.sampleSearch
+      ? await api('/review/sample', 'POST', ctx.sampleSearch) : await api(ctx.reviewPath('/shortlist'))];
+  }
+  const reports = views.map(view => view.report).filter(Boolean);
+  const report = reports.reduce((latest, item) => !latest || Date.parse(item.finished_at) > Date.parse(latest.finished_at)
+    ? item : latest, null);
   const entries = saved
     ? await api('/tracked')
-    : (report?.cards || []).map((card) => ({
+    : reports.flatMap(report => report.cards.map((card, rank) => ({
         card,
+        rank,
         run_id: report.run_id,
         profile_version: report.profile_version,
         current_profile: report.current_profile,
-      }));
-  const recommendations = new Set(
-    report?.profile_version === state.profile.id ? view.shortlist.map((c) => c.listing_id) : [],
-  );
-  const ashby = report?.sources.some(s => s.source === 'ashby');
-  let group = saved ? 'saved' : !ashby && recommendations.size ? 'recommended' : 'all';
-  let filters = { age: '', work: '', source: '' },
+      }))).sort((left, right) => left.rank - right.rank);
+  const recommendations = new Set(views.flatMap(view => view.report?.profile_version === state.profile.id
+    ? view.shortlist.map(c => c.listing_id) : []));
+  const local = combined || health.review?.local_matches && report?.sources.every(s => s.source !== 'fixture');
+  const sources = combined ? health.review_sources : [...new Set(entries.map(({ card }) => card.posting.source))];
+  let group = saved ? 'saved' : !local && recommendations.size ? 'recommended' : 'all';
+  const filters = { age: '', work: '', source: combined && sources.includes(ctx.resultsSource) ? ctx.resultsSource : '' };
+  let sourceFilter = null,
     selected = null,
     selection = 0;
   const mobile = matchMedia('(max-width: 800px)');
   if (!saved) discover(ctx, scan);
   main.append(template('results'));
+  if (combined) {
+    const options = Object.fromEntries([['', 'All sources'], ...sources.map(source => [source, sourceName(source)])]);
+    sourceFilter = choice('results-source', options, filters.source, 'Filter results by source');
+    sourceFilter.onchange = () => {
+      filters.source = sourceFilter.value;
+      render();
+    };
+    const searchBar = $('#search').parentElement;
+    const toolbar = el('div', 'results-toolbar');
+    searchBar.before(toolbar);
+    toolbar.append(searchBar, sourceFilter);
+  }
   if (!saved) {
     const sample = report?.sources.some(s => s.source === 'fixture');
-    $('#page-title').textContent = sample ? 'Sample matches' : ashby ? 'Ashby jobs' : 'Job matches';
+    $('#page-title').textContent = sample ? 'Sample matches'
+      : combined ? 'Jobs from all sources' : local ? sourceName(health.review.source) + ' jobs' : 'Job matches';
     if (sample)
       $('#outcome').append(el('p', 'sample-note', 'These fictional listings use local skill matching.' +
         (health.review ? ' Sample decisions last until the preview closes.' : '')));
-    else if (report && report.cards.some(c => c.support.status === 'supported'))
+    else if (entries.some(({ card }) => card.support.status === 'supported'))
       $('#outcome').append(box(health.model_mode === 'synthetic'
         ? 'Simulated recommendations · Review the evidence for each match.'
         : 'AI recommendations · Each match links your confirmed experience to listing evidence.'));
@@ -154,12 +184,18 @@ export async function jobs(ctx) {
     $('#groups').append(status);
   } else if (health.review) {
     $('#scan-actions').hidden = true;
-    if (report) {
+    if (combined) {
+      if (report) $('#last').textContent = 'Latest refresh · ' + time(report.finished_at);
+      if (unavailable.length)
+        $('#outcome').append(box('Could not load saved results from ' + unavailable.map(sourceName).join(', ') + '.'));
+      if (reports.some(item => item.status !== 'succeeded'))
+        $('#outcome').append(box('Some sources could not return all results in their last search.'));
+    } else if (report) {
       $('#last').textContent = label(report.status) + ' · ' + time(report.finished_at);
       if (report.status !== 'succeeded')
         $('#outcome').append(box(report.status === 'failed'
           ? 'No usable listings from this search. Try Sample Search.'
-          : ashby ? 'Some board rows were skipped. You can still review the listings shown.'
+          : local ? 'Some listings could not be loaded. You can still review the results shown.'
             : 'Some AI matches are unavailable. You can still review each listing.'));
     }
   } else setupScans();
@@ -206,14 +242,13 @@ export async function jobs(ctx) {
   selected = entries.find((e) => e.card.listing_id === state.preferred);
   function openFilters() {
     modal('Filter jobs', template('filter'));
-    for (const src of new Set(entries.map((e) => e.card.posting.source)))
+    for (const src of sources)
       $('#source').add(new Option(sourceName(src), src));
     for (const [key, value] of Object.entries(filters)) $('#' + key).value = value;
     $('#reset-filters').onclick = () => $('#filter-form').reset();
     $('#filter-form').onsubmit = (e) => {
       e.preventDefault();
       for (const key of Object.keys(filters)) filters[key] = $('#' + key).value;
-      $('#filters').classList.toggle('on', Object.values(filters).some(Boolean));
       close();
       render();
     };
@@ -227,7 +262,8 @@ export async function jobs(ctx) {
   function update(entry, status) {
     run(async () => {
       const card = entry.card;
-      const result = await api('/listings/' + card.listing_id + '/status', 'PUT', {
+      const source = health.review_sources?.includes(card.posting.source) ? '?source=' + card.posting.source : '';
+      const result = await api('/listings/' + card.listing_id + '/status' + source, 'PUT', {
         expected_revision: card.revision,
         operation_id: operation(),
         status,
@@ -266,6 +302,11 @@ export async function jobs(ctx) {
     detail(ctx, entry, statuses, (status) => update(entry, status), back, current);
   }
   function render() {
+    if (sourceFilter) {
+      sourceFilter.value = filters.source;
+      ctx.resultsSource = filters.source;
+    }
+    $('#filters').classList.toggle('on', Object.values(filters).some(Boolean));
     const query = $('#search').value.trim().toLowerCase();
     const matches = entries.filter(({ card: c }) => {
       const p = c.posting;
@@ -278,7 +319,7 @@ export async function jobs(ctx) {
       );
     });
     if (!saved) {
-      const controls = Object.entries(ashby && !recommendations.size
+      const controls = Object.entries(local && !recommendations.size
         ? { all: 'All jobs' } : { recommended: 'Recommended', all: 'All jobs' }).map(
         ([key, title]) => {
           const node = button(
@@ -336,7 +377,7 @@ export async function jobs(ctx) {
       list.append(node);
     }
     select(matches.includes(selected) ? selected : matches[0]);
-    if (!saved && !ashby && report?.current_profile && !recommendations.size && entries.length && group === 'all') {
+    if (!saved && !local && report?.current_profile && !recommendations.size && entries.length && group === 'all') {
       list.prepend(box('No new supported matches. Showing all listings from this scan.'));
     }
     if (!matches.length) {
@@ -350,7 +391,7 @@ export async function jobs(ctx) {
               ? 'No ' + group + ' jobs'
               : !report
                 ? 'Ready for your first scan'
-                : ashby ? 'No Ashby listings' : 'No recommendations',
+                : local ? 'No listings for this search' : 'No recommendations',
           filtered
             ? 'Change your search or filters.'
             : saved

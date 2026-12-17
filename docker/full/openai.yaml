@@ -1,0 +1,10 @@
+services:
+  app:
+    environment:
+      FULL_MODEL_PROVIDER: openai
+    secrets:
+      - openai_api_key
+
+secrets:
+  openai_api_key:
+    file: ${DEMO_PROVIDER_DIR:?Set the private provider directory}/openai_api_key

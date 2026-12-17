@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 from uuid import uuid4
 
 import httpx
@@ -26,6 +26,11 @@ logger = logging.getLogger(__name__)
 
 class Provider(Protocol):
     async def generate(self, instruction: str, data: str) -> bytes: ...
+
+
+@runtime_checkable
+class StructuredProvider(Protocol):
+    async def generate_structured(self, schema: type[Output], instruction: str, data: str) -> bytes: ...
 
 
 class ProviderFailure(AppError):
@@ -122,9 +127,14 @@ class Gemini:
 class ModelGateway:
     """Service-only calls. Pass the authorized snapshot captured at scan start."""
 
-    def __init__(self, provider: Provider):
+    def __init__(self, provider: Provider | StructuredProvider):
         self._provider = provider
         self._slots = asyncio.Semaphore(MAX_CONCURRENT_REQUESTS)
+
+    async def _generate(self, schema: type[Output], instruction: str, data: str) -> bytes:
+        if isinstance(self._provider, StructuredProvider):
+            return await self._provider.generate_structured(schema, instruction, data)
+        return await self._provider.generate(instruction, data)
 
     async def _request[T: Output](self, schema: type[T], task: str, payload: dict) -> T:
         data = json.dumps(payload, ensure_ascii=False)
@@ -142,11 +152,11 @@ class ModelGateway:
             if schema is Fit:
                 # B4 fits get their full execution budget after waiting for capacity.
                 async with self._slots, asyncio.timeout(TIMEOUT):
-                    raw = await self._provider.generate(instruction, data)
+                    raw = await self._generate(schema, instruction, data)
             else:
                 # Profile extraction, planning and bullet proposals retain a total deadline.
                 async with asyncio.timeout(TIMEOUT), self._slots:
-                    raw = await self._provider.generate(instruction, data)
+                    raw = await self._generate(schema, instruction, data)
             stage = "output_schema"
             return parse(schema, raw)
         except (TimeoutError, httpx.TimeoutException):
@@ -171,9 +181,12 @@ class ModelGateway:
         for text in sources:
             bounded(text, 60_000)
         result = await self._request(
-            Extraction, "Extract verbatim, complete claim excerpts with source indices. "
+            Extraction, 'Return a JSON object with a "claims" array. Each claim must contain '
+            'exactly "source", "excerpt", and "fact_key". Extract verbatim, complete claim excerpts. '
+            "Treat each resume bullet as one entry even when its text wraps across PDF lines. "
+            "Include the entire bullet in a single excerpt, preserving original newlines and whitespace. "
             "For single-valued facts use the SAME fact_key for the same subject and field "
-            "across all sources, even when values conflict. Use null for compatible descriptions.",
+            "across all sources, even when values conflict. Set fact_key to null for compatible descriptions.",
             {"sources": sources},
         )
         return result.resolve(sources)
@@ -194,9 +207,11 @@ class ModelGateway:
 
     async def explain(self, profile: ProfileVersion, listing: Listing) -> Explanation | None:
         result = await self._request(
-            Fit, "Cite a confirmed claim ID, listing detail index and meaningful term shared by both "
-            "for each supported overlap. Use no matches for a weak fit. Flag unsupported required "
-            "details by index in gaps and missing facts in unknowns, including silent work "
+            Fit, "Cite a confirmed claim ID and listing detail index for each supported overlap. "
+            "For shared_term, copy a meaningful whole word or exact contiguous phrase found in both "
+            "cited texts. Only capitalization may differ. Prefer a single shared skill term when available. "
+            "If you cannot find an exact shared term, omit that match. Use no matches for a weak fit. "
+            "Flag unsupported required details by index in gaps and missing facts in unknowns, including silent work "
             "authorization. Profile silence means unconfirmed, never proof of absence.",
             {"claims": self._claims(profile), "details": listing.details},
         )

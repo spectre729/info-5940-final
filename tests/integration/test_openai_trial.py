@@ -141,7 +141,8 @@ def test_ashby_overlay_rejects_stale_results(tmp_path, stale):
             db.execute("DELETE FROM receipts WHERE seq=(SELECT max(seq) FROM receipts)")
     view = ashby_overlay(report, access.ledger.path, call)
     assert view.profile_version == JORDAN.id
-    assert all(c.support.status == "unevaluated" for c in view.cards)
+    assert all(c.support.status == "local_match" for c in view.cards)
+    assert all(c.support.citations for c in view.cards)
 
 
 @pytest.mark.parametrize("shared_term,display_status", [("TypeScript", "supported"), ("React", "local_match")])
@@ -195,7 +196,10 @@ def test_ashby_terra_fits_are_grounded_and_preserve_saved_decisions(tmp_path, sh
     result = asyncio.run(compare(report, KEY, access, lambda: httpx.MockTransport(dispatch), source="ashby"))
     assert result["results"][0]["title"] == "Senior Product Engineer - Americas"
     view = ashby_overlay(report, access.ledger.path, call)
-    assert [c.support.status for c in view.cards].count(display_status) == 2
+    evaluated = {row["listing_id"] for row in result["results"]}
+    assert len(evaluated) == 2
+    assert all(c.support.status == (display_status if c.listing_id in evaluated else "local_match")
+               for c in view.cards)
     if display_status == "local_match":
         assert {item["evidence_rule"] for item in result["results"]} == {"shared_term_missing_from_evidence"}
         assert {item["openai_support"]["status"] for item in result["results"]} == {"unavailable"}

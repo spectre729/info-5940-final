@@ -1,0 +1,29 @@
+{
+  "clock": "2026-12-14T12:00:00Z",
+  "resume": "- Led the Python reporting project.\n- Built a SQL pipeline.",
+  "paste": "Learning Rust.",
+  "reviews": [
+    {"source": 0, "excerpt": "Led the Python reporting project.", "action": "correct", "corrected": "Tested the Python reporting project."},
+    {"source": 0, "excerpt": "Built a SQL pipeline.", "action": "reject"},
+    {"source": 1, "excerpt": "Learning Rust.", "action": "defer"}
+  ],
+  "postings": [
+    {"source_id":"latest","title":"Survey analyst intern","employer":"Synthetic Survey Lab","text":"Python for survey data.","posted":"2026-12-14T09:00:00Z"},
+    {"source_id":"edge","title":"Transit analyst","employer":"Synthetic Transit","text":"Python reporting. Clearance required.","posted":"2026-12-11T12:00:00Z"},
+    {"source_id":"late","title":"Research assistant","employer":"Synthetic Observatory","text":"Python reporting.","posted":"2026-12-11T11:59:59Z"},
+    {"source_id":"undated","title":"Community data intern","employer":"Synthetic Library","text":"Python for reports."},
+    {"source_id":"weak","title":"Database intern","employer":"Synthetic Archives","text":"SQL and Rust required.","posted":"2026-12-14T10:00:00Z"},
+    {"source_id":"edge","title":"Transit analyst","employer":"Synthetic Transit","text":"Python reporting. Clearance required.","posted":"2026-12-11T12:00:00Z"}
+  ],
+  "expected": {
+    "confirmed": ["Tested the Python reporting project."],
+    "original_evidence": "Led the Python reporting project.",
+    "shortlist": ["latest","edge","late","undated"],
+    "freshness": {"latest":"fresh","edge":"fresh","late":"older","undated":"unknown","weak":"fresh"},
+    "gap_for_edge": "Python reporting. Clearance required.",
+    "unknown_requirement": "work authorization",
+    "weak_support": "no_match",
+    "refresh_after_saving_edge": ["latest","late","undated"],
+    "invalid_model_reference": {"status":"partial","support":"unavailable","shortlist":[]}
+  }
+}
