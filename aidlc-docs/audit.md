@@ -1972,6 +1972,44 @@ any Git submission.
 
 ---
 
+## U01 Step 8 · Alyssa manual synthetic browser verification
+
+**Timestamp**: 2026-12-16T05:49:42Z
+
+**User Input**: "Manual browser check · Alyssa Cohen (ac2726) · December 16, 2026, about 12:35-12:47 AM ET
+Environment: synthetic browser preview (tests/integration/browser_journey preview via browser_preview.py), Chrome on macOS. Banner: synthetic preview, sample data only, no live AI or email. The replay stub stands in for the model. This is a manual check of screens and persistence, not live-model evidence.
+
+US-09.1 (save, hide, persistence)
+- Saved Product Data Analyst (Orbit Labs). It left the Recommended list and appeared under Saved jobs, marked "Saved".
+- After a page refresh (Cmd + R) the session stayed signed in and the job was still saved.
+- Set status offers Saved, Applied, Hidden and Rejected.
+- Hid Business Intelligence Analyst (Cascade). It left Recommended (count 6 to 3) and stayed visible under All jobs labeled "Hidden".
+- Note: Growth Analyst was also saved by accident during the check.
+
+US-08.1 (grounded explanation and unknowns)
+- On Growth Analyst (Bloom Studio), opened both citations for the SQL and Tableau matches. "View source" showed my original resume text, identical to the claim. "Listing evidence" showed the actual listing text: "Explore user engagement with SQL and Tableau. Share weekly insights with our growth team."
+- The job's "Things to verify" section, with an info icon, says "Work authorization - unknown". The listing is silent on eligibility, and the app marks it unknown.
+- Not observed: a stated listing requirement that my profile lacks (a gap) on this job.
+
+US-12.1 (bullet proposal)
+- Resume bullets tab says "Review the order of your original, confirmed bullets. Your profile stays unchanged."
+- Preview arrangement showed three bullets (Tableau, SQL, Python). Each shows original text, and each "View source" shows identical text from "Text source 1". No new wording.
+- The proposed order is the reverse of the profile order, which is the replay stub's behavior. So this verifies display and provenance only, not relevance ranking.
+
+US-12.3 (reject, accept, persistence)
+- Reject: proposal disappeared, tab returned to the "Preview arrangement" state with no saved order.
+- Profile tab after reject: Confirmed claims unchanged, original order (Python, SQL, Tableau), same text and sources.
+- Accept order: tab shows "Saved order" (Tableau, SQL, Python) with original text and "View source" links.
+- After a page refresh and reopening Growth Analyst, the Saved order was still present in the same order.
+
+Not checked in this session: US-08.2 (invalid or unavailable explanations on screen), US-09.2 repeat-listing display, US-09.3 viewing without Applied, US-18.1 fresh-laptop run, US-18.2 keyboard and color-only check."
+
+**AI Response**: Compared the synthetic preview observations with P4 and automated evidence. Proposed moving US-12.1 and US-12.3 to Pass while retaining US-08.1 and US-09.1 as Blocked.
+
+**Context**: Alyssa Cohen (ac2726), approximately 05:35–05:47 UTC. All manual evidence comes from the synthetic preview with the replay stub. No live-model, provider or email evidence. No team acceptance.
+
+---
+
 ## U01 Step 8 · Team confirmation of all acceptance criteria
 
 **Timestamp**: 2026-12-16T05:54:55Z
@@ -1993,6 +2031,66 @@ any Git submission.
 **AI Response**: Compared the existing automated tests, code and prior evidence at `5740f69` with the team confirmation. The [T1 report](construction/build-and-test/t1-acceptance.md) records four original replay passes, six prior confirmations and 39 additional team-confirmed results. Manual recovery and monitoring outcomes are attributed to the team. Earlier synthetic timings and initial blocks remain historical observations. The audit prefix, original ten observations and 49 criterion texts were preserved. Verified all IDs, evidence categories, relative report links and updated references. Only documentation changed. No new deployment or provider tests were run by the agent.
 
 **Next step**: Publish the documentation through a pull request after CI passes. Don coordinates remaining formal approvals.
+
+---
+
+## U01 Step 8 · Evaluation documentation
+
+**Timestamp**: 2026-12-16T10:46:13Z
+
+**User Input**: "Approved: update only audit.md and alyssa-t1.md as you proposed, with these conditions. Label every manual observation as made in the synthetic preview with the replay stub, not live-model evidence. In the US-12.1 row, state that the proposed order is the stub's reversal of the profile order, so the Pass covers display, original wording and provenance, not relevance ranking. Keep US-08.1 and US-09.1 Blocked as proposed. Record that Growth Analyst was saved by accident. Record as not observed: a gap case, US-08.2, and a fresh-laptop run. Add these manual observations: (a) [All jobs count and how many times Product Data Analyst appears]; (b) [status unchanged or not after viewing]; (c) [focus visible or not]. Do not mark anything as team-approved. Do not touch any other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Updated [Alyssa’s evaluation](construction/build-and-test/alyssa-t1.md). US-12.1 and US-12.3 moved to Pass. The replay stub reversed the profile order, limiting the manual US-12.1 result to display, wording and provenance. US-08.1 and US-09.1 remain Blocked. Recorded the accidental save and missing gap, invalid explanation and fresh-laptop checks. Requested the three missing observations.
+
+**Context**: Six passes and four blocked criteria in Alyssa’s evaluation. All manual evidence uses the synthetic preview with the replay stub. No live-model evidence or team approval.
+
+---
+
+## U01 Step 8 · Additional manual synthetic preview observations
+
+**Timestamp**: 2026-12-16T10:56:50Z
+
+**User Input**: "Approved: update only audit.md and alyssa-t1.md as you proposed, with these conditions. Label every manual observation as made in the synthetic preview with the replay stub, not live-model evidence. In the US-12.1 row, state that the proposed order is the stub's reversal of the profile order, so the Pass covers display, original wording and provenance, not relevance ranking. Keep US-08.1 and US-09.1 Blocked as proposed. Record that Growth Analyst was saved by accident. Record as not observed: a gap case, US-08.2, and a fresh-laptop run. Add these manual observations: (a) on a fresh scan All jobs showed 7 and Recommended 6, and Product Data Analyst appeared once; (b) opening the Match insights, Job details and Resume bullets tabs of an untouched job left its Set status unchanged, which supports US-09.3 as a manual observation; (c) pressing Tab moved focus through the page's controls with a visible outline on items such as View source and Listing evidence, and then on into Chrome's own controls. This is a partial keyboard observation only, not a full accessibility check. Do not mark anything as team-approved. Do not touch any other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat"
+
+**AI Response**: Added the fresh scan counts and single Product Data Analyst result to US-09.2, unchanged Set status after viewing three tabs to US-09.3, and partial keyboard focus evidence to US-18.2. These observations supplement the earlier session record without changing the six passes or four blocked criteria.
+
+**Context**: Alyssa Cohen (ac2726) used the synthetic preview with the replay stub. No live-model evidence, full accessibility assessment or team approval is claimed.
+
+---
+
+## U01 Step 8 · Second manual synthetic preview session
+
+**Timestamp**: 2026-12-16T11:22:47Z
+
+**User Input**: "Do not change any file yet except as stated below. I ran a second manual session in the synthetic browser preview (Chrome on macOS, replay stub, no live model, sources or email) on December 16, 2026 about 6:08-6:21 AM ET. Please append these new observations to alyssa-t1.md and audit.md only, labeled as manual observations in the synthetic preview, not live-model evidence. Do not duplicate the earlier manual entries. Do not change any criterion status; instead list in your reply any status you would recommend changing and why. Keep US-08.1 Blocked.
+
+US-02 (profile review): Profile > Edit profile shows each claim with a dropdown offering Defer, Accept, Correct and Reject, and a View source link. The page states only accepted and corrected claims are confirmed and rejected and deferred claims stay out of matching. I rejected the Tableau claim and confirmed. A banner said "Profile confirmed. Only your confirmed claims are used for matching." Discover then showed 2 confirmed claims and cleared the earlier scan. After rerunning Sample Search, explanations for Product Data Analyst listed only Python and SQL, and Tableau appeared nowhere. Preview arrangement listed two bullets (SQL, then Python), original text with matching sources, order again the stub's reversal. The Profile page lists the two confirmed claims, and Edit profile no longer shows the rejected Tableau claim, so it cannot be re-accepted without re-importing. Discard draft left both confirmed claims unchanged.
+
+US-07 freshness labels: the list showed Fresh 2h, 5h, 9h and 1d ago, Older, and Age unknown, each as words.
+
+US-05 (pasted job): Add a job takes optional title, description and optional source URL, and states only pasted text is evaluated, links are never fetched, the scan replaces current results and tracked jobs stay available. I pasted: "Entry-level analyst role. Requires SQL and Python. Applicants must hold an active security clearance." It produced one card, Location unknown, Age unknown, with a banner "Simulated recommendations", and Python and SQL matches with citations. Job details showed the original listing text verbatim; Source ID not supplied; Posted unknown; Fetched with time; Deadline, Work arrangement and Eligibility unknown. Match insights did not show the clearance requirement; Things to verify listed only work authorization and work arrangement as unknown. Per your earlier explanation this is the replay stub always returning no gaps, so it is not an app defect, and a populated gap was not observed in Chrome. The pasted job was gone after rerunning Sample Search, consistent with the form's note. The Saved jobs tab only appears once something is saved.
+
+US-10 / US-11 / US-17 / US-15 (Settings): Delivery says results always appear in the app and fixture replays never send email; Email my results was unchecked by default; "Email relay unavailable. In-app delivery stays on." I did not enable it. Developer Settings showed Live sources none configured, Last successful live scan Never, Fixture replay Available, Model Synthetic responses, Scheduler Inactive, Recovery backup and restore status Unavailable with a warning that no backup evidence is reported. Scan details showed Last search Succeeded, Fixture Completed with last success time and 0 skipped, Email Not attempted.
+
+Not observed: a populated gap in Chrome, US-08.2 invalid-explanation screens, partial source failure (only automated), scheduler and four-hour catch-up, email delivery, restart persistence, recovery, and a fresh-laptop run.
+
+Do not mark anything as team-approved. Do not touch any other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Appended the second session’s profile review, freshness labels, pasted listing, delivery and operational observations and limitations to [Alyssa’s evaluation](construction/build-and-test/alyssa-t1.md#second-manual-chrome-session--december-16-2026). All criterion statuses remain unchanged, including US-08.1 Blocked.
+
+**Context**: Alyssa Cohen (ac2726), December 16, 2026, approximately 11:08–11:21 UTC. Manual Chrome observations on macOS in the synthetic preview with the replay stub. No live-model evidence, live sources, email delivery or team approval.
+
+---
+
+## U01 Step 8 · T1 fixture expectations
+
+**Timestamp**: 2026-12-16T11:50:35Z
+
+**User Input**: "Approved with changes. Edit tests/fixtures/t1-v1.json as proposed, except replace empty_shortlist with "synthetic-3": {"shortlist_count": 0, "card_status": "no_match"}. Also append a short entry to aidlc-docs/audit.md recording this fixture change, with my approval and the evidence you listed. Note in that entry that the new fields are documentation and are not yet read by any test. Change no other file. Then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Added the filename version, fixed UTC scan clock and expected outcomes to [t1-v1.json](../tests/fixtures/t1-v1.json). The new fields are documentation only. No test reads them yet.
+
+**Context**: [test_scan.py](../tests/integration/test_scan.py#L43) defines the clock and checks freshness at line 202 against [listings.json](../tests/fixtures/listings.json). [test_freshness.py](../tests/property/test_freshness.py#L33) covers the 72-hour boundary. [test_fixture_journey.py](../tests/integration/test_fixture_journey.py#L39) checks freshness (39), zero shortlisted and no_match for synthetic-3 (46–48), and four inputs yielding two cards with saved and hidden decisions retained (65–85).
 
 ---
 
@@ -2307,3 +2405,15 @@ any Git submission.
 ## 2026-12-16 · P3 and submission README
 
 Yiyang Cheng requested P3 completion and submission documentation. Codex updated #15 with main, verified no open inline threads and merged as `130472c` after [Ubuntu tests and dependency audit](https://github.com/spectre729/info-5940-final/actions/runs/49894521229) passed. Native Windows fixture setup failed at private storage permissions. Updated the README and handoff. Formal U01 and T1 approvals remain open.
+
+## U01 Step 8 · US-08.1 single live Gemini service result
+
+**Timestamp**: 2026-12-16T23:53:04Z
+
+**User Input**: "Do not change any file yet except as stated. I ran one live fit with my own free Gemini key, using the corrected synthetic P-02 profile (v2) and listing synthetic-1, exactly as your steps said: model gemini-3.8-flash, retry off, one request, no sources, no email, no resume extraction. The service-level result: status supported; one citation, claim python, evidence source-span, listing text "Python dashboard work. Clearance required.", matched phrase "Python dashboard"; unconfirmed: ["Python dashboard work. Clearance required."]; unknowns: ["work authorization", "clearance"]. Append this to alyssa-t1.md and audit.md as service-level live-model evidence, one run only, not browser display evidence, and not repeatability evidence. Note the observations: a populated gap was produced by the live model, whereas the replay stub never does; the unconfirmed entry is the whole listing sentence including the Python phrase, and clearance is also listed under unknowns, so gap wording is coarse. Tell me whether US-08.1 should change from Blocked, and what remains open (browser display and formal T1 acceptance). Do not change any criterion status yourself, do not mark anything team-approved, touch no other file, then commit to alyssa/p3-fixtures with a clear message, do not push, and show me git diff --stat."
+
+**AI Response**: Appended [Alyssa’s single live service result](construction/build-and-test/alyssa-t1.md#us-081--one-live-gemini-fit-at-the-service-level). The live response populated a gap where the replay stub always returns none. The coarse entry included the supported Python phrase and clearance also appeared under unknowns. No additional request was made.
+
+**Context**: Alyssa Cohen (ac2726) reported one service-level live fit on synthetic inputs. The audit timestamp records documentation time. The run’s build revision was not supplied. No browser display or repeatability evidence. Criterion statuses remain unchanged and formal T1 acceptance remains open.
+
+---
